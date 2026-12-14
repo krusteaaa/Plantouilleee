@@ -5,13 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="light">
 <title>Cactus-Hunters — Plantouille</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <style>
-  .leaflet-container { font-family: "Inter", sans-serif; }
-  .leaflet-control-attribution { font-size: 10px !important; background: rgba(255, 255, 255, 0.78) !important; }
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; }
 
@@ -21,9 +18,8 @@
     --ch: #4a6b3d;
     --bg: #ffffff;
     --f: rgba(45, 74, 43, 0.4);
-    --f-light: rgba(45, 74, 43, 0.14);
     --bronze: #b8860b;
-    --parchment: #faf8f2;
+    --hairline: rgba(45, 74, 43, 0.16);
   }
 
   *{-webkit-tap-highlight-color:transparent}
@@ -41,13 +37,14 @@
   }
 
   .page-content {
-    max-width: 1040px;
+    max-width: 800px;
     margin: 0 auto;
-    animation: san-pedro-fade-in 1.4s ease-out both;
   }
 
   /* ===================== HEADER ===================== */
   .header {
+    position: relative;
+    z-index: 60;
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
@@ -60,6 +57,12 @@
   .brand {
     display: flex;
     flex-direction: column;
+  }
+
+  .brand-title-link {
+    text-decoration: none;
+    color: inherit;
+    display: inline-block;
   }
 
   h1.wave-text {
@@ -76,8 +79,16 @@
     margin-bottom: 0.2rem;
   }
 
-  h1.wave-text .wave-letter { font-style: normal; display: inline-block; will-change: transform; }
-  h1.wave-text .cactus-gold { color: var(--bronze); }
+  h1.wave-text .wave-letter {
+    display: inline-block;
+    font-style: normal;
+    will-change: transform;
+  }
+
+  h1.wave-text .l-bronze {
+    color: #b8860b;
+    -webkit-text-fill-color: #b8860b;
+  }
 
   .subtitle {
     font-family: "Instrument Serif", Georgia, serif;
@@ -91,896 +102,275 @@
   }
 
   .dr {
-    color: var(--bronze) !important;
+    color: #b8860b !important;
+    -webkit-text-fill-color: #b8860b !important;
+    background: transparent !important;
     font-style: normal !important;
   }
 
-  /* ----- Actions en haut à droite ----- */
+  /* ----- Actions en haut à droite + Menu + sans cadre ----- */
   .header-actions {
+    position: relative;
+    z-index: 80;
     display: flex;
     flex-direction: column;
     align-items: flex-end;
-    gap: 0.6rem;
+    gap: 0.5rem;
     padding-top: 0.4rem;
   }
 
-  .back-link {
+  .plus-btn {
+    background: none;
+    border: none;
     font-family: "Instrument Serif", Georgia, serif;
     font-style: italic;
     font-size: 1.05rem;
+    color: var(--cd);
+    cursor: pointer;
+    letter-spacing: 0.02em;
+    display: inline-flex;
+    align-items: center;
+    padding: 0;
+    transition: color 0.35s ease;
+    white-space: nowrap;
+  }
+
+  .plus-btn .plus {
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: normal;
+    font-size: 1.3rem;
+    margin-right: 0.3rem;
+    vertical-align: -0.05em;
+    display: inline-block;
+    transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .plus-btn:hover,
+  .plus-btn:focus {
+    color: var(--ch);
+  }
+
+  .plus-btn[aria-expanded="true"] .plus {
+    transform: rotate(45deg);
+  }
+
+  .plus-menu {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    margin-top: 0.45rem;
+    background: var(--bg);
+    padding: 0.25rem 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.3rem;
+    z-index: 90;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-6px);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+  }
+
+  .plus-menu.is-open {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+  }
+
+  .menu-item-link {
+    display: inline-block;
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: 1.05rem;
+    line-height: 1.4;
+    letter-spacing: 0.02em;
     color: var(--cd);
     text-decoration: none;
-    letter-spacing: 0.02em;
-    display: inline-block;
-    transition: color 0.35s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
     white-space: nowrap;
+    transition: color 0.35s ease, opacity 0.8s ease, transform 0.8s ease;
   }
 
-  .back-link:hover {
+  .menu-item-link:hover,
+  .menu-item-link:focus {
     color: var(--ch);
-    transform: translateX(-4px);
   }
 
-  .add-spot-btn {
-    background: none;
-    border: none;
-    cursor: pointer;
-    font-family: "Instrument Serif", Georgia, serif;
-    font-style: italic;
-    font-size: 1.25rem;
-    color: var(--cd);
-    letter-spacing: 0.02em;
-    transition: color 0.35s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
-    white-space: nowrap;
+  .menu-item-link .word {
     display: inline-flex;
-    align-items: center;
+    align-items: baseline;
   }
 
-  .add-spot-btn .plus {
-    font-style: normal;
-    font-size: 1.4rem;
-    color: var(--bronze);
-    margin-right: 0.35rem;
+  .menu-item-link .word > span {
     display: inline-block;
-    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.3s ease;
+    will-change: transform;
   }
 
-  .add-spot-btn:hover {
-    color: var(--ch);
-    transform: translateY(-1px);
+  .menu-item-link.is-fading {
+    opacity: 0;
+    pointer-events: none;
   }
 
-  .add-spot-btn:hover .plus {
-    transform: rotate(90deg) scale(1.15);
-    color: var(--cd);
+  .menu-item-link.is-leaving {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-14px);
   }
 
-  .add-spot-btn:active {
-    transform: scale(0.97);
+  /* ===================== LOGO ===================== */
+  .brand-logo {
+    position: relative;
+    z-index: 10;
+    display: block;
+    margin: 1rem auto 2.5rem;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 600px;
+    object-fit: contain;
+    animation: fade-up 1s cubic-bezier(0.4, 0, 0.2, 1) 0.2s both;
   }
 
-  /* ===================== BARRE DE FILTRE ===================== */
-  .map-toolbar {
+  /* ===================== CACTUS-HUNTERS ===================== */
+  .hunter-section {
+    position: relative;
+    z-index: 15;
+    animation: fade-up 1s cubic-bezier(0.4, 0, 0.2, 1) 0.3s both;
+  }
+
+  .hunter-header {
     display: flex;
     justify-content: space-between;
-    align-items: center;
+    align-items: baseline;
     flex-wrap: wrap;
     gap: 1rem;
-    margin-bottom: 0.85rem;
-    animation: fade-up 0.9s cubic-bezier(0.4, 0, 0.2, 1) 0.15s both;
+    padding-bottom: 0.85rem;
+    border-bottom: 1px solid var(--hairline);
+    margin-bottom: 2.25rem;
   }
 
-  .toolbar-left {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 1.1rem;
-  }
-
-  .search {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    width: 240px;
-    border-bottom: 1px solid transparent;
-    transition: border-color 0.35s ease;
-  }
-
-  .search:focus-within {
-    border-bottom-color: var(--bronze);
-  }
-
-  .search svg {
-    color: var(--f);
-    flex-shrink: 0;
-    transition: color 0.3s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
-  }
-
-  .search:focus-within svg {
-    color: var(--bronze);
-    transform: scale(1.1);
-  }
-
-  .search input {
-    flex: 1;
-    border: none;
-    background: none;
+  .hunter-heading {
     font-family: "Instrument Serif", Georgia, serif;
     font-style: italic;
-    font-size: 1.05rem;
+    font-weight: 400;
+    font-size: clamp(2rem, 4.5vw, 2.85rem);
+    line-height: 1.1;
     color: var(--cd);
-    padding: 0.1rem 0;
-    min-width: 0;
   }
 
-  .search input::placeholder { color: var(--f); font-style: italic; }
-
-  .filter-triggers {
-    display: flex;
-    align-items: center;
-    gap: 0.9rem;
-    flex-wrap: wrap;
-  }
-
-  .filter-menu-btn {
-    background: none;
-    border: none;
-    border-bottom: 1px solid var(--f-light);
-    padding: 0.2rem 0.15rem;
-    cursor: pointer;
-    font-family: "Instrument Serif", Georgia, serif;
-    font-style: italic;
-    font-size: 1.08rem;
-    color: var(--cd);
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    transition: color 0.25s ease, border-color 0.25s ease;
-  }
-
-  .filter-menu-btn:hover,
-  .filter-menu-btn.is-active {
-    color: var(--bronze);
-    border-bottom-color: var(--bronze);
-  }
-
-  .filter-menu-btn .count-badge {
-    font-family: "Inter", sans-serif;
-    font-style: normal;
-    font-size: 0.68rem;
-    color: var(--bronze);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .reset-filter-btn {
-    background: none;
-    border: none;
-    cursor: pointer;
-    font-family: "Instrument Serif", Georgia, serif;
-    font-style: italic;
-    font-size: 0.98rem;
-    color: var(--bronze);
-    text-decoration: underline;
-    text-underline-offset: 3px;
-    display: none;
-  }
-
-  .reset-filter-btn.is-visible {
-    display: inline-block;
-  }
-
-  .map-hint {
-    font-family: "Instrument Serif", Georgia, serif;
-    font-style: italic;
-    font-size: 1rem;
-    color: var(--f);
-  }
-
-  /* ===================== PANNEAU FILTRE 100 CACTUS / 100 SUCCULENTES ===================== */
-  .species-drawer {
-    display: none;
-    background: var(--parchment);
-    border: 1px solid var(--f-light);
-    padding: 1.15rem 1.3rem 1.25rem;
-    margin-bottom: 1rem;
-    animation: fade-up 0.28s ease both;
-  }
-
-  .species-drawer.is-open {
-    display: block;
-  }
-
-  .drawer-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 0.8rem;
-    margin-bottom: 0.85rem;
-    padding-bottom: 0.6rem;
-    border-bottom: 1px solid var(--f-light);
-  }
-
-  .drawer-tabs {
-    display: flex;
-    gap: 1.2rem;
-  }
-
-  .drawer-tab {
-    background: none;
-    border: none;
-    cursor: pointer;
+  .hunter-status {
     font-family: "Instrument Serif", Georgia, serif;
     font-style: italic;
     font-size: 1.2rem;
     color: var(--f);
-    padding-bottom: 0.15rem;
-    border-bottom: 1.5px solid transparent;
-    transition: color 0.25s ease, border-color 0.25s ease;
   }
 
-  .drawer-tab.is-selected {
-    color: var(--cd);
-    border-bottom-color: var(--bronze);
-  }
-
-  .drawer-controls {
-    display: flex;
-    align-items: center;
-    gap: 0.9rem;
-    flex-wrap: wrap;
-  }
-
-  .drawer-search {
-    border: none;
-    border-bottom: 1px solid var(--f);
-    background: transparent;
-    font-family: "Instrument Serif", Georgia, serif;
-    font-style: italic;
-    font-size: 0.98rem;
-    color: var(--cd);
-    padding: 0.15rem 0.25rem;
-    width: 195px;
-  }
-
-  .drawer-search::placeholder {
-    color: var(--f);
-  }
-
-  .drawer-status {
-    font-size: 0.75rem;
-    color: var(--ch);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .drawer-close {
-    background: none;
-    border: none;
-    cursor: pointer;
-    font-family: "Instrument Serif", Georgia, serif;
-    font-size: 1.4rem;
-    line-height: 1;
-    color: var(--cd);
-    padding: 0 0.25rem;
-  }
-
-  .drawer-close:hover {
+  .hunter-status span {
     color: var(--bronze);
   }
 
-  .species-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
-    gap: 0.35rem 0.65rem;
-    max-height: 230px;
-    overflow-y: auto;
-    padding-right: 0.25rem;
-  }
-
-  .species-item {
-    background: none;
-    border: none;
-    text-align: left;
-    cursor: pointer;
-    padding: 0.25rem 0.4rem;
-    font-family: "Instrument Serif", Georgia, serif;
-    font-style: italic;
-    font-size: 1.02rem;
-    color: var(--cd);
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0.4rem;
-    transition: color 0.2s ease, background 0.2s ease;
-  }
-
-  .species-item:hover {
-    color: var(--bronze);
-    background: rgba(184, 134, 11, 0.08);
-  }
-
-  .species-item.is-selected {
-    color: var(--bronze);
-    font-weight: 500;
-    background: rgba(184, 134, 11, 0.14);
-  }
-
-  .species-idx {
-    font-family: "Inter", sans-serif;
-    font-style: normal;
-    font-size: 0.65rem;
-    color: var(--f);
-    font-variant-numeric: tabular-nums;
-    flex-shrink: 0;
-  }
-
-  /* ===================== CARTE BORDS TRANSPARENTS DOUX ===================== */
-  .map-stage {
-    position: relative;
-    width: 100%;
-    height: 580px;
-    background: #14221a;
-    overflow: hidden;
-    user-select: none;
-    cursor: grab;
-    -webkit-mask-image:
-      linear-gradient(to right, transparent 0%, #000 1.8%, #000 98.2%, transparent 100%),
-      linear-gradient(to bottom, transparent 0%, #000 1.8%, #000 98.2%, transparent 100%);
-    -webkit-mask-composite: source-in;
-    mask-image:
-      linear-gradient(to right, transparent 0%, #000 1.8%, #000 98.2%, transparent 100%),
-      linear-gradient(to bottom, transparent 0%, #000 1.8%, #000 98.2%, transparent 100%);
-    mask-composite: intersect;
-    animation: fade-up 1s cubic-bezier(0.4, 0, 0.2, 1) 0.25s both;
-  }
-
-  .map-stage:active {
-    cursor: grabbing;
-  }
-
-  #world-map {
-    width: 100%;
-    height: 100%;
-    display: block;
-    background: #14221a;
-    z-index: 1;
-  }
-  .leaflet-container { background: #14221a; }
-
-  .leaflet-tile-pane {
-    transition: filter 0.45s ease;
-    will-change: filter;
-  }
-
-  .map-stage.is-zooming .leaflet-tile-pane {
-    filter: blur(0.6px) brightness(0.96) saturate(0.94);
-  }
-
-  /* Bouton de lieu à taille fixe (non affecté par le zoom Leaflet) */
-  .spot-pin-icon {
-    background: transparent !important;
-    border: none !important;
-  }
-
-  .spot-pin-dot {
-    width: 14px;
-    height: 14px;
-    border-radius: 50%;
-    background: var(--cd);
-    border: 2px solid #ffffff;
-    box-shadow: 0 2px 6px rgba(45, 74, 43, 0.28);
-    cursor: pointer;
-    transition: background 0.25s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
-  }
-
-  .spot-pin-dot.is-hovered,
-  .spot-pin-dot.is-active {
-    background: var(--bronze);
-    transform: scale(1.28);
-  }
-
-  /* Boutons + et - sans cadre, style du site */
-  .leaflet-top.leaflet-left {
-    top: 1.2rem;
-    left: 1.2rem;
-  }
-
-  .leaflet-control-zoom {
-    border: none !important;
-    background: transparent !important;
-    box-shadow: none !important;
+  .hunter-list {
     display: flex;
     flex-direction: column;
-    gap: 0.25rem;
+    gap: 2.25rem;
   }
 
-  .leaflet-control-zoom a {
-    width: 30px !important;
-    height: 30px !important;
-    line-height: 28px !important;
-    background: transparent !important;
-    border: none !important;
-    border-radius: 0 !important;
-    color: var(--cd) !important;
-    font-family: "Instrument Serif", Georgia, serif !important;
-    font-style: italic !important;
-    font-size: 1.5rem !important;
-    font-weight: 400 !important;
-    text-decoration: none !important;
-    transition: color 0.3s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+  .hunter-entry {
+    padding-bottom: 1.75rem;
+    border-bottom: 1px solid var(--hairline);
   }
 
-  .leaflet-control-zoom a:hover {
-    background: transparent !important;
-    color: var(--bronze) !important;
-    transform: scale(1.22) !important;
+  .hunter-entry-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.5rem;
   }
 
-  .leaflet-control-zoom a:active {
-    transform: scale(0.95) !important;
+  .hunter-name {
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: italic;
+    font-size: 1.65rem;
+    color: var(--cd);
   }
 
-  /* Vignette au survol uniquement */
-  .hover-preview {
-    position: fixed;
-    width: 232px;
-    background: #ffffff;
-    border: 1px solid var(--f-light);
-    box-shadow: 0 12px 32px rgba(45, 74, 43, 0.14);
-    pointer-events: none;
-    z-index: 500;
-    display: none;
-    overflow: hidden;
-    opacity: 0;
-    transform: translateY(4px) scale(0.97);
-    transition: opacity 0.28s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  .hunter-meta {
+    font-size: 0.78rem;
+    color: var(--f);
+    letter-spacing: 0.02em;
   }
 
-  .hover-preview.is-visible {
-    display: block;
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-
-  .hover-preview-img-wrap {
-    position: relative;
-    width: 100%;
-    height: 124px;
-    background: var(--parchment);
-    overflow: hidden;
-  }
-
-  .hover-preview-img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-  }
-
-  .hover-preview-body {
-    padding: 0.75rem 0.95rem 0.85rem;
-  }
-
-  .hover-preview-plant {
+  .hunter-notes {
     font-family: "Instrument Serif", Georgia, serif;
     font-style: italic;
     font-size: 1.25rem;
-    line-height: 1.15;
+    line-height: 1.45;
     color: var(--cd);
-    margin-bottom: 0.2rem;
+    margin-bottom: 0.85rem;
   }
 
-  .hover-preview-place {
-    font-size: 0.78rem;
-    color: var(--ch);
-    margin-bottom: 0.25rem;
-  }
-
-  .hover-preview-gps {
-    font-size: 0.7rem;
-    letter-spacing: 0.03em;
-    color: var(--bronze);
-    font-variant-numeric: tabular-nums;
-  }
-
-  /* Grande fiche détaillée : affichée uniquement après clic + fin du zoom */
-  .detail-backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(255, 255, 255, 0.72);
-    backdrop-filter: blur(3px);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 1.5rem;
-    z-index: 900;
-    opacity: 0;
-    transition: opacity 0.38s ease;
-  }
-
-  .detail-backdrop.is-open {
-    display: flex;
-    opacity: 1;
-  }
-
-  .detail-card {
-    width: 100%;
-    max-width: 640px;
-    max-height: calc(100vh - 3rem);
-    overflow-y: auto;
-    background: #ffffff;
-    border: 1px solid var(--f-light);
-    box-shadow: 0 24px 60px rgba(45, 74, 43, 0.16);
-    opacity: 0;
-    transform: translateY(16px) scale(0.98);
-    transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .detail-backdrop.is-open .detail-card {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-
-  .detail-img-wrap {
-    position: relative;
-    width: 100%;
-    height: 300px;
-    background: var(--parchment);
-    overflow: hidden;
-  }
-
-  .detail-img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-    opacity: 1;
-    transition: opacity 0.32s ease;
-  }
-
-  .detail-img.is-swapping {
-    opacity: 0.15;
-  }
-
-  /* Bouton fermeture sans cadre, parfaitement centré */
-  .detail-close {
-    position: absolute;
-    top: 0.75rem;
-    right: 0.85rem;
-    width: 34px;
-    height: 34px;
-    padding: 0;
-    border: none;
-    background: transparent;
-    color: var(--cd);
-    font-family: "Instrument Serif", Georgia, serif;
-    font-size: 1.9rem;
-    line-height: 1;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: color 0.3s ease, transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
-  }
-
-  .detail-close span {
-    display: block;
-    line-height: 1;
-    transform: translateY(-1px);
-  }
-
-  .detail-close:hover {
-    color: var(--bronze);
-    transform: rotate(90deg) scale(1.12);
-  }
-
-  .detail-close:active {
-    transform: rotate(90deg) scale(0.92);
-  }
-
-  .detail-nav {
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-    background: rgba(255, 255, 255, 0.9);
-    border: 1px solid var(--f-light);
-    color: var(--cd);
-    width: 34px;
-    height: 34px;
-    font-family: "Instrument Serif", Georgia, serif;
-    font-size: 1.35rem;
-    cursor: pointer;
-    display: none;
-    align-items: center;
-    justify-content: center;
-    transition: background 0.25s ease, color 0.25s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
-  }
-
-  .detail-nav.has-multi {
-    display: flex;
-  }
-
-  .detail-nav:hover {
-    background: var(--cd);
-    color: #ffffff;
-    transform: translateY(-50%) scale(1.1);
-  }
-
-  .detail-prev { left: 0.7rem; }
-  .detail-next { right: 0.7rem; }
-
-  .detail-counter {
-    position: absolute;
-    bottom: 0.65rem;
-    right: 0.8rem;
-    background: rgba(255, 255, 255, 0.92);
-    padding: 0.18rem 0.55rem;
-    font-family: "Instrument Serif", Georgia, serif;
-    font-style: italic;
-    font-size: 0.92rem;
-    color: var(--cd);
-  }
-
-  .detail-body {
-    padding: 1.35rem 1.65rem 1.6rem;
-  }
-
-  .detail-plant {
-    font-family: "Instrument Serif", Georgia, serif;
-    font-style: italic;
-    font-size: 2.05rem;
-    line-height: 1.15;
-    color: var(--cd);
-    margin-bottom: 0.35rem;
-  }
-
-  .detail-meta-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 1rem;
-    padding-bottom: 1rem;
-    margin-bottom: 1.1rem;
-    border-bottom: 1px solid var(--f-light);
-  }
-
-  .detail-place {
-    font-size: 0.88rem;
-    color: var(--ch);
-  }
-
-  .detail-gps {
-    font-size: 0.82rem;
-    letter-spacing: 0.03em;
-    color: var(--bronze);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .detail-story-label {
-    font-family: "Instrument Serif", Georgia, serif;
-    font-style: italic;
-    font-size: 1.15rem;
-    color: var(--bronze);
-    margin-bottom: 0.35rem;
-  }
-
-  .detail-story {
-    font-size: 0.92rem;
-    line-height: 1.68;
-    color: var(--cd);
-    white-space: pre-line;
-  }
-
-  /* ===================== MODALE AJOUT ===================== */
-  .modal-backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(255, 255, 255, 0.88);
-    backdrop-filter: blur(4px);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 1.5rem;
-    z-index: 1000;
-    opacity: 0;
-    transition: opacity 0.32s ease;
-  }
-
-  .modal-backdrop.is-open {
-    display: flex;
-    opacity: 1;
-  }
-
-  .modal-box {
-    background: #ffffff;
-    border: 1px solid var(--f-light);
-    box-shadow: 0 24px 60px rgba(45, 74, 43, 0.12);
-    width: 100%;
-    max-width: 680px;
-    max-height: 90vh;
-    overflow-y: auto;
-    position: relative;
-    padding: 2.2rem;
-    opacity: 0;
-    transform: translateY(14px) scale(0.98);
-    transition: opacity 0.35s ease, transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
-  }
-
-  .modal-backdrop.is-open .modal-box {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-
-  .modal-close {
-    position: absolute;
-    top: 1.2rem;
-    right: 1.4rem;
+  .hunter-action-btn {
     background: none;
     border: none;
-    font-family: "Instrument Serif", Georgia, serif;
-    font-size: 1.8rem;
-    line-height: 1;
-    color: var(--cd);
-    cursor: pointer;
-    transition: color 0.3s ease, transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
-  }
-
-  .modal-close:hover {
-    color: var(--bronze);
-    transform: rotate(90deg) scale(1.12);
-  }
-
-  .modal-close:active {
-    transform: rotate(90deg) scale(0.92);
-  }
-
-  .form-title {
-    font-family: "Instrument Serif", Georgia, serif;
-    font-style: italic;
-    font-weight: 400;
-    font-size: 2rem;
-    color: var(--cd);
-    margin-bottom: 1.4rem;
-  }
-
-  .form-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1.1rem;
-  }
-
-  .form-group {
-    display: flex;
-    flex-direction: column;
-    gap: 0.35rem;
-  }
-
-  .form-group.full {
-    grid-column: 1 / -1;
-  }
-
-  .form-group label {
-    font-family: "Instrument Serif", Georgia, serif;
-    font-style: italic;
-    font-size: 1.05rem;
-    color: var(--cd);
-  }
-
-  .form-group input,
-  .form-group textarea {
-    border: none;
-    border-bottom: 1px solid var(--f);
-    background: transparent;
-    font-family: "Inter", sans-serif;
-    font-size: 0.92rem;
-    color: var(--cd);
-    padding: 0.45rem 0;
-    transition: border-color 0.3s ease;
-  }
-
-  .form-group input:focus,
-  .form-group textarea:focus {
-    border-bottom-color: var(--bronze);
-  }
-
-  .form-group textarea {
-    resize: vertical;
-    min-height: 90px;
-    line-height: 1.5;
-  }
-
-  .gps-helper {
-    font-size: 0.78rem;
-    color: var(--f);
-  }
-
-  .photo-upload-zone {
-    border: 1px dashed var(--f);
-    padding: 1.1rem;
-    text-align: center;
-    cursor: pointer;
-    transition: border-color 0.3s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
-  }
-
-  .photo-upload-zone:hover {
-    border-color: var(--bronze);
-    transform: translateY(-2px);
-  }
-
-  .photo-upload-zone:active {
-    transform: scale(0.99);
-  }
-
-  .photo-upload-zone span {
+    padding: 0;
     font-family: "Instrument Serif", Georgia, serif;
     font-style: italic;
     font-size: 1.1rem;
     color: var(--cd);
-  }
-
-  .photo-previews {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.6rem;
-    margin-top: 0.7rem;
-  }
-
-  .photo-previews img {
-    width: 64px;
-    height: 64px;
-    object-fit: cover;
-    border: 1px solid var(--f-light);
-    animation: card-pop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) both;
-  }
-
-  .form-actions {
-    margin-top: 1.6rem;
-    display: flex;
-    justify-content: flex-end;
-    align-items: center;
-  }
-
-  .btn-submit {
-    background: var(--cd);
-    color: #ffffff;
-    border: none;
-    padding: 0.65rem 1.5rem;
-    font-family: "Instrument Serif", Georgia, serif;
-    font-style: italic;
-    font-size: 1.2rem;
-    letter-spacing: 0.02em;
     cursor: pointer;
-    transition: background 0.3s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    transition: color 0.3s ease;
   }
 
-  .btn-submit:hover {
-    background: var(--ch);
-    transform: translateY(-2px);
+  .hunter-action-btn:hover,
+  .hunter-action-btn:focus {
+    color: var(--bronze);
   }
 
-  .btn-submit:active {
-    transform: scale(0.97);
+  .hunter-entry.is-spotted .hunter-name {
+    color: var(--ch);
+  }
+
+  .hunter-entry.is-spotted .hunter-action-btn {
+    color: var(--bronze);
+  }
+
+  /* ===================== RESPONSIVE ===================== */
+  @media (max-width: 768px) {
+    .brand-logo {
+      display: block;
+      width: 150vw;
+      max-width: none;
+      max-height: none;
+      height: auto;
+      margin-left: calc(50% - 75vw);
+      margin-right: calc(50% - 75vw);
+      object-fit: contain;
+    }
   }
 
   @media (max-width: 640px) {
-    body { padding: 2rem 1.2rem; }
-    .map-stage { height: 360px; }
-    .form-grid { grid-template-columns: 1fr; }
-    .modal-box { padding: 1.5rem; }
-    .detail-img-wrap { height: 220px; }
-    .detail-body { padding: 1.1rem 1.2rem 1.3rem; }
-    .species-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    body { padding: 2rem 1.5rem; }
+    .header { margin-bottom: 1.5rem; gap: 1.5rem; }
+    h1.wave-text { font-size: 2.75rem; }
+    .subtitle { font-size: 1.1rem; }
+    .plus-btn { font-size: 1rem; }
   }
 
-  @keyframes san-pedro-fade-in { from { opacity: 0; } to { opacity: 1; } }
   @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
   @keyframes fade-up {
     from { opacity: 0; transform: translateY(12px); }
     to   { opacity: 1; transform: translateY(0); }
   }
-  @keyframes card-pop {
-    from { opacity: 0; transform: scale(0.94); }
-    to   { opacity: 1; transform: scale(1); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .header, .hunter-section, .brand-logo { animation: none !important; opacity: 1; transform: none; }
+    .plus-menu, .menu-item-link, .hunter-action-btn { transition: none; }
+    .plus-btn[aria-expanded="true"] .plus { transform: none; }
   }
 </style>
 </head>
@@ -990,159 +380,98 @@
 
   <header class="header">
     <div class="brand">
-      <h1 class="wave-text">
-        <span class="wave-letter cactus-gold">C</span><span class="wave-letter cactus-gold">a</span><span class="wave-letter cactus-gold">c</span><span class="wave-letter cactus-gold">t</span><span class="wave-letter cactus-gold">u</span><span class="wave-letter cactus-gold">s</span><span class="wave-letter">-</span><span class="wave-letter">H</span><span class="wave-letter">u</span><span class="wave-letter">n</span><span class="wave-letter">t</span><span class="wave-letter">e</span><span class="wave-letter">r</span><span class="wave-letter">s</span>
-      </h1>
-      <p class="subtitle">Carnets de terrain du <span class="dr">Dr</span>-Cactus</p>
+      <a href="page2.html" class="brand-title-link" aria-label="Retour à Plantouille (page2.html)">
+        <h1 class="wave-text"><span class="wave-letter">P</span><span class="wave-letter">l</span><span class="wave-letter">a</span><span class="wave-letter">n</span><span class="wave-letter">t</span><span class="wave-letter">o</span><span class="wave-letter">u</span><span class="wave-letter l-bronze">l</span><span class="wave-letter">l</span><span class="wave-letter">e</span></h1>
+      </a>
+      <p class="subtitle">Cabinet du <span class="dr">Dr</span>-Cactus</p>
     </div>
 
     <div class="header-actions">
-      <a href="index.html" class="back-link">← Retour à Plantouille</a>
-      <button type="button" class="add-spot-btn" id="open-add-modal">
-        <span class="plus">+</span>Marquer une découverte
+      <button type="button" class="plus-btn" id="plusToggle" aria-expanded="false" aria-controls="plusMenu">
+        <span class="plus">+</span>Plus
       </button>
+
+      <nav class="plus-menu" id="plusMenu" aria-label="Menu supplémentaire">
+        <a href="ajouter.html" class="menu-item-link">
+          <span class="word" aria-label="Ajouter plantes">
+            <span>A</span><span>j</span><span>o</span><span>u</span><span>t</span><span>e</span><span>r</span><span> </span><span>p</span><span>l</span><span>a</span><span>n</span><span>t</span><span>e</span><span>s</span>
+          </span>
+        </a>
+        <a href="cactushunter.html" class="menu-item-link">
+          <span class="word" aria-label="Cactus-Hunters">
+            <span>C</span><span>a</span><span>c</span><span>t</span><span>u</span><span>s</span><span>-</span><span>H</span><span>u</span><span>n</span><span>t</span><span>e</span><span>r</span><span>s</span>
+          </span>
+        </a>
+        <a href="galerie.html" class="menu-item-link">
+          <span class="word" aria-label="Galerie">
+            <span>G</span><span>a</span><span>l</span><span>e</span><span>r</span><span>i</span><span>e</span>
+          </span>
+        </a>
+        <a href="shopping.html" class="menu-item-link">
+          <span class="word" aria-label="Shopping">
+            <span>S</span><span>h</span><span>o</span><span>p</span><span>p</span><span>i</span><span>n</span><span>g</span>
+          </span>
+        </a>
+        <a href="livre.html" class="menu-item-link">
+          <span class="word" aria-label="Livre d'or">
+            <span>L</span><span>i</span><span>v</span><span>r</span><span>e</span><span> </span><span>d</span><span>'</span><span>o</span><span>r</span>
+          </span>
+        </a>
+      </nav>
     </div>
   </header>
 
-  <div class="map-toolbar">
-    <div class="toolbar-left">
-      <form class="search" role="search" onsubmit="event.preventDefault();">
-        <svg width="14" height="14" viewBox="0 0 16 16" fill="none"
-             stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
-          <circle cx="7" cy="7" r="5"/>
-          <line x1="11" y1="11" x2="14" y2="14"/>
-        </svg>
-        <input type="search" id="spot-search" placeholder="filtrer une espèce ou un lieu…" aria-label="Filtrer">
-      </form>
+  <img src="logo.png" alt="Logo Dr-Cactus" class="brand-logo">
 
-      <div class="filter-triggers">
-        <button type="button" class="filter-menu-btn" id="open-cactus-filter">
-          Cactus <span class="count-badge">100</span>
-        </button>
-        <button type="button" class="filter-menu-btn" id="open-succulent-filter">
-          Succulentes <span class="count-badge">100</span>
-        </button>
-        <button type="button" class="reset-filter-btn" id="reset-species-filter">Réinitialiser</button>
-      </div>
+  <main class="hunter-section" aria-label="Cactus-Hunters">
+    <div class="hunter-header">
+      <h2 class="hunter-heading">Cactus-Hunters</h2>
+      <p class="hunter-status" id="hunterStatus">Repérages notés : <span id="spottedCount">0</span></p>
     </div>
 
-    <span class="map-hint">Glisser pour déplacer · Molette pour zoomer · Survolez ou cliquez sur un repère</span>
-  </div>
+    <div class="hunter-list" id="hunterList">
+      <article class="hunter-entry" data-id="ch-1">
+        <div class="hunter-entry-top">
+          <span class="hunter-name">Echinocactus grusonii</span>
+          <span class="hunter-meta">Secteur sud · Plein soleil</span>
+        </div>
+        <p class="hunter-notes">Côtes dorées marquées, substrat très drainant à base de pouzzolane.</p>
+        <button type="button" class="hunter-action-btn" aria-pressed="false">Marquer repéré</button>
+      </article>
 
-  <!-- Menu filtre : 100 Cactus & 100 Succulentes -->
-  <section class="species-drawer" id="species-drawer" aria-label="Filtre par espèce botanique">
-    <div class="drawer-top">
-      <div class="drawer-tabs" role="tablist">
-        <button type="button" class="drawer-tab is-selected" data-tab="cactus" role="tab">Cactus (100)</button>
-        <button type="button" class="drawer-tab" data-tab="succulent" role="tab">Succulentes (100)</button>
-      </div>
-      <div class="drawer-controls">
-        <input type="search" class="drawer-search" id="drawer-search" placeholder="rechercher dans la liste…">
-        <span class="drawer-status" id="drawer-status">100 espèces</span>
-        <button type="button" class="drawer-close" id="close-species-drawer" aria-label="Fermer le filtre">×</button>
-      </div>
+      <article class="hunter-entry" data-id="ch-2">
+        <div class="hunter-entry-top">
+          <span class="hunter-name">Astrophytum myriostigma</span>
+          <span class="hunter-meta">Serre sèche · Bord de dalle</span>
+        </div>
+        <p class="hunter-notes">Cinq côtes nettes, mouchetures blanches fines, arrosage espacé.</p>
+        <button type="button" class="hunter-action-btn" aria-pressed="false">Marquer repéré</button>
+      </article>
+
+      <article class="hunter-entry" data-id="ch-3">
+        <div class="hunter-entry-top">
+          <span class="hunter-name">Lophophora williamsii</span>
+          <span class="hunter-meta">Abri minéral · Lumière tamisée</span>
+        </div>
+        <p class="hunter-notes">Port bas, touffes soyeuses, éviter tout excès d’humidité hivernale.</p>
+        <button type="button" class="hunter-action-btn" aria-pressed="false">Marquer repéré</button>
+      </article>
+
+      <article class="hunter-entry" data-id="ch-4">
+        <div class="hunter-entry-top">
+          <span class="hunter-name">Gymnocalycium mihanovichii</span>
+          <span class="hunter-meta">Étagère est · Mi-ombre</span>
+        </div>
+        <p class="hunter-notes">Marbrures vert olive et bronze, reprise vigoureuse au printemps.</p>
+        <button type="button" class="hunter-action-btn" aria-pressed="false">Marquer repéré</button>
+      </article>
     </div>
-    <div class="species-grid" id="species-grid"></div>
-  </section>
+  </main>
 
-  <!-- Carte interactive mondiale en tuiles -->
-  <div class="map-stage" id="map-stage">
-    <div id="world-map" role="application" aria-label="Carte interactive des découvertes botaniques"></div>
-  </div>
 </div>
 
-<!-- Vignette au survol uniquement -->
-<div class="hover-preview" id="hover-preview" role="region" aria-label="Aperçu de la découverte">
-  <div class="hover-preview-img-wrap">
-    <img class="hover-preview-img" id="hover-preview-img" src="" alt="">
-  </div>
-  <div class="hover-preview-body">
-    <div class="hover-preview-plant" id="hover-preview-plant"></div>
-    <div class="hover-preview-place" id="hover-preview-place"></div>
-    <div class="hover-preview-gps" id="hover-preview-gps"></div>
-  </div>
-</div>
-
-<!-- Grande fiche détaillée : affichée uniquement après clic + fin du zoom -->
-<div class="detail-backdrop" id="detail-backdrop" aria-hidden="true">
-  <div class="detail-card" role="dialog" aria-modal="true" aria-labelledby="detail-plant">
-    <div class="detail-img-wrap">
-      <img class="detail-img" id="detail-img" src="" alt="">
-      <button type="button" class="detail-nav detail-prev" id="detail-prev" aria-label="Photo précédente">‹</button>
-      <button type="button" class="detail-nav detail-next" id="detail-next" aria-label="Photo suivante">›</button>
-      <div class="detail-counter" id="detail-counter">1 / 1</div>
-      <button type="button" class="detail-close" id="detail-close" aria-label="Fermer la fiche"><span>×</span></button>
-    </div>
-    <div class="detail-body">
-      <div class="detail-plant" id="detail-plant"></div>
-      <div class="detail-meta-row">
-        <div class="detail-place" id="detail-place"></div>
-        <div class="detail-gps" id="detail-gps"></div>
-      </div>
-      <div class="detail-story-label">Récit d'expédition</div>
-      <p class="detail-story" id="detail-story"></p>
-    </div>
-  </div>
-</div>
-
-<!-- Modale Ajout -->
-<div class="modal-backdrop" id="add-modal" aria-hidden="true">
-  <div class="modal-box" role="dialog" aria-modal="true">
-    <button type="button" class="modal-close" id="close-add-modal" aria-label="Fermer">×</button>
-
-    <h2 class="form-title">Nouvelle observation</h2>
-
-    <form id="spot-form">
-      <div class="form-grid">
-        <div class="form-group">
-          <label for="input-plant">Nom de la plante</label>
-          <input type="text" id="input-plant" required placeholder="ex. Echinopsis pachanoi">
-        </div>
-
-        <div class="form-group">
-          <label for="input-place">Nom du lieu</label>
-          <input type="text" id="input-place" required placeholder="ex. Vallée Sacrée, Pérou">
-        </div>
-
-        <div class="form-group">
-          <label for="input-lat">Latitude (GPS)</label>
-          <input type="number" step="any" id="input-lat" required placeholder="ex. -13.3324">
-        </div>
-
-        <div class="form-group">
-          <label for="input-lng">Longitude (GPS)</label>
-          <input type="number" step="any" id="input-lng" required placeholder="ex. -72.0847">
-        </div>
-
-        <div class="form-group full">
-          <span class="gps-helper">Astuce : double-cliquez sur un endroit de la carte pour pré-remplir ses coordonnées GPS.</span>
-        </div>
-
-        <div class="form-group full">
-          <label for="input-photos">Photographies (une ou plusieurs)</label>
-          <label class="photo-upload-zone" for="input-photos">
-            <span>+ Sélectionner une ou plusieurs photos</span>
-          </label>
-          <input type="file" id="input-photos" accept="image/*" multiple hidden>
-          <div class="photo-previews" id="photo-previews"></div>
-        </div>
-
-        <div class="form-group full">
-          <label for="input-story">Histoire & notes de terrain</label>
-          <textarea id="input-story" required placeholder="Racontez la découverte, l'altitude, le milieu..."></textarea>
-        </div>
-      </div>
-
-      <div class="form-actions">
-        <button type="submit" class="btn-submit">Enregistrer sur la carte</button>
-      </div>
-    </form>
-  </div>
-</div>
-
-<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-// ==================== ANIMATION VAGUE (h1) ====================
+// ==================== ANIMATION VAGUE TITRE (h1) ====================
 function initWave(el) {
   const spans = el.querySelectorAll('.wave-letter');
   if (!spans.length) return;
@@ -1172,209 +501,160 @@ function initWave(el) {
   el.addEventListener('touchstart', () => { targetAmplitude = AMPLITUDE; if (!rafId) rafId = requestAnimationFrame(tick); }, { passive: true });
   el.addEventListener('touchend', () => { targetAmplitude = 0; if (!rafId) rafId = requestAnimationFrame(tick); }, { passive: true });
 }
-document.querySelectorAll('.wave-text').forEach(el => initWave(el));
+document.querySelectorAll('.wave-text').forEach(el => initWave(el.closest('button, a') || el));
 
-// ==================== LISTES 100 CACTUS & 100 SUCCULENTES ====================
-const CACTUS_LIST = [
-  "Carnegiea gigantea", "Echinopsis pachanoi", "Echinopsis peruviana", "Echinopsis bridgesii",
-  "Echinopsis atacamensis", "Echinopsis chamaecereus", "Echinopsis oxygona", "Echinopsis subdenudata",
-  "Lophophora williamsii", "Lophophora diffusa", "Ferocactus pilosus", "Ferocactus latispinus",
-  "Ferocactus cylindraceus", "Ferocactus wislizeni", "Ferocactus gracilis", "Ferocactus glaucescens",
-  "Mammillaria elongata", "Mammillaria gracilis", "Mammillaria plumosa", "Mammillaria spinosissima",
-  "Mammillaria bocasana", "Mammillaria prolifera", "Mammillaria zeilmanniana", "Mammillaria hahniana",
-  "Astrophytum asterias", "Astrophytum myriostigma", "Astrophytum ornatum", "Astrophytum capricorne",
-  "Gymnocalycium mihanovichii", "Gymnocalycium baldianum", "Gymnocalycium horstii", "Gymnocalycium damsii",
-  "Gymnocalycium pflanzii", "Gymnocalycium stenopleurum", "Opuntia ficus-indica", "Opuntia microdasys",
-  "Opuntia violacea", "Opuntia engelmannii", "Opuntia humifusa", "Opuntia fragilis",
-  "Cylindropuntia imbricata", "Cylindropuntia tunicata", "Tephrocactus geometricus", "Tephrocactus articulatus",
-  "Ariocarpus retusus", "Ariocarpus fissuratus", "Ariocarpus kotschoubeyanus", "Ariocarpus trigonus",
-  "Melocactus azureus", "Melocactus matanzanus", "Melocactus curvispinus", "Melocactus bahiensis",
-  "Cereus peruvianus", "Cereus hildmannianus", "Cereus repandus", "Cereus jamacaru",
-  "Epiphyllum oxypetalum", "Epiphyllum ackermannii", "Schlumbergera truncata", "Schlumbergera bridgesii",
-  "Rhipsalis baccifera", "Rhipsalis pilocarpa", "Rhipsalis cereuscula", "Lepismium cruciforme",
-  "Echinocactus grusonii", "Echinocactus horizonthalonius", "Echinocactus polycephalus", "Thelocactus bicolor",
-  "Thelocactus hexaedrophorus", "Turbinicarpus valdezianus", "Turbinicarpus lophophoroides", "Turbinicarpus pseudopectinatus",
-  "Copiapoa cinerea", "Copiapoa humilis", "Copiapoa hypogaea", "Copiapoa serpentisulcata",
-  "Eriosyce curvispina", "Eriosyce paucicostata", "Parodia magnifica", "Parodia leninghausii",
-  "Parodia warasii", "Parodia scopa", "Rebutia muscula", "Rebutia marsoneri",
-  "Sulcorebutia rauschii", "Weingartia neocumingii", "Cleistocactus strausii", "Cleistocactus winteri",
-  "Espostoa lanata", "Espostoa melanostele", "Pachycereus pringlei", "Pachycereus weberi",
-  "Stenocereus thurberi", "Stenocereus queretaroensis", "Myrtillocactus geometrizans", "Lemaireocereus chichipe",
-  "Aporocactus flagelliformis", "Selenicereus grandiflorus", "Hylocereus undatus", "Pereskia grandifolia"
-];
+// ==================== MENU + ET LIENS ====================
+(function () {
+  var plusToggle = document.getElementById('plusToggle');
+  var plusMenu = document.getElementById('plusMenu');
 
-const SUCCULENT_LIST = [
-  "Agave americana", "Agave attenuata", "Agave victoriae-reginae", "Agave parryi",
-  "Agave tequilana", "Agave stricta", "Agave potatorum", "Agave filifera",
-  "Aloe vera", "Aloe barbadensis", "Aloe arborescens", "Aloe juvenna",
-  "Aloe brevifolia", "Aloe polyphylla", "Aloe variegata", "Aloe ferox",
-  "Haworthia attenuata", "Haworthia cooperi", "Haworthia truncata", "Haworthia limifolia",
-  "Haworthia fasciata", "Haworthia reinwardtii", "Haworthiopsis venosa", "Haworthiopsis tessellata",
-  "Echeveria elegans", "Echeveria runyonii", "Echeveria agavoides", "Echeveria laui",
-  "Echeveria cante", "Echeveria prolifica", "Echeveria gibbiflora", "Echeveria purpusorum",
-  "Crassula ovata", "Crassula perforata", "Crassula capitella", "Crassula rupestris",
-  "Crassula muscosa", "Crassula falcata", "Crassula arborescens", "Crassula tetragona",
-  "Sedum morganianum", "Sedum rubrotinctum", "Sedum spectabile", "Sedum album",
-  "Sedum pachyphyllum", "Sedum acre", "Graptopetalum paraguayense", "Graptopetalum bellum",
-  "Graptoveria fredives", "Pachyphytum oviferum", "Pachyphytum compactum", "Sempervivum tectorum",
-  "Sempervivum arachnoideum", "Sempervivum calcareum", "Aeonium arboreum", "Aeonium haworthii",
-  "Aeonium tabuliforme", "Aeonium sunburst", "Kalanchoe blossfeldiana", "Kalanchoe daigremontiana",
-  "Kalanchoe tomentosa", "Kalanchoe beharensis", "Kalanchoe thyrsiflora", "Kalanchoe pinnata",
-  "Senecio rowleyanus", "Senecio herreanus", "Senecio serpens", "Senecio mandraliscae",
-  "Othonna capensis", "Cotyledon orbiculata", "Cotyledon tomentosa", "Tylecodon wallichii",
-  "Adromischus cristatus", "Adromischus cooperi", "Lithops lesliei", "Lithops aucampiae",
-  "Lithops fulviceps", "Lithops karasmontana", "Conophytum calculus", "Conophytum bilobum",
-  "Pleiospilos nelii", "Titanopsis calcarea", "Fenestraria rhopalophylla", "Dorstenia gigas",
-  "Dorstenia foetida", "Adenium obesum", "Pachypodium lamerei", "Pachypodium brevicaule",
-  "Pachypodium saundersii", "Bursera fagaroides", "Commiphora myrrha", "Fouquieria splendens",
-  "Yucca elephantipes", "Yucca filamentosa", "Yucca rostrata", "Nolina recurvata",
-  "Beaucarnea recurvata", "Dasylirion wheeleri", "Portulacaria afra", "Anacampseros telephiastrum"
-];
-
-// ==================== CARTE MONDIALE EN TUILES ====================
-const mapStage = document.getElementById('map-stage');
-if (typeof L === 'undefined') {
-  document.getElementById('world-map').innerHTML =
-    '<div style="padding:2rem;color:#2d4a2b;text-align:center;font-family:Georgia,serif">La bibliothèque de la carte n’a pas pu être chargée. Vérifie ta connexion internet puis recharge la page.</div>';
-  throw new Error('Leaflet indisponible : la carte interactive ne peut pas être initialisée.');
-}
-
-const map = L.map('world-map', {
-  center: [20, 0],
-  zoom: 2,
-  minZoom: 2,
-  maxZoom: 18,
-  worldCopyJump: true,
-  zoomControl: true,
-  scrollWheelZoom: true,
-  doubleClickZoom: false
-});
-
-L.tileLayer(
-  'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-  {
-    minZoom: 2,
-    maxZoom: 18,
-    maxNativeZoom: 18,
-    noWrap: false,
-    attribution: 'Imagerie © Esri, Maxar, Earthstar Geographics et contributeurs'
+  function setMenuOpen(open) {
+    plusToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    plusMenu.classList.toggle('is-open', open);
   }
-).addTo(map);
 
-window.addEventListener('resize', () => map.invalidateSize());
+  plusToggle.addEventListener('click', function (e) {
+    e.stopPropagation();
+    var isOpen = plusToggle.getAttribute('aria-expanded') === 'true';
+    setMenuOpen(!isOpen);
+  });
 
-// ==================== DONNÉES & MARQUEURS ====================
-const STORAGE_KEY = 'plantouille_cactus_hunters_carte_jpeg_v1';
-const FALLBACK_PHOTO = 'https://images.unsplash.com/photo-1459411552884-841db9b3cc2a?auto=format&fit=crop&w=900&q=80';
+  document.addEventListener('click', function (e) {
+    if (!plusMenu.contains(e.target) && !plusToggle.contains(e.target)) {
+      setMenuOpen(false);
+    }
+  });
 
-const defaultSpots = [
-  {
-    id: 'spot-1',
-    plant: 'Carnegiea gigantea',
-    place: 'Désert de Sonora, Arizona',
-    lat: 32.2967,
-    lng: -111.1666,
-    photos: [
-      'https://images.unsplash.com/photo-1509316975850-ff9c5deb0cd9?auto=format&fit=crop&w=900&q=80',
-      'https://images.unsplash.com/photo-1463554050456-f2ed7d3fec09?auto=format&fit=crop&w=900&q=80'
-    ],
-    story: "Observé à l'aube sur un versant rocailleux exposé plein sud. Ce spécimen centenaire présente six bras principaux et un sol granitique très drainant."
-  },
-  {
-    id: 'spot-2',
-    plant: 'Echinopsis atacamensis',
-    place: 'Quebrada de Humahuaca, Argentine',
-    lat: -23.1994,
-    lng: -65.3505,
-    photos: [
-      'https://images.unsplash.com/photo-1518531933037-91b2f5f229cc?auto=format&fit=crop&w=900&q=80',
-      'https://images.unsplash.com/photo-1459411552884-841db9b3cc2a?auto=format&fit=crop&w=900&q=80'
-    ],
-    story: "Découvert à 3 100 mètres d'altitude dans une vallée aride balayée par les vents secs des Andes."
-  }
-];
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') setMenuOpen(false);
+  });
 
-function loadSpots() {
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (!saved) return [...defaultSpots];
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-    const savedSpots = JSON.parse(saved);
-    if (!Array.isArray(savedSpots)) return [...defaultSpots];
+  var PERIOD = 1600, STAGGER = 110, EASING = 0.12, EPSILON = 0.05;
+  var animItems = document.querySelectorAll('.menu-item-link');
 
-    const byId = new Map(defaultSpots.map(spot => [spot.id, spot]));
-    savedSpots.forEach(spot => {
-      if (spot && spot.id) byId.set(spot.id, spot);
+  animItems.forEach(function (item) {
+    var spans = item.querySelectorAll('.word > span');
+    var fontSize = parseFloat(getComputedStyle(item).fontSize) || 17;
+    var maxAmplitude = fontSize * 0.18;
+    var amplitude = 0, targetAmplitude = 0, phaseStart = null, rafId = null;
+
+    function tick(now) {
+      if (phaseStart === null) phaseStart = now;
+      amplitude += (targetAmplitude - amplitude) * EASING;
+      if (Math.abs(targetAmplitude - amplitude) < EPSILON) amplitude = targetAmplitude;
+
+      var elapsed = now - phaseStart;
+      for (var i = 0; i < spans.length; i++) {
+        var phase = ((elapsed - i * STAGGER) / PERIOD) * Math.PI * 2;
+        spans[i].style.transform = 'translateY(' + (-Math.sin(phase) * amplitude).toFixed(2) + 'px)';
+      }
+      if (amplitude === 0 && targetAmplitude === 0) {
+        for (var j = 0; j < spans.length; j++) spans[j].style.transform = '';
+        phaseStart = null;
+        rafId = null;
+        return;
+      }
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function ensureRunning() { if (rafId === null) rafId = requestAnimationFrame(tick); }
+    function start() { targetAmplitude = maxAmplitude; ensureRunning(); }
+    function stop() { targetAmplitude = 0; ensureRunning(); }
+
+    item.addEventListener('mouseenter', start);
+    item.addEventListener('mouseleave', stop);
+    item.addEventListener('focus', start);
+    item.addEventListener('blur', stop);
+    item.addEventListener('touchstart', start, { passive: true });
+    item.addEventListener('touchend', stop, { passive: true });
+  });
+
+  var navigating = false;
+  animItems.forEach(function (item) {
+    item.addEventListener('click', function (e) {
+      if (navigating) { e.preventDefault(); return; }
+      var href = item.getAttribute('href');
+      if (!href || href === '#') return;
+      navigating = true;
+      e.preventDefault();
+
+      animItems.forEach(function (other) {
+        if (other !== item) other.classList.add('is-fading');
+      });
+
+      setTimeout(function () {
+        item.classList.add('is-leaving');
+      }, 450);
+
+      setTimeout(function () {
+        window.location.href = href;
+      }, 1150);
     });
-    return Array.from(byId.values());
-  } catch (e) {
-    return [...defaultSpots];
+  });
+})();
+
+// ==================== CACTUS-HUNTERS ====================
+(function () {
+  var STORAGE_KEY = 'plantouille_cactus_hunter_v1';
+  var entries = document.querySelectorAll('.hunter-entry');
+  var countEl = document.getElementById('spottedCount');
+
+  function loadSpotted() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      var parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      return [];
+    }
   }
-}
 
-function saveSpots(spots) {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(spots));
-  } catch (e) {}
-}
-
-let spots = loadSpots();
-let selectedSpecies = '';
-
-function formatGPS(lat, lng) {
-  const latDir = lat >= 0 ? 'N' : 'S';
-  const lngDir = lng >= 0 ? 'E' : 'O';
-  return `${Math.abs(lat).toFixed(4)}° ${latDir}, ${Math.abs(lng).toFixed(4)}° ${lngDir}`;
-}
-
-function getSpotPhotos(spot) {
-  return (spot.photos && spot.photos.length) ? spot.photos : [FALLBACK_PHOTO];
-}
-
-// ==================== VIGNETTE SURVOL & GRANDE FICHE CLIC ====================
-const hoverPreview = document.getElementById('hover-preview');
-const hoverPreviewImg = document.getElementById('hover-preview-img');
-const hoverPreviewPlant = document.getElementById('hover-preview-plant');
-const hoverPreviewPlace = document.getElementById('hover-preview-place');
-const hoverPreviewGps = document.getElementById('hover-preview-gps');
-
-const detailBackdrop = document.getElementById('detail-backdrop');
-const detailImg = document.getElementById('detail-img');
-const detailPlant = document.getElementById('detail-plant');
-const detailPlace = document.getElementById('detail-place');
-const detailGps = document.getElementById('detail-gps');
-const detailStory = document.getElementById('detail-story');
-const detailCloseBtn = document.getElementById('detail-close');
-const detailPrevBtn = document.getElementById('detail-prev');
-const detailNextBtn = document.getElementById('detail-next');
-const detailCounter = document.getElementById('detail-counter');
-
-let activeDotEl = null;
-let detailPhotos = [];
-let detailPhotoIndex = 0;
-let isDetailOpen = false;
-let isZoomingToSpot = false;
-let previewHideTimer = null;
-
-function setActiveDot(dotEl) {
-  if (activeDotEl && activeDotEl !== dotEl) {
-    activeDotEl.classList.remove('is-active');
+  function saveSpotted(ids) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(ids));
+    } catch (e) {}
   }
-  activeDotEl = dotEl || null;
-  if (activeDotEl) {
-    activeDotEl.classList.add('is-active');
-  }
-}
 
-function clearActiveDot() {
-  if (activeDotEl) {
-    activeDotEl.classList.remove('is-active', 'is-hovered');
-    activeDotEl = null;
-  }
-}
+  var spottedIds = loadSpotted();
 
-function positionHoverPreview(clientX, clientY) {
-  const offset = 18;
-  let left = clientX + offset;
-  let top = clientY - 36;
-  if (left + 244 > window.innerWidth) left = clientX - 25
+  function updateCount() {
+    if (countEl) countEl.textContent = String(spottedIds.length);
+  }
+
+  entries.forEach(function (entry) {
+    var id = entry.getAttribute('data-id');
+    var btn = entry.querySelector('.hunter-action-btn');
+    var isSpotted = spottedIds.indexOf(id) !== -1;
+
+    entry.classList.toggle('is-spotted', isSpotted);
+    if (btn) {
+      btn.setAttribute('aria-pressed', isSpotted ? 'true' : 'false');
+      btn.textContent = isSpotted ? 'Repéré' : 'Marquer repéré';
+
+      btn.addEventListener('click', function () {
+        var idx = spottedIds.indexOf(id);
+        var nowSpotted;
+        if (idx === -1) {
+          spottedIds.push(id);
+          nowSpotted = true;
+        } else {
+          spottedIds.splice(idx, 1);
+          nowSpotted = false;
+        }
+        entry.classList.toggle('is-spotted', nowSpotted);
+        btn.setAttribute('aria-pressed', nowSpotted ? 'true' : 'false');
+        btn.textContent = nowSpotted ? 'Repéré' : 'Marquer repéré';
+        saveSpotted(spottedIds);
+        updateCount();
+      });
+    }
+  });
+
+  updateCount();
+})();
+</script>
+
+</body>
+</html>

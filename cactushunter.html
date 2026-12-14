@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="light">
 <title>Cactus-Hunters — Plantouille</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
@@ -163,21 +162,15 @@
     margin-top: 0.45rem;
     background: var(--bg);
     padding: 0.25rem 0;
-    display: flex;
+    display: none;
     flex-direction: column;
     align-items: flex-end;
     gap: 0.3rem;
     z-index: 90;
-    opacity: 0;
-    pointer-events: none;
-    transform: translateY(-6px);
-    transition: opacity 0.25s ease, transform 0.25s ease;
   }
 
   .plus-menu.is-open {
-    opacity: 1;
-    pointer-events: auto;
-    transform: translateY(0);
+    display: flex;
   }
 
   .menu-item-link {
@@ -191,7 +184,7 @@
     color: var(--cd);
     text-decoration: none;
     white-space: nowrap;
-    transition: color 0.35s ease, opacity 0.8s ease, transform 0.8s ease;
+    transition: color 0.35s ease;
   }
 
   .menu-item-link:hover,
@@ -207,17 +200,6 @@
   .menu-item-link .word > span {
     display: inline-block;
     will-change: transform;
-  }
-
-  .menu-item-link.is-fading {
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  .menu-item-link.is-leaving {
-    opacity: 0;
-    pointer-events: none;
-    transform: translateY(-14px);
   }
 
   /* ===================== LOGO ===================== */
@@ -338,7 +320,7 @@
     text-decoration-thickness: 1px;
   }
 
-  /* ----- Carte interactive Leaflet ----- */
+  /* ----- Carte interactive ----- */
   .hunter-map-box {
     border: 1px solid var(--hairline);
     padding: 1.25rem;
@@ -369,44 +351,42 @@
     color: var(--bronze);
   }
 
-  .leaflet-map-canvas {
+  .interactive-map-svg {
+    display: block;
     width: 100%;
-    height: 380px;
-    background: #14221a;
+    height: auto;
+    aspect-ratio: 16 / 9;
     border: 1px solid var(--hairline);
-    z-index: 1;
+    background: #f9fbf8;
   }
 
-  .leaflet-container {
-    font-family: "Inter", sans-serif;
-    background: #14221a;
-  }
-
-  .leaflet-control-attribution {
-    font-size: 10px !important;
-    background: rgba(255, 255, 255, 0.78) !important;
-  }
-
-  .spot-pin-icon {
-    background: transparent !important;
-    border: none !important;
-  }
-
-  .spot-pin-dot {
-    width: 14px;
-    height: 14px;
-    border-radius: 50%;
-    background: #ffffff;
-    border: 2px solid var(--cd);
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  .map-spot-node {
     cursor: pointer;
-    transition: background 0.25s ease, transform 0.25s ease, border-color 0.25s ease;
   }
 
-  .spot-pin-dot.is-active {
-    background: var(--bronze);
-    border-color: #ffffff;
-    transform: scale(1.25);
+  .map-spot-circle {
+    fill: #ffffff;
+    stroke: #2d4a2b;
+    stroke-width: 2.5;
+    transition: fill 0.2s ease, stroke 0.2s ease, r 0.2s ease;
+  }
+
+  .map-spot-node:hover .map-spot-circle {
+    fill: #4a6b3d;
+  }
+
+  .map-spot-node.is-selected .map-spot-circle {
+    fill: #b8860b;
+    stroke: #2d4a2b;
+    stroke-width: 2.5;
+  }
+
+  .map-spot-label {
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: italic;
+    font-size: 14px;
+    fill: #2d4a2b;
+    pointer-events: none;
   }
 
   .hunter-map-clear {
@@ -515,9 +495,6 @@
       margin-left: calc(50% - 75vw);
       margin-right: calc(50% - 75vw);
       object-fit: contain;
-    }
-    .leaflet-map-canvas {
-      height: 290px;
     }
   }
 
@@ -641,7 +618,24 @@
         <span class="hunter-map-info" id="mapSelectionLabel">Tous les repères</span>
       </div>
 
-      <div id="worldMap" class="leaflet-map-canvas" role="application" aria-label="Carte interactive mondiale"></div>
+      <svg id="interactiveMapSvg" class="interactive-map-svg" viewBox="0 0 800 450" role="group" aria-label="Carte interactive des zones et repères">
+        <rect x="0" y="0" width="800" height="450" fill="#f9fbf8" />
+        <g stroke="#2d4a2b" stroke-opacity="0.08" stroke-width="1">
+          <line x1="160" y1="0" x2="160" y2="450" />
+          <line x1="320" y1="0" x2="320" y2="450" />
+          <line x1="480" y1="0" x2="480" y2="450" />
+          <line x1="640" y1="0" x2="640" y2="450" />
+          <line x1="0" y1="112" x2="800" y2="112" />
+          <line x1="0" y1="225" x2="800" y2="225" />
+          <line x1="0" y1="337" x2="800" y2="337" />
+        </g>
+
+        <path d="M95 75 L235 65 L275 135 L210 195 L130 175 Z" fill="#2d4a2b" fill-opacity="0.07" stroke="#2d4a2b" stroke-opacity="0.22" stroke-width="1" />
+        <path d="M225 210 L295 225 L335 310 L275 410 L235 385 L215 280 Z" fill="#4a6b3d" fill-opacity="0.07" stroke="#2d4a2b" stroke-opacity="0.22" stroke-width="1" />
+        <path d="M430 135 L555 135 L595 225 L555 345 L495 365 L445 255 Z" fill="#b8860b" fill-opacity="0.07" stroke="#2d4a2b" stroke-opacity="0.22" stroke-width="1" />
+
+        <g id="mapPinsLayer"></g>
+      </svg>
 
       <button type="button" class="hunter-map-clear" id="clearZoneBtn">Réinitialiser la sélection</button>
     </div>
@@ -651,39 +645,56 @@
 
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 // ==================== ANIMATION VAGUE TITRE (h1) ====================
-function initWave(el) {
-  const spans = el.querySelectorAll('.wave-letter');
-  if (!spans.length) return;
-  const fontSize = parseFloat(getComputedStyle(el).fontSize) || 18;
-  const AMPLITUDE = fontSize * 0.20;
-  const PERIOD = 2500;
-  const STAGGER = 150;
-  let amplitude = 0, targetAmplitude = 0, phaseStart = null, rafId = null;
+(function () {
+  var waveEls = document.querySelectorAll('.wave-text');
+  waveEls.forEach(function (el) {
+    var spans = el.querySelectorAll('.wave-letter');
+    if (!spans.length) return;
+    var fontSize = parseFloat(getComputedStyle(el).fontSize) || 18;
+    var AMPLITUDE = fontSize * 0.20;
+    var PERIOD = 2500;
+    var STAGGER = 150;
+    var amplitude = 0, targetAmplitude = 0, phaseStart = null, rafId = null;
 
-  function tick(now) {
-    if (phaseStart === null) phaseStart = now;
-    amplitude += (targetAmplitude - amplitude) * 0.08;
-    if (Math.abs(targetAmplitude - amplitude) < 0.05) amplitude = targetAmplitude;
-    const elapsed = now - phaseStart;
-    spans.forEach((span, i) => {
-      const phase = ((elapsed - i * STAGGER) / PERIOD) * Math.PI * 2;
-      span.style.transform = `translateY(${(-Math.sin(phase) * amplitude).toFixed(2)}px)`;
-    });
-    if (amplitude === 0 && targetAmplitude === 0) {
-      spans.forEach(s => s.style.transform = '');
-      phaseStart = null; rafId = null; return;
+    function tick(now) {
+      if (phaseStart === null) phaseStart = now;
+      amplitude += (targetAmplitude - amplitude) * 0.08;
+      if (Math.abs(targetAmplitude - amplitude) < 0.05) amplitude = targetAmplitude;
+      var elapsed = now - phaseStart;
+      for (var i = 0; i < spans.length; i++) {
+        var phase = ((elapsed - i * STAGGER) / PERIOD) * Math.PI * 2;
+        spans[i].style.transform = 'translateY(' + (-Math.sin(phase) * amplitude).toFixed(2) + 'px)';
+      }
+      if (amplitude === 0 && targetAmplitude === 0) {
+        for (var j = 0; j < spans.length; j++) spans[j].style.transform = '';
+        phaseStart = null;
+        rafId = null;
+        return;
+      }
+      rafId = requestAnimationFrame(tick);
     }
-    rafId = requestAnimationFrame(tick);
-  }
-  el.addEventListener('mouseenter', () => { targetAmplitude = AMPLITUDE; if (!rafId) rafId = requestAnimationFrame(tick); });
-  el.addEventListener('mouseleave', () => { targetAmplitude = 0; if (!rafId) rafId = requestAnimationFrame(tick); });
-  el.addEventListener('touchstart', () => { targetAmplitude = AMPLITUDE; if (!rafId) rafId = requestAnimationFrame(tick); }, { passive: true });
-  el.addEventListener('touchend', () => { targetAmplitude = 0; if (!rafId) rafId = requestAnimationFrame(tick); }, { passive: true });
-}
-document.querySelectorAll('.wave-text').forEach(el => initWave(el.closest('button, a') || el));
+
+    var host = el.closest('button, a') || el;
+    host.addEventListener('mouseenter', function () {
+      targetAmplitude = AMPLITUDE;
+      if (!rafId) rafId = requestAnimationFrame(tick);
+    });
+    host.addEventListener('mouseleave', function () {
+      targetAmplitude = 0;
+      if (!rafId) rafId = requestAnimationFrame(tick);
+    });
+    host.addEventListener('touchstart', function () {
+      targetAmplitude = AMPLITUDE;
+      if (!rafId) rafId = requestAnimationFrame(tick);
+    }, { passive: true });
+    host.addEventListener('touchend', function () {
+      targetAmplitude = 0;
+      if (!rafId) rafId = requestAnimationFrame(tick);
+    }, { passive: true });
+  });
+})();
 
 // ==================== MENU + ET LIENS ====================
 (function () {
@@ -714,25 +725,21 @@ document.querySelectorAll('.wave-text').forEach(el => initWave(el.closest('butto
     });
   }
 
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-  var PERIOD = 1600, STAGGER = 110, EASING = 0.12, EPSILON = 0.05;
   var animItems = document.querySelectorAll('.menu-item-link');
-
   animItems.forEach(function (item) {
     var spans = item.querySelectorAll('.word > span');
+    if (!spans.length) return;
     var fontSize = parseFloat(getComputedStyle(item).fontSize) || 17;
     var maxAmplitude = fontSize * 0.18;
     var amplitude = 0, targetAmplitude = 0, phaseStart = null, rafId = null;
 
     function tick(now) {
       if (phaseStart === null) phaseStart = now;
-      amplitude += (targetAmplitude - amplitude) * EASING;
-      if (Math.abs(targetAmplitude - amplitude) < EPSILON) amplitude = targetAmplitude;
-
+      amplitude += (targetAmplitude - amplitude) * 0.12;
+      if (Math.abs(targetAmplitude - amplitude) < 0.05) amplitude = targetAmplitude;
       var elapsed = now - phaseStart;
       for (var i = 0; i < spans.length; i++) {
-        var phase = ((elapsed - i * STAGGER) / PERIOD) * Math.PI * 2;
+        var phase = ((elapsed - i * 110) / 1600) * Math.PI * 2;
         spans[i].style.transform = 'translateY(' + (-Math.sin(phase) * amplitude).toFixed(2) + 'px)';
       }
       if (amplitude === 0 && targetAmplitude === 0) {
@@ -744,45 +751,23 @@ document.querySelectorAll('.wave-text').forEach(el => initWave(el.closest('butto
       rafId = requestAnimationFrame(tick);
     }
 
-    function ensureRunning() { if (rafId === null) rafId = requestAnimationFrame(tick); }
-    function start() { targetAmplitude = maxAmplitude; ensureRunning(); }
-    function stop() { targetAmplitude = 0; ensureRunning(); }
+    function start() {
+      targetAmplitude = maxAmplitude;
+      if (rafId === null) rafId = requestAnimationFrame(tick);
+    }
+    function stop() {
+      targetAmplitude = 0;
+      if (rafId === null) rafId = requestAnimationFrame(tick);
+    }
 
     item.addEventListener('mouseenter', start);
     item.addEventListener('mouseleave', stop);
     item.addEventListener('focus', start);
     item.addEventListener('blur', stop);
-    item.addEventListener('touchstart', start, { passive: true });
-    item.addEventListener('touchend', stop, { passive: true });
-  });
-
-  var navigating = false;
-  animItems.forEach(function (item) {
-    item.addEventListener('click', function (e) {
-      if (navigating) { e.preventDefault(); return; }
-      var href = item.getAttribute('href');
-      if (!href || href === '#') return;
-      navigating = true;
-      e.preventDefault();
-
-      setMenuOpen(false);
-
-      animItems.forEach(function (other) {
-        if (other !== item) other.classList.add('is-fading');
-      });
-
-      setTimeout(function () {
-        item.classList.add('is-leaving');
-      }, 450);
-
-      setTimeout(function () {
-        window.location.href = href;
-      }, 1150);
-    });
   });
 })();
 
-// ==================== CACTUS-HUNTERS + CARTE INTERACTIVE LEAFLET ====================
+// ==================== CACTUS-HUNTERS + CARTE INTERACTIVE ====================
 (function () {
   var STORAGE_KEY = 'plantouille_cactus_hunter_v1';
 
@@ -793,8 +778,8 @@ document.querySelectorAll('.wave-text').forEach(el => initWave(el.closest('butto
       category: 'plantouille',
       categoryLabel: 'Plantouille',
       zone: 'Querétaro, Mexique',
-      lat: 20.5888,
-      lng: -100.3899,
+      x: 175,
+      y: 165,
       notes: 'Côtes dorées marquées, substrat très drainant à base de pouzzolane.'
     },
     {
@@ -803,8 +788,8 @@ document.querySelectorAll('.wave-text').forEach(el => initWave(el.closest('butto
       category: 'plantouille',
       categoryLabel: 'Plantouille',
       zone: 'San Luis Potosí, Mexique',
-      lat: 22.1565,
-      lng: -100.9855,
+      x: 190,
+      y: 135,
       notes: 'Cinq côtes nettes, mouchetures blanches fines, arrosage espacé.'
     },
     {
@@ -813,8 +798,8 @@ document.querySelectorAll('.wave-text').forEach(el => initWave(el.closest('butto
       category: 'non-plantouille',
       categoryLabel: 'Non Plantouille',
       zone: 'Oaxaca, Mexique',
-      lat: 17.0732,
-      lng: -96.7266,
+      x: 155,
+      y: 195,
       notes: 'Rosette extérieure marquée, hors sélection Plantouille principale.'
     },
     {
@@ -823,8 +808,8 @@ document.querySelectorAll('.wave-text').forEach(el => initWave(el.closest('butto
       category: 'plantouille',
       categoryLabel: 'Plantouille',
       zone: 'Chaco, Paraguay',
-      lat: -23.4425,
-      lng: -58.4438,
+      x: 275,
+      y: 315,
       notes: 'Marbrures vert olive et bronze, reprise vigoureuse au printemps.'
     },
     {
@@ -833,8 +818,8 @@ document.querySelectorAll('.wave-text').forEach(el => initWave(el.closest('butto
       category: 'non-plantouille',
       categoryLabel: 'Non Plantouille',
       zone: 'Namibie',
-      lat: -22.9576,
-      lng: 18.4904,
+      x: 525,
+      y: 300,
       notes: 'Port colonnaire distinct, classé hors Plantouille.'
     }
   ];
@@ -842,9 +827,9 @@ document.querySelectorAll('.wave-text').forEach(el => initWave(el.closest('butto
   var listEl = document.getElementById('hunterList');
   var countEl = document.getElementById('spottedCount');
   var filterButtons = document.querySelectorAll('.filter-btn');
+  var mapPinsLayer = document.getElementById('mapPinsLayer');
   var mapLabelEl = document.getElementById('mapSelectionLabel');
   var clearZoneBtn = document.getElementById('clearZoneBtn');
-  var mapContainerEl = document.getElementById('worldMap');
 
   var activeFilter = 'all';
   var selectedSpotId = '';
@@ -884,6 +869,46 @@ document.querySelectorAll('.wave-text').forEach(el => initWave(el.closest('butto
     if (countEl) countEl.textContent = String(spottedIds.length);
   }
 
+  function renderMapPins() {
+    if (!mapPinsLayer) return;
+    var selectedItem = specimens.find(function (s) { return s.id === selectedSpotId; });
+    if (mapLabelEl) {
+      mapLabelEl.textContent = selectedItem
+        ? 'Repère actif : ' + selectedItem.name + ' (' + selectedItem.zone + ')'
+        : 'Tous les repères';
+    }
+
+    var visibleForMap = specimens.filter(function (item) {
+      return activeFilter === 'all' || item.category === activeFilter;
+    });
+
+    mapPinsLayer.innerHTML = visibleForMap.map(function (item) {
+      var isSel = selectedSpotId === item.id;
+      return (
+        '<g class="map-spot-node' + (isSel ? ' is-selected' : '') + '" data-spot-id="' + escapeHtml(item.id) + '" tabindex="0" role="button" aria-label="' + escapeHtml(item.name + ' — ' + item.zone) + '">' +
+          '<circle class="map-spot-circle" cx="' + item.x + '" cy="' + item.y + '" r="' + (isSel ? '9' : '7') + '" />' +
+          '<text class="map-spot-label" x="' + (item.x + 12) + '" y="' + (item.y + 4) + '">' + escapeHtml(item.zone) + '</text>' +
+        '</g>'
+      );
+    }).join('');
+
+    var nodes = mapPinsLayer.querySelectorAll('.map-spot-node');
+    nodes.forEach(function (node) {
+      var spotId = node.getAttribute('data-spot-id');
+      function toggleSpot() {
+        selectedSpotId = selectedSpotId === spotId ? '' : spotId;
+        renderAll();
+      }
+      node.addEventListener('click', toggleSpot);
+      node.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          toggleSpot();
+        }
+      });
+    });
+  }
+
   function getFilteredSpecimens() {
     return specimens.filter(function (item) {
       var matchCategory = activeFilter === 'all' || item.category === activeFilter;
@@ -892,87 +917,7 @@ document.querySelectorAll('.wave-text').forEach(el => initWave(el.closest('butto
     });
   }
 
-  // Initialisation de la carte Leaflet
-  var leafletMap = null;
-  var markersLayer = null;
-
-  if (typeof L !== 'undefined' && mapContainerEl) {
-    leafletMap = L.map('worldMap', {
-      center: [12, -20],
-      zoom: 2,
-      minZoom: 2,
-      maxZoom: 16,
-      worldCopyJump: true
-    });
-
-    L.tileLayer(
-      'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-      {
-        minZoom: 2,
-        maxZoom: 16,
-        maxNativeZoom: 16,
-        noWrap: false,
-        attribution: 'Imagerie © Esri, Maxar, Earthstar Geographics'
-      }
-    ).addTo(leafletMap);
-
-    markersLayer = L.layerGroup().addTo(leafletMap);
-    window.addEventListener('resize', function () {
-      if (leafletMap) leafletMap.invalidateSize();
-    });
-  } else if (mapContainerEl) {
-    mapContainerEl.style.background = '#fbfcfa';
-    mapContainerEl.style.display = 'flex';
-    mapContainerEl.style.alignItems = 'center';
-    mapContainerEl.style.justifyContent = 'center';
-    mapContainerEl.style.padding = '1rem';
-    mapContainerEl.innerHTML = '<p class="empty-hunter">Carte indisponible hors connexion.</p>';
-  }
-
-  function syncMapLabelAndMarkers() {
-    var selectedItem = specimens.find(function (s) { return s.id === selectedSpotId; });
-    if (mapLabelEl) {
-      mapLabelEl.textContent = selectedItem
-        ? 'Repère actif : ' + selectedItem.name + ' (' + selectedItem.zone + ')'
-        : 'Tous les repères';
-    }
-
-    if (!leafletMap || !markersLayer) return;
-    markersLayer.clearLayers();
-
-    var categoryMatches = specimens.filter(function (item) {
-      return activeFilter === 'all' || item.category === activeFilter;
-    });
-
-    categoryMatches.forEach(function (item) {
-      var isSelected = selectedSpotId === item.id;
-      var icon = L.divIcon({
-        className: 'spot-pin-icon',
-        html: '<div class="spot-pin-dot' + (isSelected ? ' is-active' : '') + '"></div>',
-        iconSize: [14, 14],
-        iconAnchor: [7, 7]
-      });
-
-      var marker = L.marker([item.lat, item.lng], { icon: icon });
-      marker.bindPopup(
-        '<strong>' + escapeHtml(item.name) + '</strong><br>' +
-        escapeHtml(item.categoryLabel) + ' · ' + escapeHtml(item.zone)
-      );
-
-      marker.on('click', function () {
-        selectedSpotId = selectedSpotId === item.id ? '' : item.id;
-        renderList();
-        if (selectedSpotId === item.id) {
-          leafletMap.setView([item.lat, item.lng], Math.max(leafletMap.getZoom(), 5), { animate: true });
-        }
-      });
-
-      markersLayer.addLayer(marker);
-    });
-  }
-
   function renderList() {
-    syncMapLabelAndMarkers();
     var filtered = getFilteredSpecimens();
     if (!filtered.length) {
       listEl.innerHTML = '<p class="empty-hunter">Aucun spécimen pour ce filtre ou ce repère.</p>';
@@ -996,6 +941,11 @@ document.querySelectorAll('.wave-text').forEach(el => initWave(el.closest('butto
     }).join('');
   }
 
+  function renderAll() {
+    renderMapPins();
+    renderList();
+  }
+
   filterButtons.forEach(function (btn) {
     btn.addEventListener('click', function () {
       filterButtons.forEach(function (b) { b.classList.remove('is-active'); });
@@ -1007,17 +957,14 @@ document.querySelectorAll('.wave-text').forEach(el => initWave(el.closest('butto
         });
         if (!stillValid) selectedSpotId = '';
       }
-      renderList();
+      renderAll();
     });
   });
 
   if (clearZoneBtn) {
     clearZoneBtn.addEventListener('click', function () {
       selectedSpotId = '';
-      if (leafletMap) {
-        leafletMap.setView([12, -20], 2, { animate: true });
-      }
-      renderList();
+      renderAll();
     });
   }
 
@@ -1037,7 +984,7 @@ document.querySelectorAll('.wave-text').forEach(el => initWave(el.closest('butto
   });
 
   updateCount();
-  renderList();
+  renderAll();
 })();
 </script>
 

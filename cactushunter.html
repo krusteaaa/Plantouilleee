@@ -219,17 +219,23 @@
   }
 
   /* ===================== LOGO ===================== */
-  .brand-logo {
+  .brand-logo-wrap {
     position: relative;
     z-index: 10;
-    display: block;
     margin: 1rem auto 2.5rem;
+    background: transparent;
+    animation: fade-up 1s cubic-bezier(0.4, 0, 0.2, 1) 0.2s both;
+  }
+
+  .brand-logo {
+    display: block;
+    margin: 0 auto;
     width: auto;
     height: auto;
     max-width: 100%;
     max-height: 600px;
     object-fit: contain;
-    animation: fade-up 1s cubic-bezier(0.4, 0, 0.2, 1) 0.2s both;
+    background: transparent;
   }
 
   /* ===================== CACTUS-HUNTERS ===================== */
@@ -247,7 +253,7 @@
     gap: 1rem;
     padding-bottom: 0.85rem;
     border-bottom: 1px solid var(--hairline);
-    margin-bottom: 2.25rem;
+    margin-bottom: 1.75rem;
   }
 
   .hunter-heading {
@@ -267,6 +273,166 @@
   }
 
   .hunter-status span {
+    color: var(--bronze);
+  }
+
+  .hunter-rules {
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--hairline);
+    margin-bottom: 1.75rem;
+  }
+
+  .hunter-rules-title {
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: 1.4rem;
+    color: var(--cd);
+    margin-bottom: 0.55rem;
+  }
+
+  .hunter-rules-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: italic;
+    font-size: 1.15rem;
+    color: var(--cd);
+  }
+
+  .hunter-filters {
+    display: flex;
+    align-items: baseline;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--hairline);
+    margin-bottom: 2rem;
+  }
+
+  .filter-btn {
+    background: none;
+    border: none;
+    padding: 0;
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: italic;
+    font-size: 1.3rem;
+    color: var(--f);
+    cursor: pointer;
+    transition: color 0.3s ease;
+  }
+
+  .filter-btn:hover,
+  .filter-btn:focus,
+  .filter-btn.is-active {
+    color: var(--cd);
+  }
+
+  .filter-btn.is-active {
+    text-decoration: underline;
+    text-underline-offset: 5px;
+    text-decoration-thickness: 1px;
+  }
+
+  /* ----- Carte interactive ----- */
+  .hunter-map-box {
+    border: 1px solid var(--hairline);
+    padding: 1.25rem;
+    margin-bottom: 2.25rem;
+    background: transparent;
+  }
+
+  .hunter-map-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.9rem;
+  }
+
+  .hunter-map-title {
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: italic;
+    font-size: 1.35rem;
+    color: var(--cd);
+  }
+
+  .hunter-map-info {
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: italic;
+    font-size: 1.1rem;
+    color: var(--bronze);
+  }
+
+  .hunter-map-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    background: transparent;
+    border: 1px solid var(--hairline);
+  }
+
+  .map-zone {
+    cursor: pointer;
+  }
+
+  .map-zone-rect {
+    transition: fill-opacity 0.25s ease, stroke-width 0.25s ease, stroke 0.25s ease;
+  }
+
+  .map-zone:hover .map-zone-rect {
+    fill-opacity: 0.16;
+  }
+
+  .map-zone.is-selected .map-zone-rect {
+    fill-opacity: 0.24;
+    stroke: var(--bronze);
+    stroke-width: 2.2;
+    stroke-opacity: 1;
+  }
+
+  .map-zone-label {
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: italic;
+    font-size: 18px;
+    fill: var(--cd);
+    pointer-events: none;
+  }
+
+  .map-zone-sub {
+    font-family: "Inter", sans-serif;
+    font-size: 10px;
+    fill: var(--f);
+    pointer-events: none;
+  }
+
+  .map-zone-count {
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: italic;
+    font-size: 15px;
+    fill: var(--bronze);
+    pointer-events: none;
+  }
+
+  .hunter-map-clear {
+    margin-top: 0.75rem;
+    background: none;
+    border: none;
+    padding: 0;
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: italic;
+    font-size: 1.05rem;
+    color: var(--cd);
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .hunter-map-clear:hover {
     color: var(--bronze);
   }
 
@@ -339,6 +505,14 @@
     color: var(--bronze);
   }
 
+  .empty-hunter {
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: italic;
+    font-size: 1.3rem;
+    color: var(--f);
+    padding: 0.5rem 0;
+  }
+
   /* ===================== RESPONSIVE ===================== */
   @media (max-width: 768px) {
     .brand-logo {
@@ -368,8 +542,8 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .header, .hunter-section, .brand-logo { animation: none !important; opacity: 1; transform: none; }
-    .plus-menu, .menu-item-link, .hunter-action-btn { transition: none; }
+    .header, .hunter-section, .brand-logo-wrap { animation: none !important; opacity: 1; transform: none; }
+    .plus-menu, .menu-item-link, .hunter-action-btn, .filter-btn, .map-zone-rect { transition: none; }
     .plus-btn[aria-expanded="true"] .plus { transform: none; }
   }
 </style>
@@ -417,11 +591,33 @@
             <span>L</span><span>i</span><span>v</span><span>r</span><span>e</span><span> </span><span>d</span><span>'</span><span>o</span><span>r</span>
           </span>
         </a>
+        <a href="mp3.html" class="menu-item-link">
+          <span class="word" aria-label="Lecteur MP3">
+            <span>L</span><span>e</span><span>c</span><span>t</span><span>e</span><span>u</span><span>r</span><span> </span><span>M</span><span>P</span><span>3</span>
+          </span>
+        </a>
+        <a href="tchat.html" class="menu-item-link">
+          <span class="word" aria-label="Tchat">
+            <span>T</span><span>c</span><span>h</span><span>a</span><span>t</span>
+          </span>
+        </a>
+        <a href="tibo.html" class="menu-item-link">
+          <span class="word" aria-label="Tibo Hunter Collection">
+            <span>T</span><span>i</span><span>b</span><span>o</span><span> </span><span>H</span><span>u</span><span>n</span><span>t</span><span>e</span><span>r</span><span> </span><span>C</span><span>o</span><span>l</span><span>l</span><span>e</span><span>c</span><span>t</span><span>i</span><span>o</span><span>n</span>
+          </span>
+        </a>
+        <a href="evolution.html" class="menu-item-link">
+          <span class="word" aria-label="Évolution de la collection">
+            <span>É</span><span>v</span><span>o</span><span>l</span><span>u</span><span>t</span><span>i</span><span>o</span><span>n</span><span> </span><span>d</span><span>e</span><span> </span><span>l</span><span>a</span><span> </span><span>c</span><span>o</span><span>l</span><span>l</span><span>e</span><span>c</span><span>t</span><span>i</span><span>o</span><span>n</span>
+          </span>
+        </a>
       </nav>
     </div>
   </header>
 
-  <img src="logo.png" alt="Logo Dr-Cactus" class="brand-logo">
+  <div class="brand-logo-wrap">
+    <img src="logo.png" alt="Logo Dr-Cactus" class="brand-logo">
+  </div>
 
   <main class="hunter-section" aria-label="Cactus-Hunters">
     <div class="hunter-header">
@@ -429,43 +625,61 @@
       <p class="hunter-status" id="hunterStatus">Repérages notés : <span id="spottedCount">0</span></p>
     </div>
 
-    <div class="hunter-list" id="hunterList">
-      <article class="hunter-entry" data-id="ch-1">
-        <div class="hunter-entry-top">
-          <span class="hunter-name">Echinocactus grusonii</span>
-          <span class="hunter-meta">Secteur sud · Plein soleil</span>
-        </div>
-        <p class="hunter-notes">Côtes dorées marquées, substrat très drainant à base de pouzzolane.</p>
-        <button type="button" class="hunter-action-btn" aria-pressed="false">Marquer repéré</button>
-      </article>
-
-      <article class="hunter-entry" data-id="ch-2">
-        <div class="hunter-entry-top">
-          <span class="hunter-name">Astrophytum myriostigma</span>
-          <span class="hunter-meta">Serre sèche · Bord de dalle</span>
-        </div>
-        <p class="hunter-notes">Cinq côtes nettes, mouchetures blanches fines, arrosage espacé.</p>
-        <button type="button" class="hunter-action-btn" aria-pressed="false">Marquer repéré</button>
-      </article>
-
-      <article class="hunter-entry" data-id="ch-3">
-        <div class="hunter-entry-top">
-          <span class="hunter-name">Lophophora williamsii</span>
-          <span class="hunter-meta">Abri minéral · Lumière tamisée</span>
-        </div>
-        <p class="hunter-notes">Port bas, touffes soyeuses, éviter tout excès d’humidité hivernale.</p>
-        <button type="button" class="hunter-action-btn" aria-pressed="false">Marquer repéré</button>
-      </article>
-
-      <article class="hunter-entry" data-id="ch-4">
-        <div class="hunter-entry-top">
-          <span class="hunter-name">Gymnocalycium mihanovichii</span>
-          <span class="hunter-meta">Étagère est · Mi-ombre</span>
-        </div>
-        <p class="hunter-notes">Marbrures vert olive et bronze, reprise vigoureuse au printemps.</p>
-        <button type="button" class="hunter-action-btn" aria-pressed="false">Marquer repéré</button>
-      </article>
+    <div class="hunter-rules" aria-label="Consignes">
+      <h3 class="hunter-rules-title">Consignes</h3>
+      <ul class="hunter-rules-list">
+        <li>Observer les spécimens sans déplacer ni abîmer les plantes ou leurs épines.</li>
+        <li>Filtrer par catégorie (Plantouille ou Non Plantouille) ou cliquer un secteur sur la carte.</li>
+        <li>Valider « Marquer repéré » lorsque le spécimen est localisé sur le terrain.</li>
+      </ul>
     </div>
+
+    <div class="hunter-filters" role="tablist" aria-label="Filtres Cactus-Hunters">
+      <button type="button" class="filter-btn is-active" data-filter="all">Tous</button>
+      <button type="button" class="filter-btn" data-filter="plantouille">Plantouille</button>
+      <button type="button" class="filter-btn" data-filter="non-plantouille">Non Plantouille</button>
+    </div>
+
+    <div class="hunter-map-box" aria-label="Carte interactive">
+      <div class="hunter-map-top">
+        <span class="hunter-map-title">Carte interactive des secteurs</span>
+        <span class="hunter-map-info" id="mapSelectionLabel">Tous les secteurs</span>
+      </div>
+
+      <svg class="hunter-map-svg" viewBox="0 0 800 450" role="group" aria-label="Plan interactif des zones">
+        <g class="map-zone" data-zone="Secteur Sud" tabindex="0" role="button" aria-label="Secteur Sud">
+          <rect class="map-zone-rect" x="36" y="36" width="340" height="175" fill="#2d4a2b" fill-opacity="0.08" stroke="#2d4a2b" stroke-opacity="0.35" stroke-width="1.2"/>
+          <text class="map-zone-label" x="58" y="76">Secteur Sud</text>
+          <text class="map-zone-sub" x="58" y="100">Plein soleil · Dalle chaude</text>
+          <text class="map-zone-count" x="58" y="186" data-zone-count="Secteur Sud">0 spécimen</text>
+        </g>
+
+        <g class="map-zone" data-zone="Serre Sèche" tabindex="0" role="button" aria-label="Serre Sèche">
+          <rect class="map-zone-rect" x="424" y="36" width="340" height="175" fill="#b8860b" fill-opacity="0.08" stroke="#2d4a2b" stroke-opacity="0.35" stroke-width="1.2"/>
+          <text class="map-zone-label" x="446" y="76">Serre Sèche</text>
+          <text class="map-zone-sub" x="446" y="100">Substrat minéral · Air sec</text>
+          <text class="map-zone-count" x="446" y="186" data-zone-count="Serre Sèche">0 spécimen</text>
+        </g>
+
+        <g class="map-zone" data-zone="Abri Minéral" tabindex="0" role="button" aria-label="Abri Minéral">
+          <rect class="map-zone-rect" x="36" y="239" width="340" height="175" fill="#4a6b3d" fill-opacity="0.08" stroke="#2d4a2b" stroke-opacity="0.35" stroke-width="1.2"/>
+          <text class="map-zone-label" x="58" y="279">Abri Minéral</text>
+          <text class="map-zone-sub" x="58" y="303">Lumière tamisée · Rocaille</text>
+          <text class="map-zone-count" x="58" y="389" data-zone-count="Abri Minéral">0 spécimen</text>
+        </g>
+
+        <g class="map-zone" data-zone="Étagère Est" tabindex="0" role="button" aria-label="Étagère Est">
+          <rect class="map-zone-rect" x="424" y="239" width="340" height="175" fill="#2d4a2b" fill-opacity="0.08" stroke="#2d4a2b" stroke-opacity="0.35" stroke-width="1.2"/>
+          <text class="map-zone-label" x="446" y="279">Étagère Est</text>
+          <text class="map-zone-sub" x="446" y="303">Mi-ombre · Douceur matinale</text>
+          <text class="map-zone-count" x="446" y="389" data-zone-count="Étagère Est">0 spécimen</text>
+        </g>
+      </svg>
+
+      <button type="button" class="hunter-map-clear" id="clearZoneBtn">Réinitialiser le secteur</button>
+    </div>
+
+    <div class="hunter-list" id="hunterList"></div>
   </main>
 
 </div>
@@ -598,14 +812,79 @@ document.querySelectorAll('.wave-text').forEach(el => initWave(el.closest('butto
 // ==================== CACTUS-HUNTERS ====================
 (function () {
   var STORAGE_KEY = 'plantouille_cactus_hunter_v1';
-  var entries = document.querySelectorAll('.hunter-entry');
+
+  var specimens = [
+    {
+      id: 'ch-1',
+      name: 'Echinocactus grusonii',
+      category: 'plantouille',
+      categoryLabel: 'Plantouille',
+      zone: 'Secteur Sud',
+      notes: 'Côtes dorées marquées, substrat très drainant à base de pouzzolane.'
+    },
+    {
+      id: 'ch-2',
+      name: 'Astrophytum myriostigma',
+      category: 'plantouille',
+      categoryLabel: 'Plantouille',
+      zone: 'Serre Sèche',
+      notes: 'Cinq côtes nettes, mouchetures blanches fines, arrosage espacé.'
+    },
+    {
+      id: 'ch-3',
+      name: 'Agave americana (forme extérieure)',
+      category: 'non-plantouille',
+      categoryLabel: 'Non Plantouille',
+      zone: 'Abri Minéral',
+      notes: 'Rosette extérieure marquée, hors sélection Plantouille principale.'
+    },
+    {
+      id: 'ch-4',
+      name: 'Gymnocalycium mihanovichii',
+      category: 'plantouille',
+      categoryLabel: 'Plantouille',
+      zone: 'Étagère Est',
+      notes: 'Marbrures vert olive et bronze, reprise vigoureuse au printemps.'
+    },
+    {
+      id: 'ch-5',
+      name: 'Euphorbia trigona',
+      category: 'non-plantouille',
+      categoryLabel: 'Non Plantouille',
+      zone: 'Étagère Est',
+      notes: 'Port colonnaire distinct, classé hors Plantouille.'
+    }
+  ];
+
+  var listEl = document.getElementById('hunterList');
   var countEl = document.getElementById('spottedCount');
+  var filterButtons = document.querySelectorAll('.filter-btn');
+  var mapZones = document.querySelectorAll('.map-zone');
+  var mapCountEls = document.querySelectorAll('[data-zone-count]');
+  var mapLabelEl = document.getElementById('mapSelectionLabel');
+  var clearZoneBtn = document.getElementById('clearZoneBtn');
+
+  var activeFilter = 'all';
+  var selectedZone = '';
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&')
+      .replace(/</g, '<')
+      .replace(/>/g, '>')
+      .replace(/"/g, '"')
+      .replace(/'/g, ''');
+  }
 
   function loadSpotted() {
     try {
       var raw = localStorage.getItem(STORAGE_KEY);
       var parsed = raw ? JSON.parse(raw) : [];
-      return Array.isArray(parsed) ? parsed : [];
+      if (!Array.isArray(parsed)) return [];
+      var validIds = specimens.map(function (s) { return s.id; });
+      return parsed.filter(function (id, idx) {
+        return validIds.indexOf(id) !== -1 && parsed.indexOf(id) === idx;
+      });
     } catch (e) {
       return [];
     }
@@ -623,36 +902,110 @@ document.querySelectorAll('.wave-text').forEach(el => initWave(el.closest('butto
     if (countEl) countEl.textContent = String(spottedIds.length);
   }
 
-  entries.forEach(function (entry) {
-    var id = entry.getAttribute('data-id');
-    var btn = entry.querySelector('.hunter-action-btn');
-    var isSpotted = spottedIds.indexOf(id) !== -1;
+  function updateZoneCounts() {
+    mapCountEls.forEach(function (el) {
+      var zoneName = el.getAttribute('data-zone-count');
+      var n = specimens.filter(function (item) {
+        var matchCat = activeFilter === 'all' || item.category === activeFilter;
+        return matchCat && item.zone === zoneName;
+      }).length;
+      el.textContent = n + (n > 1 ? ' spécimens' : ' spécimen');
+    });
+  }
 
-    entry.classList.toggle('is-spotted', isSpotted);
-    if (btn) {
-      btn.setAttribute('aria-pressed', isSpotted ? 'true' : 'false');
-      btn.textContent = isSpotted ? 'Repéré' : 'Marquer repéré';
-
-      btn.addEventListener('click', function () {
-        var idx = spottedIds.indexOf(id);
-        var nowSpotted;
-        if (idx === -1) {
-          spottedIds.push(id);
-          nowSpotted = true;
-        } else {
-          spottedIds.splice(idx, 1);
-          nowSpotted = false;
-        }
-        entry.classList.toggle('is-spotted', nowSpotted);
-        btn.setAttribute('aria-pressed', nowSpotted ? 'true' : 'false');
-        btn.textContent = nowSpotted ? 'Repéré' : 'Marquer repéré';
-        saveSpotted(spottedIds);
-        updateCount();
-      });
+  function syncMapUi() {
+    mapZones.forEach(function (zoneEl) {
+      var z = zoneEl.getAttribute('data-zone');
+      zoneEl.classList.toggle('is-selected', selectedZone === z);
+    });
+    if (mapLabelEl) {
+      mapLabelEl.textContent = selectedZone ? 'Secteur actif : ' + selectedZone : 'Tous les secteurs';
     }
+  }
+
+  function getFilteredSpecimens() {
+    return specimens.filter(function (item) {
+      var matchCategory = activeFilter === 'all' || item.category === activeFilter;
+      var matchZone = !selectedZone || item.zone === selectedZone;
+      return matchCategory && matchZone;
+    });
+  }
+
+  function renderList() {
+    updateZoneCounts();
+    var filtered = getFilteredSpecimens();
+    if (!filtered.length) {
+      listEl.innerHTML = '<p class="empty-hunter">Aucun spécimen pour ce filtre ou ce secteur.</p>';
+      return;
+    }
+
+    listEl.innerHTML = filtered.map(function (item) {
+      var isSpotted = spottedIds.indexOf(item.id) !== -1;
+      return (
+        '<article class="hunter-entry' + (isSpotted ? ' is-spotted' : '') + '" data-id="' + escapeHtml(item.id) + '">' +
+          '<div class="hunter-entry-top">' +
+            '<span class="hunter-name">' + escapeHtml(item.name) + '</span>' +
+            '<span class="hunter-meta">' + escapeHtml(item.categoryLabel) + ' · ' + escapeHtml(item.zone) + '</span>' +
+          '</div>' +
+          '<p class="hunter-notes">' + escapeHtml(item.notes) + '</p>' +
+          '<button type="button" class="hunter-action-btn" data-id="' + escapeHtml(item.id) + '" aria-pressed="' + (isSpotted ? 'true' : 'false') + '">' +
+            (isSpotted ? 'Repéré' : 'Marquer repéré') +
+          '</button>' +
+        '</article>'
+      );
+    }).join('');
+  }
+
+  filterButtons.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      filterButtons.forEach(function (b) { b.classList.remove('is-active'); });
+      btn.classList.add('is-active');
+      activeFilter = btn.getAttribute('data-filter');
+      renderList();
+    });
   });
 
+  function selectZone(zoneName) {
+    selectedZone = selectedZone === zoneName ? '' : zoneName;
+    syncMapUi();
+    renderList();
+  }
+
+  mapZones.forEach(function (zoneEl) {
+    var zoneName = zoneEl.getAttribute('data-zone');
+    zoneEl.addEventListener('click', function () { selectZone(zoneName); });
+    zoneEl.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        selectZone(zoneName);
+      }
+    });
+  });
+
+  clearZoneBtn.addEventListener('click', function () {
+    selectedZone = '';
+    syncMapUi();
+    renderList();
+  });
+
+  listEl.addEventListener('click', function (e) {
+    var btn = e.target.closest('.hunter-action-btn');
+    if (!btn) return;
+    var id = btn.getAttribute('data-id');
+    var idx = spottedIds.indexOf(id);
+    if (idx === -1) {
+      spottedIds.push(id);
+    } else {
+      spottedIds.splice(idx, 1);
+    }
+    saveSpotted(spottedIds);
+    updateCount();
+    renderList();
+  });
+
+  syncMapUi();
   updateCount();
+  renderList();
 })();
 </script>
 

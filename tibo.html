@@ -238,7 +238,6 @@
     max-height: 600px;
     object-fit: contain;
     background: transparent;
-    mix-blend-mode: multiply;
   }
 
   /* ===================== TIBO HUNTER COLLECTION ===================== */
@@ -884,6 +883,11 @@
             <span>É</span><span>v</span><span>o</span><span>l</span><span>u</span><span>t</span><span>i</span><span>o</span><span>n</span><span>&nbsp;</span><span>d</span><span>e</span><span>&nbsp;</span><span>l</span><span>a</span><span>&nbsp;</span><span>c</span><span>o</span><span>l</span><span>l</span><span>e</span><span>c</span><span>t</span><span>i</span><span>o</span><span>n</span>
           </span>
         </a>
+        <a href="hunterx.html" class="menu-item-link">
+          <span class="word" aria-label="Cactus-Hunter X">
+            <span>C</span><span>a</span><span>c</span><span>t</span><span>u</span><span>s</span><span>-</span><span>H</span><span>u</span><span>n</span><span>t</span><span>e</span><span>r</span><span>&nbsp;</span><span>X</span>
+          </span>
+        </a>
       </nav>
     </div>
   </header>
@@ -899,7 +903,7 @@
     </div>
 
     <div class="hunter-intro">
-      <p class="hunter-role-note">Carnet personnel de culture de Tibo — membre actif de la confrérie Cactus-Hunters.</p>
+      <p class="hunter-role-note">Carnet personnel de culture de Tibo — Cactus-Hunter partageant ses clichés de culture et observations.</p>
       <span class="hunter-badge">Cactus-Hunter</span>
     </div>
 
@@ -1135,7 +1139,7 @@ document.querySelectorAll('.wave-text').forEach(function (el) { initWave(el); })
       id: 'tibo-seed-1',
       species: 'Trichocereus pachanoi',
       sector: 'Serre',
-      note: 'Repère de culture de Tibo : belle vigueur printanière sous vitrage, substrat minéral à 70 % de pouzzolane et gravier volcanique.',
+      note: 'Culture en serre par Tibo (Cactus-Hunter) : pousse ferme, substrat minéral à 70 % de pouzzolane et gravier volcanique.',
       date: '14/04/2026',
       favorite: true,
       isStarter: true,
@@ -1145,7 +1149,7 @@ document.querySelectorAll('.wave-text').forEach(function (el) { initWave(el); })
       id: 'tibo-seed-2',
       species: 'Echinocactus grusonii',
       sector: 'Balcon Sud',
-      note: 'Exposition directe plein sud sur le balcon : côtes serrées et épines dorées bien marquées après l’acclimatation.',
+      note: 'Exposition directe plein sud sur le balcon : côtes nettes et épines dorées après acclimatation progressive.',
       date: '28/05/2026',
       favorite: false,
       isStarter: true,
@@ -1155,7 +1159,7 @@ document.querySelectorAll('.wave-text').forEach(function (el) { initWave(el); })
       id: 'tibo-seed-3',
       species: 'Lophophora williamsii',
       sector: 'Pouponnière',
-      note: 'Suivi en pouponnière lumineuse avec arrosages espacés et contrôle strict du drainage racinaire.',
+      note: 'Suivi en pouponnière lumineuse avec arrosages mesurés et drainage irréprochable.',
       date: '11/07/2026',
       favorite: true,
       isStarter: true,
@@ -1271,7 +1275,7 @@ document.querySelectorAll('.wave-text').forEach(function (el) { initWave(el); })
         img.onload = function () {
           var w = img.width || 800;
           var h = img.height || 600;
-          var limit = maxDim || 1000;
+          var limit = maxDim || 960;
           if (w > limit || h > limit) {
             if (w >= h) {
               h = Math.round((h * limit) / w);
@@ -1291,7 +1295,7 @@ document.querySelectorAll('.wave-text').forEach(function (el) { initWave(el); })
           }
           ctx.drawImage(img, 0, 0, w, h);
           try {
-            var compressed = canvas.toDataURL('image/jpeg', quality || 0.78);
+            var compressed = canvas.toDataURL('image/jpeg', quality || 0.76);
             resolve(compressed);
           } catch (err) {
             resolve(ev.target.result);

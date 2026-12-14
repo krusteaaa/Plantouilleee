@@ -40,7 +40,7 @@
   /* ===================== BORNE D'ARCADE ANNÉES 90 ===================== */
   .cabinet {
     width: 100%;
-    max-width: 760px;
+    max-width: 820px;
     background: linear-gradient(180deg, #2a1a0a 0%, #1a0f05 45%, #0e0803 100%);
     border: 4px solid #4a2a10;
     border-radius: 18px 18px 8px 8px;
@@ -127,8 +127,8 @@
     background:
       repeating-linear-gradient(
         0deg,
-        rgba(0, 0, 0, 0.22) 0px,
-        rgba(0, 0, 0, 0.22) 1px,
+        rgba(0, 0, 0, 0.18) 0px,
+        rgba(0, 0, 0, 0.18) 1px,
         transparent 1px,
         transparent 3px
       );
@@ -168,7 +168,7 @@
   .game-stage {
     position: relative;
     width: 100%;
-    height: 440px;
+    height: 460px;
     touch-action: none;
   }
 
@@ -212,7 +212,7 @@
     font-size: 0.82rem;
     line-height: 1.55;
     color: #9ad17e;
-    max-width: 540px;
+    max-width: 560px;
   }
 
   .overlay-final-score {
@@ -360,7 +360,7 @@
   @media (max-width: 640px) {
     body { padding: 1rem 0.5rem; }
     .cabinet { padding: 1rem 0.85rem 1.25rem; border-radius: 12px 12px 6px 6px; }
-    .game-stage { height: 340px; }
+    .game-stage { height: 360px; }
     .control-deck { padding: 0.85rem 0.75rem; }
     .deck-btn { padding: 0.45rem 0.85rem; font-size: 0.75rem; }
   }
@@ -387,6 +387,7 @@
       <span>SCORE : <span id="hudScore">0</span></span>
       <span>PROGRESSION : <span id="hudProgress">0%</span></span>
       <span>DISTANCE : <span id="hudDistance">0m</span></span>
+      <span>GEM : <span id="hudGems">0/0</span></span>
     </div>
 
     <div class="game-stage" id="gameStage">
@@ -394,7 +395,7 @@
 
       <div class="game-overlay" id="gameOverlay">
         <h3 class="overlay-title" id="overlayTitle">Cactus-Dash X</h3>
-        <p class="overlay-desc" id="overlayDesc">Course rythmique en pixel-art au cœur du désert botanique. Appuyez sur Espace, Flèche Haut, W ou cliquez/touchez le cadre pour sauter, effectuer un double saut aérien, rebondir sur les fleurs-ressorts et capter les orbes de pollen dorés. Atterrissez sur les blocs en terre cuite et esquivez pointes d’agave, ronces et colonnes de saguaro.</p>
+        <p class="overlay-desc" id="overlayDesc">Traversez la piste botanique du désert : sautez (Espace / ↑ / W / clic ou toucher), double saut en l’air, rebondissez sur les fleurs-ressorts, collectez les orbes de pollen, posez-vous sur les pots en terre cuite et évitez agaves, ronces et saguaros. Atteignez la ligne d’arrivée !</p>
         <p class="overlay-final-score" id="overlayFinalScore" hidden></p>
         <button type="button" class="overlay-play-btn" id="overlayPlayBtn">▶ Jouer</button>
       </div>
@@ -426,7 +427,7 @@
 </div>
 
 <script>
-// ==================== CACTUS-DASH X (GEOMETRY DASH EDITION) ====================
+// ==================== CACTUS-DASH X (NIVEAU COMPLET + PIXELS FINS) ====================
 (function () {
   var TOP3_KEY = 'plantouille_hunterx_top3_v1';
   var SOUND_KEY = 'plantouille_hunterx_sound_v1';
@@ -437,9 +438,11 @@
     { score: 390, pct: 28, meters: 98 }
   ];
 
+  // ---------- DOM ----------
   var hudScoreEl = document.getElementById('hudScore');
   var hudProgressEl = document.getElementById('hudProgress');
   var hudDistanceEl = document.getElementById('hudDistance');
+  var hudGemsEl = document.getElementById('hudGems');
   var arcadeScoresListEl = document.getElementById('arcadeScoresList');
 
   var playTopBtn = document.getElementById('playTopBtn');
@@ -456,7 +459,7 @@
   var overlayFinalScoreEl = document.getElementById('overlayFinalScore');
   var overlayPlayBtn = document.getElementById('overlayPlayBtn');
 
-  // ==================== BANDE SON CHIPTUNE 16-BIT RYTHMIQUE ====================
+  // ---------- AUDIO ----------
   var STEP_MS = 109;
   var MELODY = [
     659.25, 0, 783.99, 987.77, 1318.51, 0, 1174.66, 987.77,
@@ -468,7 +471,6 @@
     880.00, 0, 1046.50, 1318.51, 1174.66, 987.77, 880.00, 783.99,
     659.25, 783.99, 987.77, 783.99, 659.25, 0, 659.25, 0
   ];
-
   var BASS = [
     164.81, 164.81, 329.63, 164.81, 196.00, 196.00, 392.00, 196.00,
     220.00, 220.00, 440.00, 220.00, 196.00, 196.00, 392.00, 196.00,
@@ -479,7 +481,6 @@
     220.00, 220.00, 440.00, 220.00, 196.00, 196.00, 392.00, 196.00,
     164.81, 164.81, 329.63, 164.81, 164.81, 0, 164.81, 0
   ];
-
   var ARP = [
     329.63, 392.00, 493.88, 659.25,
     349.23, 440.00, 523.25, 698.46,
@@ -492,7 +493,7 @@
   var soundEnabled = true;
   var musicTimer = null;
   var musicStep = 0;
-  var phase = 'idle'; // 'idle' | 'playing' | 'gameover'
+  var phase = 'idle';
 
   function loadSoundPref() {
     try {
@@ -501,25 +502,22 @@
       return true;
     } catch (e) { return true; }
   }
-
   function saveSoundPref() {
     try { localStorage.setItem(SOUND_KEY, soundEnabled ? '1' : '0'); } catch (e) {}
   }
-
   function syncSoundBtn() {
     if (!soundBtn) return;
     soundBtn.textContent = soundEnabled ? 'Son : Activé' : 'Son : Coupé';
     soundBtn.setAttribute('aria-pressed', soundEnabled ? 'false' : 'true');
     soundBtn.classList.toggle('is-muted', !soundEnabled);
   }
-
   function ensureAudio() {
     if (!soundEnabled) return null;
     try {
       var Ctor = window.AudioContext || window.webkitAudioContext;
       if (!Ctor) return null;
       if (!audioCtx) audioCtx = new Ctor();
-      if (audioCtx.state === 'suspended') { audioCtx.resume().catch(function () {}); }
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(function () {});
       if (!noiseBuffer && audioCtx) {
         var len = Math.floor(audioCtx.sampleRate * 0.2);
         noiseBuffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
@@ -529,7 +527,6 @@
       return audioCtx;
     } catch (e) { return null; }
   }
-
   function playNote(freq, dur, type, vol, sweepTo) {
     if (!soundEnabled || !freq || freq <= 0) return;
     var ac = ensureAudio();
@@ -550,7 +547,6 @@
       osc.stop(now + dur + 0.02);
     } catch (e) {}
   }
-
   function playPercussion(stepIdx) {
     if (!soundEnabled) return;
     var ac = ensureAudio();
@@ -565,10 +561,8 @@
         kick.frequency.exponentialRampToValueAtTime(42, now + 0.08);
         kg.gain.setValueAtTime(0.045, now);
         kg.gain.exponentialRampToValueAtTime(0.0001, now + 0.085);
-        kick.connect(kg);
-        kg.connect(ac.destination);
-        kick.start(now);
-        kick.stop(now + 0.09);
+        kick.connect(kg); kg.connect(ac.destination);
+        kick.start(now); kick.stop(now + 0.09);
       }
       if (stepIdx % 8 === 4 && noiseBuffer) {
         var sn = ac.createBufferSource();
@@ -579,11 +573,8 @@
         var sg = ac.createGain();
         sg.gain.setValueAtTime(0.02, now);
         sg.gain.exponentialRampToValueAtTime(0.0001, now + 0.06);
-        sn.connect(bp);
-        bp.connect(sg);
-        sg.connect(ac.destination);
-        sn.start(now);
-        sn.stop(now + 0.065);
+        sn.connect(bp); bp.connect(sg); sg.connect(ac.destination);
+        sn.start(now); sn.stop(now + 0.065);
       }
       if (stepIdx % 2 === 0 && noiseBuffer) {
         var hh = ac.createBufferSource();
@@ -594,26 +585,19 @@
         var hg = ac.createGain();
         hg.gain.setValueAtTime(0.009, now);
         hg.gain.exponentialRampToValueAtTime(0.0001, now + 0.025);
-        hh.connect(hp);
-        hp.connect(hg);
-        hg.connect(ac.destination);
-        hh.start(now);
-        hh.stop(now + 0.03);
+        hh.connect(hp); hp.connect(hg); hg.connect(ac.destination);
+        hh.start(now); hh.stop(now + 0.03);
       }
     } catch (e) {}
   }
-
   function stopMusic() {
     if (musicTimer !== null) { clearTimeout(musicTimer); musicTimer = null; }
   }
-
   function tickMusic() {
     stopMusic();
     if (!soundEnabled || phase !== 'playing') return;
     var idx = musicStep % MELODY.length;
-    var note = MELODY[idx];
-    var bass = BASS[idx];
-    var arp = ARP[idx % ARP.length];
+    var note = MELODY[idx], bass = BASS[idx], arp = ARP[idx % ARP.length];
     var gate = (STEP_MS / 1000) * 0.85;
     if (note > 0) playNote(note, gate, 'square', 0.015, 0);
     if (bass > 0) playNote(bass, gate * 1.15, 'triangle', 0.026, 0);
@@ -622,25 +606,30 @@
     musicStep++;
     musicTimer = setTimeout(tickMusic, STEP_MS);
   }
-
   function startMusic() {
     if (!soundEnabled || phase !== 'playing') return;
     ensureAudio();
     musicStep = 0;
     tickMusic();
   }
-
-  function sfxJump(isAirJump) {
-    if (isAirJump) playNote(587.33, 0.085, 'square', 0.022, 987.77);
+  function sfxJump(isAir) {
+    if (isAir) playNote(587.33, 0.085, 'square', 0.022, 987.77);
     else playNote(440, 0.09, 'square', 0.024, 783.99);
   }
-
   function sfxSpring() { playNote(523.25, 0.14, 'triangle', 0.03, 1318.51); }
   function sfxPollen() { playNote(987.77, 0.07, 'square', 0.02, 1318.51); }
   function sfxCrash() {
     stopMusic();
     playNote(240, 0.16, 'sawtooth', 0.032, 78);
     setTimeout(function () { playNote(135, 0.24, 'square', 0.028, 52); }, 75);
+  }
+  function sfxVictory() {
+    var notes = [523.25, 659.25, 783.99, 1046.50, 1318.51, 1567.98];
+    for (var i = 0; i < notes.length; i++) {
+      (function (f, k) {
+        setTimeout(function () { playNote(f, 0.14, 'square', 0.026, 0); }, k * 90);
+      })(notes[i], i);
+    }
   }
   function sfxTop3Fanfare() {
     var notes = [659.25, 783.99, 987.77, 1318.51, 1567.98];
@@ -651,7 +640,7 @@
     }
   }
 
-  // ==================== TOP 3 SCORES ====================
+  // ---------- TOP 3 ----------
   function loadTop3() {
     try {
       var raw = localStorage.getItem(TOP3_KEY);
@@ -659,7 +648,7 @@
         var parsed = JSON.parse(raw);
         if (Array.isArray(parsed) && parsed.length) {
           return parsed
-            .filter(function (item) { return item && typeof item.score === 'number' && isFinite(item.score); })
+            .filter(function (it) { return it && typeof it.score === 'number' && isFinite(it.score); })
             .sort(function (a, b) { return b.score - a.score; })
             .slice(0, 3);
         }
@@ -668,35 +657,28 @@
       return DEFAULT_TOP3.slice();
     } catch (e) { return DEFAULT_TOP3.slice(); }
   }
-
   function saveTop3(list) {
     try { localStorage.setItem(TOP3_KEY, JSON.stringify(list.slice(0, 3))); } catch (e) {}
   }
-
   var top3 = loadTop3();
 
   function renderTop3() {
     if (!arcadeScoresListEl) return;
-    function pad(str, len) {
-      str = String(str);
-      while (str.length < len) str = ' ' + str;
-      return str;
-    }
+    function pad(str, len) { str = String(str); while (str.length < len) str = ' ' + str; return str; }
     var html = '<span style="color:#4f7d3e">RANK  SCORE   PCT   DIST</span>\n';
     for (var i = 0; i < 3; i++) {
-      var entry = top3[i];
-      if (entry) {
+      var e = top3[i];
+      if (e) {
         html += '<span' + (i === 0 ? ' class="is-top"' : '') + '>#' + (i + 1) + '   ' +
-          pad(Math.floor(entry.score), 5) + '   ' +
-          pad((entry.pct || 0) + '%', 4) + '   ' +
-          pad((entry.meters || 0) + 'm', 5) + '</span>\n';
+          pad(Math.floor(e.score), 5) + '   ' +
+          pad((e.pct || 0) + '%', 4) + '   ' +
+          pad((e.meters || 0) + 'm', 5) + '</span>\n';
       } else {
         html += '<span>#' + (i + 1) + '       0     0%     0m</span>\n';
       }
     }
     arcadeScoresListEl.innerHTML = html;
   }
-
   function recordScore(pts, pctVal, metersVal) {
     var clean = Math.max(0, Math.floor(pts || 0));
     if (clean <= 0) return false;
@@ -713,18 +695,16 @@
     return clean > prevThird;
   }
 
-  // ==================== PLEIN ÉCRAN & SON ====================
+  // ---------- FULLSCREEN / SON ----------
   function getFsElement() {
     return document.fullscreenElement || document.webkitFullscreenElement || null;
   }
-
   function syncFullscreenBtn() {
     if (!fullscreenBtn) return;
     var isFs = getFsElement() === document.documentElement;
     fullscreenBtn.textContent = isFs ? 'Quitter plein écran' : 'Plein écran';
     fullscreenBtn.setAttribute('aria-pressed', isFs ? 'true' : 'false');
   }
-
   function toggleFullscreen() {
     if (getFsElement() !== document.documentElement) {
       var req = document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen;
@@ -734,7 +714,6 @@
       if (exit) exit.call(document).catch(function () {});
     }
   }
-
   if (fullscreenBtn) fullscreenBtn.addEventListener('click', toggleFullscreen);
   document.addEventListener('fullscreenchange', function () { syncFullscreenBtn(); resizeCanvas(); });
   document.addEventListener('webkitfullscreenchange', function () { syncFullscreenBtn(); resizeCanvas(); });
@@ -754,64 +733,30 @@
     });
   }
 
-  // ==================== SPRITES PIXEL-ART CACTUS ====================
-  var PIXEL_COLORS = {
-    'G': '#2d4a2b', 'M': '#4f7d3e', 'H': '#9ad17e',
-    'B': '#b8860b', 'Y': '#f7cf4c', 'T': '#b8683a',
-    'D': '#7d4422', 'R': '#d9534f'
-  };
+  // ==================== MONDE & RENDU PIXEL FIN ====================
+  // Résolution logique du monde en "pixels" virtuels : 1 unité = 1 "pixel fin"
+  // On rend tout à cette échelle, puis on met à l'échelle le canvas.
+  // => tous les sprites sont dessinés en pixels de taille 2 ou 3 (fins et nets).
 
-  var SPRITE_CACTUS_RUNNER = [
-    '..B..B..',
-    '.GMMMG..',
-    'BMMHHMMB',
-    'MMGGGGMM',
-    'MMG..GMM',
-    'BMM..MMB',
-    '.GMMMG..',
-    '..B..B..'
-  ];
+  var VIEW_W = 420;                 // largeur logique (unités "pixel fin")
+  var VIEW_H = 240;                 // hauteur logique
+  var GROUND_H = 34;                // hauteur du sol logique
+  var groundY = VIEW_H - GROUND_H;  // Y logique du sol
 
-  function drawPixelGrid(grid, cx, cy, px, angle, scaleX, scaleY) {
-    if (!ctx || !grid || !grid.length) return;
-    var rows = grid.length;
-    var cols = grid[0].length;
-    ctx.save();
-    ctx.translate(Math.round(cx), Math.round(cy));
-    if (angle) ctx.rotate(angle);
-    if (scaleX || scaleY) ctx.scale(scaleX || 1, scaleY || 1);
-    var ox = -Math.floor((cols * px) / 2);
-    var oy = -Math.floor((rows * px) / 2);
-    for (var r = 0; r < rows; r++) {
-      var line = grid[r];
-      for (var c = 0; c < line.length; c++) {
-        var ch = line[c];
-        if (ch === '.') continue;
-        ctx.fillStyle = PIXEL_COLORS[ch] || '#2d4a2b';
-        ctx.fillRect(ox + c * px, oy + r * px, px, px);
-      }
-    }
-    ctx.restore();
-  }
+  var RUN_LENGTH = 8200;            // longueur du niveau logique (unités)
+  var BASE_SPEED = 175;             // unités/s (avant mise à l'échelle)
+  var GRAVITY = 1250;
+  var JUMP_VEL = -360;
+  var DOUBLE_JUMP_VEL = -318;
+  var SPRING_VEL = -470;
+  var ORB_VEL = -348;
 
-  // ==================== MOTEUR CACTUS-DASH X ====================
-  var W = 760;
-  var H = 440;
-  var GROUND_H = 68;
-  var groundY = H - GROUND_H;
+  var scaleX = 1, scaleY = 1;
 
-  var RUN_LENGTH = 9600;
-  var BASE_SPEED = 315;
-  var GRAVITY = 2150;
-  var JUMP_VEL = -650;
-  var DOUBLE_JUMP_VEL = -575;
-  var SPRING_VEL = -860;
-  var ORB_VEL = -630;
-
+  // ----- État de jeu -----
   var score = 0;
-  var distancePx = 0;
+  var distancePx = 0;      // avancement en unités logiques
   var scrollSpeed = BASE_SPEED;
-  var nextSpawnX = 620;
   var jumpHeld = false;
   var jumpBufferTimer = 0;
 
@@ -819,149 +764,344 @@
   var rafId = null;
 
   var player = {
-    x: 118, y: 0, size: 32, vy: 0,
+    x: 60, y: 0, w: 18, h: 18, vy: 0,
     grounded: false, airJumpsLeft: 1,
     rotation: 0, squashX: 1, squashY: 1, trail: []
   };
 
-  var entities = [];
+  var entities = [];    // entités du niveau (positions absolues en unités logiques)
   var particles = [];
+  var bgStars = [];
+  var bgHills = [];
   var bgCacti = [];
 
-  function initBgCacti() {
+  var gemsTotal = 0;
+  var gemsCollected = 0;
+
+  var LEVEL_BUILT = false;
+
+  // ---------- DÉFINITION DU NIVEAU COMPLET ----------
+  // Chaque entité : { kind, x, y, w, h, ... }
+  // y est calculé à partir du sol logique (groundY) au moment de la construction.
+  function buildLevel() {
+    entities = [];
+    gemsTotal = 0;
+    gemsCollected = 0;
+
+    // --- Helpers de pose ---
+    function ground(kind, x, w, h) {
+      entities.push({ kind: kind, x: x, y: groundY - h, w: w, h: h });
+    }
+    function spring(x) {
+      entities.push({ kind: 'spring', x: x, y: groundY - 10, w: 18, h: 10 });
+    }
+    function pot(x, y, w) {
+      entities.push({ kind: 'pot', x: x, y: groundY - y, w: w, h: 16 });
+    }
+    function orb(x, y) {
+      entities.push({ kind: 'orb', x: x, y: groundY - y, w: 14, h: 14, collected: false });
+      gemsTotal++;
+    }
+    function orbAboveObstacle(x, obsH) {
+      orb(x, obsH + 34);
+    }
+    function saguaro(x) {
+      entities.push({ kind: 'saguaro', x: x, y: groundY - 40, w: 16, h: 40 });
+    }
+    function agave(x) {
+      entities.push({ kind: 'agave', x: x, y: groundY - 14, w: 20, h: 14 });
+    }
+    function thorns(x) {
+      entities.push({ kind: 'thorns', x: x, y: groundY - 10, w: 26, h: 10 });
+    }
+
+    // ==============================================================
+    // SECTION 1 — Échauffement (0 → 1000)
+    // ==============================================================
+    agave(260);
+    orbAboveObstacle(260, 14);
+
+    thorns(480);
+    orbAboveObstacle(480, 10);
+
+    agave(720);
+    spring(700);
+    orb(740, 70);
+    orb(770, 92);
+
+    // ==============================================================
+    // SECTION 2 — Premiers pas sur plateformes (1000 → 2200)
+    // ==============================================================
+    pot(1040, 40, 70);
+    orb(1075, 74);
+    agave(1140);
+    orbAboveObstacle(1140, 14);
+
+    pot(1300, 30, 56);
+    pot(1390, 58, 60);
+    orb(1360, 92);
+    orb(1420, 92);
+    agave(1490);
+    saguaro(1580);
+
+    spring(1660);
+    orb(1700, 90);
+    orb(1740, 108);
+    thorns(1760);
+    orbAboveObstacle(1760, 10);
+
+    pot(1900, 44, 84);
+    pot(2040, 78, 64);
+    orb(2055, 110);
+    agave(2130);
+    orbAboveObstacle(2130, 14);
+
+    // ==============================================================
+    // SECTION 3 — Combinaisons aériennes (2200 → 3600)
+    // ==============================================================
+    spring(2280);
+    pot(2420, 96, 68);
+    orb(2450, 130);
+    orb(2490, 130);
+    thorns(2520);
+    orbAboveObstacle(2520, 10);
+
+    saguaro(2660);
+    saguaro(2720);
+    agave(2790);
+    orb(2720, 58);
+    orb(2790, 58);
+
+    pot(2960, 40, 72);
+    pot(3050, 40, 72);
+    pot(3140, 40, 72);
+    orb(2995, 74);
+    orb(3085, 74);
+    orb(3175, 74);
+    thorns(3260);
+    spring(3230);
+    orb(3300, 96);
+
+    agave(3420);
+    agave(3460);
+    orbAboveObstacle(3440, 30);
+    saguaro(3560);
+
+    // ==============================================================
+    // SECTION 4 — Le grand saut (3600 → 5000)
+    // ==============================================================
+    spring(3700);
+    pot(3860, 116, 80);
+    orb(3900, 148);
+    orb(3940, 148);
+    thorns(4010);
+    saguaro(4100);
+    agave(4160);
+    orb(4130, 62);
+
+    pot(4300, 40, 76);
+    pot(4400, 76, 76);
+    orb(4440, 108);
+    agave(4500);
+    saguaro(4580);
+    saguaro(4640);
+    orb(4610, 70);
+
+    spring(4760);
+    thorns(4900);
+    orb(4860, 120);
+
+    // ==============================================================
+    // SECTION 5 — Sprint final (5000 → 6600)
+    // ==============================================================
+    agave(5100);
+    agave(5160);
+    agave(5220);
+    orb(5130, 58);
+    orb(5190, 58);
+    orb(5250, 58);
+
+    pot(5400, 46, 88);
+    pot(5540, 76, 66);
+    orb(5435, 80);
+    orb(5580, 110);
+    thorns(5660);
+    saguaro(5740);
+
+    spring(5860);
+    pot(6020, 110, 72);
+    orb(6050, 144);
+    orb(6090, 144);
+    agave(6180);
+    saguaro(6260);
+    orb(6220, 62);
+
+    // ==============================================================
+    // SECTION 6 — Ligne droite vers l'arrivée (6600 → 8200)
+    // ==============================================================
+    agave(6740);
+    agave(6800);
+    thorns(6880);
+    orb(6780, 58);
+    orb(6840, 58);
+
+    spring(7020);
+    orb(7060, 100);
+    pot(7180, 40, 60);
+    pot(7260, 40, 60);
+    orb(7210, 74);
+    orb(7290, 74);
+    agave(7360);
+    saguaro(7440);
+
+    pot(7580, 76, 70);
+    orb(7615, 110);
+    thorns(7680);
+    agave(7740);
+    orbAboveObstacle(7740, 14);
+
+    agave(7880);
+    orbAboveObstacle(7880, 14);
+    spring(7980);
+    orb(8020, 110);
+    orb(8060, 128);
+
+    // Ligne d'arrivée dessinée dans renderGame à x = RUN_LENGTH
+    // (pas d'entité nécessaire)
+
+    LEVEL_BUILT = true;
+  }
+
+  // ---------- Décor ----------
+  function initBackground() {
+    bgStars = [];
+    for (var i = 0; i < 40; i++) {
+      bgStars.push({
+        x: Math.random() * VIEW_W * 2,
+        y: Math.random() * (groundY * 0.55),
+        size: Math.random() < 0.75 ? 1 : 2,
+        twinkle: Math.random() * Math.PI * 2
+      });
+    }
+    bgHills = [];
+    for (var j = 0; j < 6; j++) {
+      bgHills.push({
+        x: j * 180 + Math.random() * 40,
+        w: 220 + Math.random() * 80,
+        h: 40 + Math.random() * 40
+      });
+    }
     bgCacti = [];
-    for (var i = 0; i < 12; i++) {
+    for (var k = 0; k < 10; k++) {
       bgCacti.push({
-        x: i * 95 + Math.floor(Math.random() * 40),
-        h: 34 + Math.floor(Math.random() * 44),
+        x: k * 110 + Math.random() * 40,
+        h: 22 + Math.floor(Math.random() * 26),
         arms: Math.random() < 0.75,
-        layer: i % 2 === 0 ? 0.35 : 0.62
+        layer: k % 2 === 0 ? 0.35 : 0.6
       });
     }
   }
 
+  // ---------- Canvas & échelle ----------
   function resizeCanvas() {
     if (!canvas || !ctx || !gameStage) return;
     var rect = gameStage.getBoundingClientRect();
-    W = Math.max(300, Math.floor(rect.width));
-    H = Math.max(260, Math.floor(rect.height));
-    GROUND_H = Math.max(54, Math.min(76, Math.round(H * 0.16)));
-    groundY = H - GROUND_H;
+    var cssW = Math.max(300, Math.floor(rect.width));
+    var cssH = Math.max(240, Math.floor(rect.height));
 
-    canvas.width = W;
-    canvas.height = H;
+    canvas.width = cssW;
+    canvas.height = cssH;
     ctx.imageSmoothingEnabled = false;
 
-    player.x = Math.max(68, Math.min(148, Math.round(W * 0.16)));
+    // On affiche le monde logique (VIEW_W x VIEW_H) étiré pour remplir le canvas
+    scaleX = cssW / VIEW_W;
+    scaleY = cssH / VIEW_H;
+
+    // Recaler le joueur sur le sol logique
+    player.x = 60;
     if (phase === 'idle') {
-      player.y = groundY - player.size;
+      player.y = groundY - player.h;
       player.vy = 0;
       player.grounded = true;
-    } else if (player.y > groundY - player.size) {
-      player.y = groundY - player.size;
+    } else if (player.y > groundY - player.h) {
+      player.y = groundY - player.h;
       player.vy = 0;
       player.grounded = true;
     }
 
-    initBgCacti();
+    if (!LEVEL_BUILT) buildLevel();
     renderGame();
   }
 
+  // ---------- HUD ----------
   function syncHud() {
     var pct = Math.min(100, Math.floor((distancePx / RUN_LENGTH) * 100));
-    var meters = Math.floor(distancePx / 18);
+    var meters = Math.floor(distancePx / 10);
     if (hudScoreEl) hudScoreEl.textContent = String(Math.floor(score));
     if (hudProgressEl) hudProgressEl.textContent = pct + '%';
     if (hudDistanceEl) hudDistanceEl.textContent = meters + 'm';
+    if (hudGemsEl) hudGemsEl.textContent = gemsCollected + '/' + gemsTotal;
   }
 
+  // ---------- Particules ----------
   function spawnBurst(x, y, color, count) {
     for (var i = 0; i < count; i++) {
       var ang = -Math.PI * Math.random();
-      var spd = 55 + Math.random() * 175;
+      var spd = 30 + Math.random() * 90;
       particles.push({
         x: x, y: y,
-        vx: Math.cos(ang) * spd + (Math.random() - 0.5) * 90,
-        vy: Math.sin(ang) * spd - 40,
-        size: Math.random() < 0.5 ? 5 : 3,
+        vx: Math.cos(ang) * spd + (Math.random() - 0.5) * 50,
+        vy: Math.sin(ang) * spd - 25,
+        size: Math.random() < 0.5 ? 3 : 2,
         color: color,
-        life: 0.28 + Math.random() * 0.25
+        life: 0.3 + Math.random() * 0.25
       });
     }
   }
 
-  function createPatternChunk(startX, diffRatio) {
-    var patternType = Math.floor(Math.random() * 6);
-    var gap = Math.max(210, Math.round(285 - diffRatio * 55));
-
-    if (patternType === 0) {
-      entities.push({ kind: 'agave', x: startX, y: groundY - 30, w: 28, h: 30 });
-      entities.push({ kind: 'spring', x: startX + 165, y: groundY - 14, w: 26, h: 14 });
-      nextSpawnX = startX + 165 + gap;
-    } else if (patternType === 1) {
-      var potW = 84, potH = 34;
-      entities.push({ kind: 'pot', x: startX, y: groundY - potH, w: potW, h: potH });
-      entities.push({ kind: 'orb', x: startX + potW + 56, y: groundY - 82, w: 20, h: 20, collected: false });
-      entities.push({ kind: 'agave', x: startX + potW + 24, y: groundY - 28, w: 26, h: 28 });
-      nextSpawnX = startX + potW + gap + 60;
-    } else if (patternType === 2) {
-      entities.push({ kind: 'thorns', x: startX, y: groundY - 20, w: 44, h: 20 });
-      entities.push({ kind: 'saguaro', x: startX + 190, y: groundY - 52, w: 26, h: 52 });
-      nextSpawnX = startX + 190 + gap;
-    } else if (patternType === 3) {
-      entities.push({ kind: 'pot', x: startX, y: groundY - 32, w: 68, h: 32 });
-      entities.push({ kind: 'pot', x: startX + 115, y: groundY - 64, w: 76, h: 32 });
-      entities.push({ kind: 'agave', x: startX + 142, y: groundY - 64 - 26, w: 24, h: 26 });
-      nextSpawnX = startX + 191 + gap;
-    } else if (patternType === 4) {
-      entities.push({ kind: 'thorns', x: startX + 30, y: groundY - 22, w: 48, h: 22 });
-      entities.push({ kind: 'orb', x: startX + 54, y: groundY - 78, w: 20, h: 20, collected: false });
-      nextSpawnX = startX + gap + 40;
-    } else {
-      entities.push({ kind: 'spring', x: startX, y: groundY - 14, w: 26, h: 14 });
-      entities.push({ kind: 'pot', x: startX + 120, y: groundY - 96, w: 92, h: 32 });
-      nextSpawnX = startX + 212 + gap;
-    }
-  }
-
+  // ---------- Saut ----------
   function performJump() {
     if (phase !== 'playing') return;
+
+    // Orb attrape-t-on ?
     for (var i = 0; i < entities.length; i++) {
       var ent = entities[i];
       if (ent.kind === 'orb' && !ent.collected) {
-        var pcx = player.x + player.size * 0.5;
-        var pcy = player.y + player.size * 0.5;
+        var pcx = player.x + player.w * 0.5;
+        var pcy = player.y + player.h * 0.5;
         var ocx = ent.x + ent.w * 0.5;
         var ocy = ent.y + ent.h * 0.5;
-        if (Math.hypot(pcx - ocx, pcy - ocy) <= 44) {
+        if (Math.hypot(pcx - ocx, pcy - ocy) <= 26) {
           ent.collected = true;
+          gemsCollected++;
           player.vy = ORB_VEL;
           player.grounded = false;
           player.airJumpsLeft = 1;
           player.squashX = 0.82; player.squashY = 1.22;
           score += 35;
           jumpBufferTimer = 0;
-          spawnBurst(ocx, ocy, '#f7cf4c', 12);
+          spawnBurst(ocx, ocy, '#f7cf4c', 10);
           sfxSpring();
           syncHud();
           return;
         }
       }
     }
+
     if (player.grounded) {
       player.vy = JUMP_VEL;
       player.grounded = false;
       player.airJumpsLeft = 1;
       player.squashX = 0.8; player.squashY = 1.24;
       jumpBufferTimer = 0;
-      spawnBurst(player.x + player.size * 0.5, player.y + player.size, '#9ad17e', 7);
+      spawnBurst(player.x + player.w * 0.5, player.y + player.h, '#9ad17e', 6);
       sfxJump(false);
     } else if (player.airJumpsLeft > 0) {
       player.vy = DOUBLE_JUMP_VEL;
       player.airJumpsLeft--;
       player.squashX = 0.84; player.squashY = 1.18;
       jumpBufferTimer = 0;
-      spawnBurst(player.x + player.size * 0.5, player.y + player.size * 0.5, '#f7cf4c', 8);
+      spawnBurst(player.x + player.w * 0.5, player.y + player.h * 0.5, '#f7cf4c', 7);
       sfxJump(true);
     }
   }
@@ -970,19 +1110,44 @@
     if (phase !== 'playing') return;
     phase = 'gameover';
     sfxCrash();
-    spawnBurst(player.x + player.size * 0.5, player.y + player.size * 0.5, '#b8860b', 22);
+    spawnBurst(player.x + player.w * 0.5, player.y + player.h * 0.5, '#b8860b', 18);
     renderGame();
 
     var finalPts = Math.floor(score);
     var pct = Math.min(100, Math.floor((distancePx / RUN_LENGTH) * 100));
-    var meters = Math.floor(distancePx / 18);
+    var meters = Math.floor(distancePx / 10);
     var isRecord = recordScore(finalPts, pct, meters);
     if (isRecord && soundEnabled) setTimeout(sfxTop3Fanfare, 320);
 
     if (overlayTitleEl) overlayTitleEl.textContent = isRecord ? 'Nouveau record !' : 'Épine touchée';
     if (overlayDescEl) overlayDescEl.textContent = 'Progression : ' + pct + '% (' + meters + 'm). Appuyez sur Espace, clic ou Rejouer pour repartir immédiatement.';
     if (overlayFinalScoreEl) {
-      overlayFinalScoreEl.textContent = 'Score final : ' + finalPts + ' pts';
+      overlayFinalScoreEl.textContent = 'Score final : ' + finalPts + ' pts · Orbes : ' + gemsCollected + '/' + gemsTotal;
+      overlayFinalScoreEl.hidden = false;
+    }
+    if (overlayPlayBtn) overlayPlayBtn.textContent = '▶ Rejouer';
+    if (overlayEl) overlayEl.hidden = false;
+    syncHud();
+  }
+
+  function triggerVictory() {
+    if (phase !== 'playing') return;
+    phase = 'gameover';
+    stopMusic();
+    sfxVictory();
+    spawnBurst(player.x + player.w * 0.5, player.y + player.h * 0.5, '#f7cf4c', 26);
+    renderGame();
+
+    var finalPts = Math.floor(score + 200); // bonus arrivée
+    score += 200;
+    var meters = Math.floor(distancePx / 10);
+    var isRecord = recordScore(finalPts, 100, meters);
+    if (isRecord && soundEnabled) setTimeout(sfxTop3Fanfare, 420);
+
+    if (overlayTitleEl) overlayTitleEl.textContent = isRecord ? '🏆 Niveau terminé — Record !' : '🏆 Niveau terminé !';
+    if (overlayDescEl) overlayDescEl.textContent = 'Bravo, vous avez atteint la ligne d’arrivée. Orbes collectés : ' + gemsCollected + '/' + gemsTotal + '. Appuyez sur Espace, clic ou Rejouer pour repartir.';
+    if (overlayFinalScoreEl) {
+      overlayFinalScoreEl.textContent = 'Score final : ' + finalPts + ' pts (bonus +200)';
       overlayFinalScoreEl.hidden = false;
     }
     if (overlayPlayBtn) overlayPlayBtn.textContent = '▶ Rejouer';
@@ -991,20 +1156,35 @@
   }
 
   function startRun() {
-    score = 0; distancePx = 0; scrollSpeed = BASE_SPEED;
-    jumpBufferTimer = 0; entities = []; particles = [];
-    player.y = groundY - player.size;
-    player.vy = 0; player.grounded = true;
+    score = 0;
+    distancePx = 0;
+    scrollSpeed = BASE_SPEED;
+    jumpBufferTimer = 0;
+    particles = [];
+
+    // Réinitialiser les orbes collectées
+    if (LEVEL_BUILT) {
+      for (var i = 0; i < entities.length; i++) {
+        if (entities[i].kind === 'orb') entities[i].collected = false;
+      }
+      gemsCollected = 0;
+    }
+
+    player.x = 60;
+    player.y = groundY - player.h;
+    player.vy = 0;
+    player.grounded = true;
     player.airJumpsLeft = 1;
     player.rotation = 0;
-    player.squashX = 1; player.squashY = 1;
+    player.squashX = 1;
+    player.squashY = 1;
     player.trail = [];
-    nextSpawnX = Math.max(460, Math.round(W * 0.72));
-    while (nextSpawnX < W + 900) createPatternChunk(nextSpawnX, 0);
+
     syncHud();
     phase = 'playing';
     if (overlayEl) overlayEl.hidden = true;
     startMusic();
+
     lastFrameTime = performance.now();
     if (!rafId) rafId = requestAnimationFrame(loop);
   }
@@ -1013,20 +1193,27 @@
     return ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by;
   }
 
+  // ---------- Simulation ----------
   function updateSimulation(dt) {
     var diffRatio = Math.min(1, distancePx / RUN_LENGTH);
-    scrollSpeed = BASE_SPEED + diffRatio * 145;
+    scrollSpeed = BASE_SPEED + diffRatio * 40;
     var dx = scrollSpeed * dt;
     distancePx += dx;
     score += dx * 0.045;
+
+    if (distancePx >= RUN_LENGTH) {
+      triggerVictory();
+      return;
+    }
 
     player.squashX += (1 - player.squashX) * Math.min(1, 14 * dt);
     player.squashY += (1 - player.squashY) * Math.min(1, 14 * dt);
 
     player.trail.push({
-      x: player.x + player.size * 0.5,
-      y: player.y + player.size * 0.5,
-      rot: player.rotation, life: 0.14
+      x: player.x + player.w * 0.5,
+      y: player.y + player.h * 0.5,
+      rot: player.rotation,
+      life: 0.14
     });
     if (player.trail.length > 6) player.trail.shift();
     for (var tr = player.trail.length - 1; tr >= 0; tr--) {
@@ -1041,103 +1228,126 @@
       performJump();
     }
 
-    var prevBottom = player.y + player.size;
+    var prevBottom = player.y + player.h;
     var wasGrounded = player.grounded;
     player.vy += GRAVITY * dt;
     player.y += player.vy * dt;
     player.grounded = false;
-    if (!wasGrounded) player.rotation += 8.6 * dt;
 
+    if (!wasGrounded) player.rotation += 8.2 * dt;
+
+    // Parallaxe arrière
     for (var bgIdx = 0; bgIdx < bgCacti.length; bgIdx++) {
       var bgC = bgCacti[bgIdx];
       bgC.x -= dx * bgC.layer;
-      if (bgC.x < -50) {
-        bgC.x = W + 30 + Math.random() * 80;
-        bgC.h = 34 + Math.floor(Math.random() * 44);
+      if (bgC.x < -30) {
+        bgC.x = VIEW_W + 20 + Math.random() * 40;
+        bgC.h = 22 + Math.floor(Math.random() * 26);
       }
     }
+    for (var hIdx = 0; hIdx < bgHills.length; hIdx++) {
+      var hill = bgHills[hIdx];
+      hill.x -= dx * 0.14;
+      if (hill.x + hill.w < -20) {
+        hill.x = VIEW_W + Math.random() * 80;
+        hill.w = 220 + Math.random() * 80;
+        hill.h = 40 + Math.random() * 40;
+      }
+    }
+    for (var sIdx = 0; sIdx < bgStars.length; sIdx++) {
+      var st = bgStars[sIdx];
+      st.twinkle += dt * 2;
+    }
 
-    while (nextSpawnX < distancePx + W + 450) createPatternChunk(nextSpawnX - distancePx, diffRatio);
-
-    var hitPad = 5;
+    // ---- Collisions ----
+    var hitPad = 3;
     var px = player.x + hitPad;
     var py = player.y + hitPad;
-    var pw = player.size - hitPad * 2;
-    var ph = player.size - hitPad * 2;
+    var pw = player.w - hitPad * 2;
+    var ph = player.h - hitPad * 2;
 
-    for (var i = entities.length - 1; i >= 0; i--) {
+    for (var i = 0; i < entities.length; i++) {
       var ent = entities[i];
-      ent.x -= dx;
-      if (ent.x + ent.w < -120) { entities.splice(i, 1); continue; }
+      var sx = ent.x - distancePx;
+
+      // Cull hors écran
+      if (sx + ent.w < -40) continue;
+      if (sx > VIEW_W + 20) continue;
 
       if (ent.kind === 'pot') {
         var landsOnTop =
           player.vy >= 0 &&
-          prevBottom <= ent.y + 12 &&
-          player.y + player.size >= ent.y &&
-          player.x + player.size - 6 > ent.x &&
-          player.x + 6 < ent.x + ent.w;
+          prevBottom <= ent.y + 6 &&
+          player.y + player.h >= ent.y &&
+          player.x + player.w - 4 > sx &&
+          player.x + 4 < sx + ent.w;
         if (landsOnTop) {
-          player.y = ent.y - player.size;
+          player.y = ent.y - player.h;
           player.vy = 0;
           player.grounded = true;
           player.airJumpsLeft = 1;
           player.rotation = Math.round(player.rotation / (Math.PI * 0.5)) * (Math.PI * 0.5);
           if (!wasGrounded) {
             player.squashX = 1.2; player.squashY = 0.82;
-            spawnBurst(player.x + player.size * 0.5, player.y + player.size, '#b8683a', 5);
+            spawnBurst(player.x + player.w * 0.5, player.y + player.h, '#b8683a', 4);
           }
-        } else if (rectsOverlap(px, py, pw, ph, ent.x + 3, ent.y + 4, ent.w - 6, ent.h - 4)) {
+        } else if (rectsOverlap(px, py, pw, ph, sx + 2, ent.y + 2, ent.w - 4, ent.h - 2)) {
           triggerCrash();
           return;
         }
       } else if (ent.kind === 'spring') {
-        if (rectsOverlap(px, py, pw, ph, ent.x + 2, ent.y + 2, ent.w - 4, ent.h - 2)) {
-          player.y = ent.y - player.size;
+        if (rectsOverlap(px, py, pw, ph, sx + 1, ent.y + 1, ent.w - 2, ent.h - 1)) {
+          player.y = ent.y - player.h;
           player.vy = SPRING_VEL;
           player.grounded = false;
           player.airJumpsLeft = 1;
           player.squashX = 0.76; player.squashY = 1.28;
           score += 25;
-          spawnBurst(ent.x + ent.w * 0.5, ent.y, '#f7cf4c', 11);
+          spawnBurst(sx + ent.w * 0.5, ent.y, '#f7cf4c', 9);
           sfxSpring();
           syncHud();
         }
       } else if (ent.kind === 'orb') {
-        if (!ent.collected && rectsOverlap(player.x, player.y, player.size, player.size, ent.x - 4, ent.y - 4, ent.w + 8, ent.h + 8)) {
+        if (!ent.collected && rectsOverlap(player.x, player.y, player.w, player.h, sx - 3, ent.y - 3, ent.w + 6, ent.h + 6)) {
           ent.collected = true;
+          gemsCollected++;
           player.airJumpsLeft = 1;
           score += 30;
-          spawnBurst(ent.x + ent.w * 0.5, ent.y + ent.h * 0.5, '#f7cf4c', 9);
+          spawnBurst(sx + ent.w * 0.5, ent.y + ent.h * 0.5, '#f7cf4c', 8);
           sfxPollen();
           syncHud();
         }
       } else if (ent.kind === 'agave' || ent.kind === 'thorns' || ent.kind === 'saguaro') {
-        var ox = ent.x + 5;
-        var oy = ent.y + 5;
-        var ow = Math.max(8, ent.w - 10);
-        var oh = Math.max(8, ent.h - 10);
-        if (rectsOverlap(px, py, pw, ph, ox, oy, ow, oh)) { triggerCrash(); return; }
+        var ox = sx + 3;
+        var oy = ent.y + 3;
+        var ow = Math.max(4, ent.w - 6);
+        var oh = Math.max(4, ent.h - 6);
+        if (rectsOverlap(px, py, pw, ph, ox, oy, ow, oh)) {
+          triggerCrash();
+          return;
+        }
       }
     }
 
-    if (player.y + player.size >= groundY) {
-      player.y = groundY - player.size;
+    // Sol
+    if (player.y + player.h >= groundY) {
+      player.y = groundY - player.h;
       player.vy = 0;
       player.grounded = true;
       player.airJumpsLeft = 1;
       player.rotation = Math.round(player.rotation / (Math.PI * 0.5)) * (Math.PI * 0.5);
       if (!wasGrounded) {
         player.squashX = 1.22; player.squashY = 0.8;
-        spawnBurst(player.x + player.size * 0.5, groundY, '#b8860b', 6);
+        spawnBurst(player.x + player.w * 0.5, groundY, '#b8860b', 5);
       }
     }
 
+    // Particules
     for (var pIdx = particles.length - 1; pIdx >= 0; pIdx--) {
       var pt = particles[pIdx];
       pt.x += pt.vx * dt;
       pt.y += pt.vy * dt;
-      pt.vy += 520 * dt;
+      pt.vy += 380 * dt;
       pt.life -= dt;
       if (pt.life <= 0) particles.splice(pIdx, 1);
     }
@@ -1145,165 +1355,411 @@
     syncHud();
   }
 
-  function drawAgave(ent) {
-    var x = Math.round(ent.x), y = Math.round(ent.y), w = Math.round(ent.w), h = Math.round(ent.h);
+  // ==================== RENDU (PIXELS FINS) ====================
+  // Tout est dessiné en unités logiques (1 unité = ~2-3 px à l'écran)
+
+  var SPR_PLAYER = [
+    '..YY..YY..',
+    '.YGGYYGGY.',
+    'YGGHHHHGGY',
+    'YGGHHHHGGY',
+    'YGGGGGGGGY',
+    '.YGGGGGGY.',
+    '..YGGGGY..',
+    '.YY.GG.YY.',
+    '.Y..GG..Y.',
+    '....GG....',
+    '...YYYY...',
+    '...Y..Y...'
+  ];
+
+  var SPR_PLAYER_ANGRY = [
+    '..YY..YY..',
+    '.YGGYYGGY.',
+    'YGGHHHHGGY',
+    'YGGKHHKGGY',
+    'YGGKKKKGGY',
+    '.YGGGGGGY.',
+    '..YGGGGY..',
+    '.YY.GG.YY.',
+    '.Y..GG..Y.',
+    '....GG....',
+    '...YYYY...',
+    '...Y..Y...'
+  ];
+
+  var PIXEL_COLORS = {
+    'G': '#2d4a2b', 'g': '#3d6234', 'M': '#4f7d3e', 'H': '#9ad17e',
+    'B': '#b8860b', 'Y': '#f7cf4c', 'y': '#ffe27a', 'T': '#b8683a',
+    't': '#d48654', 'D': '#7d4422', 'R': '#d9534f', 'K': '#101a0d',
+    'W': '#ffffff'
+  };
+
+  function drawSprite(grid, cx, cy, px, angle, sx, sy, angry) {
+    if (!ctx || !grid) return;
+    var rows = grid.length, cols = grid[0].length;
+    ctx.save();
+    ctx.translate(cx, cy);
+    if (angle) ctx.rotate(angle);
+    if (sx || sy) ctx.scale(sx || 1, sy || 1);
+    var ox = -(cols * px) / 2;
+    var oy = -(rows * px) / 2;
+    for (var r = 0; r < rows; r++) {
+      var line = grid[r];
+      for (var c = 0; c < line.length; c++) {
+        var ch = line[c];
+        if (ch === '.') continue;
+        ctx.fillStyle = PIXEL_COLORS[ch] || '#2d4a2b';
+        ctx.fillRect(Math.round(ox + c * px), Math.round(oy + r * px), px, px);
+      }
+    }
+    ctx.restore();
+  }
+
+  // ---------- Décors ----------
+  function drawSkyAndBackdrop() {
+    // Ciel nuit-désert dégradé
+    var grad = ctx.createLinearGradient(0, 0, 0, groundY);
+    grad.addColorStop(0, '#0a1420');
+    grad.addColorStop(0.5, '#1a2a30');
+    grad.addColorStop(1, '#3a2a1a');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, VIEW_W, groundY);
+
+    // Étoiles
+    for (var s = 0; s < bgStars.length; s++) {
+      var st = bgStars[s];
+      var b = 0.4 + 0.6 * (0.5 + 0.5 * Math.sin(st.twinkle));
+      ctx.fillStyle = 'rgba(255, 240, 200, ' + b.toFixed(2) + ')';
+      ctx.fillRect(st.x % (VIEW_W * 2), Math.round(st.y), st.size, st.size);
+    }
+
+    // Lune pixel
+    var moonX = 330, moonY = 42;
+    ctx.fillStyle = 'rgba(247, 207, 76, 0.15)';
+    ctx.beginPath();
+    ctx.arc(moonX, moonY, 20, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#f7e8b0';
+    ctx.fillRect(moonX - 8, moonY - 8, 16, 16);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(moonX - 6, moonY - 6, 12, 12);
+    ctx.fillStyle = '#c8b888';
+    ctx.fillRect(moonX - 3, moonY - 1, 3, 3);
+    ctx.fillRect(moonX + 2, moonY + 3, 2, 2);
+
+    // Collines de fond (parallaxe)
+    for (var h = 0; h < bgHills.length; h++) {
+      var hill = bgHills[h];
+      ctx.fillStyle = '#1a2a1e';
+      ctx.beginPath();
+      ctx.moveTo(hill.x, groundY);
+      ctx.lineTo(hill.x + hill.w * 0.5, groundY - hill.h);
+      ctx.lineTo(hill.x + hill.w, groundY);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#14201a';
+      ctx.beginPath();
+      ctx.moveTo(hill.x + hill.w * 0.35, groundY);
+      ctx.lineTo(hill.x + hill.w * 0.5, groundY - hill.h * 0.85);
+      ctx.lineTo(hill.x + hill.w * 0.65, groundY);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Cactus de fond (parallaxe)
+    for (var b2 = 0; b2 < bgCacti.length; b2++) {
+      var bgC = bgCacti[b2];
+      var bx = Math.round(bgC.x);
+      var by = groundY - bgC.h;
+      var col = bgC.layer < 0.5 ? '#1f331e' : '#2a4526';
+      ctx.fillStyle = col;
+      ctx.fillRect(bx, by, 5, bgC.h);
+      if (bgC.arms) {
+        ctx.fillRect(bx - 4, by + 8, 4, 3);
+        ctx.fillRect(bx - 4, by + 3, 2, 6);
+        ctx.fillRect(bx + 5, by + 12, 4, 3);
+        ctx.fillRect(bx + 7, by + 8, 2, 6);
+      }
+    }
+  }
+
+  function drawGround() {
+    // Sol principal
+    ctx.fillStyle = '#2d4a2b';
+    ctx.fillRect(0, groundY, VIEW_W, GROUND_H);
+    // Bord supérieur bronze (herbe rase)
+    ctx.fillStyle = '#b8860b';
+    ctx.fillRect(0, groundY, VIEW_W, 1);
+    ctx.fillStyle = '#4a6b3d';
+    for (var gx = -Math.floor(distancePx % 8); gx < VIEW_W; gx += 8) {
+      ctx.fillRect(gx, groundY + 3, 4, 1);
+    }
+    // Petites touches de terre
+    ctx.fillStyle = '#1e3319';
+    for (var gx2 = -Math.floor(distancePx % 16); gx2 < VIEW_W; gx2 += 16) {
+      ctx.fillRect(gx2 + 2, groundY + 8, 3, 1);
+      ctx.fillRect(gx2 + 10, groundY + 14, 2, 1);
+      ctx.fillRect(gx2 + 6, groundY + 20, 3, 1);
+    }
+    // Motif cailloux
+    ctx.fillStyle = '#5a7d4a';
+    for (var gx3 = -Math.floor(distancePx % 24); gx3 < VIEW_W; gx3 += 24) {
+      ctx.fillRect(gx3 + 4, groundY + 26, 2, 2);
+      ctx.fillRect(gx3 + 14, groundY + 28, 1, 1);
+    }
+  }
+
+  // ---------- Entités ----------
+  function drawAgave(sx, ent) {
+    var x = Math.round(sx);
+    var y = Math.round(ent.y);
+    var w = Math.round(ent.w);
+    var h = Math.round(ent.h);
+    // base
     ctx.fillStyle = '#4f7d3e';
     ctx.beginPath();
-    ctx.moveTo(x + Math.floor(w * 0.5), y);
+    ctx.moveTo(x + Math.round(w * 0.5), y);
     ctx.lineTo(x + w, y + h);
     ctx.lineTo(x, y + h);
     ctx.closePath();
     ctx.fill();
+    // nervure claire
     ctx.fillStyle = '#9ad17e';
-    ctx.fillRect(x + Math.floor(w * 0.5) - 2, y + 6, 4, Math.max(4, h - 10));
+    ctx.fillRect(x + Math.round(w * 0.5) - 1, y + 4, 2, h - 4);
+    // pointe dorée
     ctx.fillStyle = '#b8860b';
-    ctx.fillRect(x + Math.floor(w * 0.5) - 2, y, 4, 4);
+    ctx.fillRect(x + Math.round(w * 0.5) - 1, y - 1, 2, 2);
+    // petites pointes latérales
+    ctx.fillStyle = '#7cb05f';
+    ctx.fillRect(x + 3, y + 6, 1, 2);
+    ctx.fillRect(x + w - 4, y + 6, 1, 2);
   }
 
-  function drawThorns(ent) {
-    var x = Math.round(ent.x), y = Math.round(ent.y), w = Math.round(ent.w), h = Math.round(ent.h);
+  function drawThorns(sx, ent) {
+    var x = Math.round(sx);
+    var y = Math.round(ent.y);
+    var w = Math.round(ent.w);
+    var h = Math.round(ent.h);
     ctx.fillStyle = '#2d4a2b';
-    ctx.fillRect(x, y + 6, w, h - 6);
+    ctx.fillRect(x, y + 3, w, h - 3);
+    // pointes bronze
     ctx.fillStyle = '#b8860b';
-    for (var sx = x + 4; sx < x + w - 2; sx += 10) {
-      ctx.fillRect(sx, y, 3, 7);
-      ctx.fillRect(sx - 2, y + 4, 7, 3);
+    for (var i = x + 2; i < x + w - 1; i += 6) {
+      ctx.fillRect(i, y, 2, 4);
+      ctx.fillRect(i - 1, y + 2, 4, 2);
     }
+    // ombre basse
+    ctx.fillStyle = '#101a0d';
+    ctx.fillRect(x, y + h - 1, w, 1);
   }
 
-  function drawSaguaro(ent) {
-    var x = Math.round(ent.x), y = Math.round(ent.y), w = Math.round(ent.w), h = Math.round(ent.h);
-    var trunkW = Math.max(10, Math.round(w * 0.45));
-    var trunkX = x + Math.floor((w - trunkW) * 0.5);
+  function drawSaguaro(sx, ent) {
+    var x = Math.round(sx);
+    var y = Math.round(ent.y);
+    var w = Math.round(ent.w);
+    var h = Math.round(ent.h);
+    var tw = Math.max(6, Math.round(w * 0.5));
+    var tx = x + Math.round((w - tw) / 2);
+    // tronc
     ctx.fillStyle = '#2d4a2b';
-    ctx.fillRect(trunkX, y, trunkW, h);
+    ctx.fillRect(tx, y, tw, h);
     ctx.fillStyle = '#4f7d3e';
-    ctx.fillRect(trunkX + 2, y + 2, Math.max(3, trunkW - 5), h - 2);
+    ctx.fillRect(tx + 1, y + 1, Math.max(2, tw - 2), h - 1);
+    // stries verticales
+    ctx.fillStyle = '#3d6234';
+    ctx.fillRect(tx + Math.floor(tw * 0.35), y + 4, 1, h - 6);
+    ctx.fillRect(tx + Math.floor(tw * 0.65), y + 4, 1, h - 6);
+    // bras gauche
     ctx.fillStyle = '#2d4a2b';
-    ctx.fillRect(x, y + 12, trunkX - x + 2, 7);
-    ctx.fillRect(x, y + 4, 6, 15);
-    ctx.fillRect(trunkX + trunkW - 2, y + 18, x + w - (trunkX + trunkW) + 2, 7);
-    ctx.fillRect(x + w - 6, y + 10, 6, 15);
+    ctx.fillRect(x, y + 8, tx - x + 1, 4);
+    ctx.fillRect(x, y + 2, 3, 12);
+    // bras droit
+    ctx.fillRect(tx + tw - 1, y + 12, x + w - (tx + tw) + 1, 4);
+    ctx.fillRect(x + w - 3, y + 6, 3, 12);
+    // fleur dorée sommitale
     ctx.fillStyle = '#b8860b';
-    ctx.fillRect(trunkX + Math.floor(trunkW * 0.5) - 2, y - 4, 4, 4);
+    ctx.fillRect(tx + Math.floor(tw * 0.5) - 1, y - 2, 2, 2);
+    ctx.fillStyle = '#f7cf4c';
+    ctx.fillRect(tx + Math.floor(tw * 0.5) - 1, y - 3, 2, 1);
   }
 
-  function drawPotPlatform(ent) {
-    var x = Math.round(ent.x), y = Math.round(ent.y), w = Math.round(ent.w), h = Math.round(ent.h);
+  function drawPot(sx, ent) {
+    var x = Math.round(sx);
+    var y = Math.round(ent.y);
+    var w = Math.round(ent.w);
+    var h = Math.round(ent.h);
+    // corps terre cuite
     ctx.fillStyle = '#b8683a';
     ctx.fillRect(x, y, w, h);
+    // rebord supérieur
     ctx.fillStyle = '#d48654';
-    ctx.fillRect(x, y, w, 5);
+    ctx.fillRect(x, y, w, 3);
+    // ombre basse
     ctx.fillStyle = '#7d4422';
-    ctx.fillRect(x, y + h - 5, w, 5);
+    ctx.fillRect(x, y + h - 3, w, 3);
+    // liseré bronze
     ctx.fillStyle = '#b8860b';
-    ctx.fillRect(x, y + 5, w, 2);
+    ctx.fillRect(x, y + 3, w, 1);
+    // petits motifs
+    ctx.fillStyle = '#d48654';
+    for (var i = x + 4; i < x + w - 2; i += 8) {
+      ctx.fillRect(i, y + 6, 2, 1);
+    }
+    // herbe au-dessus
+    ctx.fillStyle = '#4f7d3e';
+    ctx.fillRect(x + 3, y - 1, 2, 1);
+    ctx.fillRect(x + w - 6, y - 1, 2, 1);
+    ctx.fillRect(x + Math.floor(w * 0.5) - 1, y - 2, 2, 2);
   }
 
-  function drawSpringFlower(ent) {
-    var x = Math.round(ent.x), y = Math.round(ent.y), w = Math.round(ent.w), h = Math.round(ent.h);
+  function drawSpring(sx, ent) {
+    var x = Math.round(sx);
+    var y = Math.round(ent.y);
+    var w = Math.round(ent.w);
+    var h = Math.round(ent.h);
+    // tige
+    ctx.fillStyle = '#4a6b3d';
+    ctx.fillRect(x + Math.floor(w * 0.5) - 1, y + 4, 2, h - 4);
+    // fleur rouge (ressort)
     ctx.fillStyle = '#d9534f';
-    ctx.fillRect(x, y, w, h);
+    ctx.fillRect(x, y, w, 5);
+    ctx.fillRect(x + 2, y - 1, w - 4, 2);
     ctx.fillStyle = '#f7cf4c';
-    ctx.fillRect(x + 4, y - 3, w - 8, 5);
+    ctx.fillRect(x + 4, y + 1, 2, 2);
+    ctx.fillStyle = '#ff8a5c';
+    ctx.fillRect(x + w - 6, y + 1, 2, 2);
   }
 
-  function drawPollenOrb(ent) {
+  function drawOrb(sx, ent, t) {
     if (ent.collected) return;
-    var cx = Math.round(ent.x + ent.w * 0.5);
+    var cx = Math.round(sx + ent.w * 0.5);
     var cy = Math.round(ent.y + ent.h * 0.5);
-    ctx.fillStyle = 'rgba(247, 207, 76, 0.28)';
-    ctx.fillRect(cx - 12, cy - 12, 24, 24);
+    var pulse = 0.7 + 0.3 * Math.sin(t * 6);
+    // halo
+    ctx.fillStyle = 'rgba(247, 207, 76, ' + (0.15 + 0.15 * pulse).toFixed(2) + ')';
+    ctx.beginPath();
+    ctx.arc(cx, cy, 9 + pulse * 2, 0, Math.PI * 2);
+    ctx.fill();
+    // corps
     ctx.fillStyle = '#f7cf4c';
-    ctx.fillRect(cx - 7, cy - 7, 14, 14);
-    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(cx - 4, cy - 4, 8, 8);
+    ctx.fillStyle = '#ffe27a';
     ctx.fillRect(cx - 3, cy - 3, 6, 6);
+    // reflet
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(cx - 2, cy - 2, 2, 2);
+    ctx.fillRect(cx - 1, cy - 3, 1, 1);
   }
 
-  function renderGame() {
-    if (!ctx) return;
-    ctx.imageSmoothingEnabled = false;
-    ctx.clearRect(0, 0, W, H);
-
-    ctx.fillStyle = '#1b2c1a';
-    ctx.fillRect(0, 0, W, groundY);
-    ctx.fillStyle = '#243a22';
-    ctx.fillRect(0, Math.round(groundY * 0.42), W, Math.round(groundY * 0.58));
-
-    var sunX = Math.round(W * 0.78);
-    var sunY = Math.round(groundY * 0.26);
-    ctx.fillStyle = 'rgba(184, 134, 11, 0.25)';
-    ctx.fillRect(sunX - 32, sunY - 32, 64, 64);
+  function drawGoalLine() {
+    var gx = Math.round(RUN_LENGTH - distancePx);
+    if (gx < -20 || gx > VIEW_W + 40) return;
+    // poteau
     ctx.fillStyle = '#b8860b';
-    ctx.fillRect(sunX - 20, sunY - 20, 40, 40);
-    ctx.fillStyle = '#f7cf4c';
-    ctx.fillRect(sunX - 12, sunY - 12, 24, 24);
-
-    for (var b = 0; b < bgCacti.length; b++) {
-      var bgC = bgCacti[b];
-      var bx = Math.round(bgC.x);
-      var by = groundY - bgC.h;
-      ctx.fillStyle = bgC.layer < 0.5 ? '#1f331e' : '#294227';
-      ctx.fillRect(bx, by, 10, bgC.h);
-      if (bgC.arms) {
-        ctx.fillRect(bx - 8, by + 10, 8, 6);
-        ctx.fillRect(bx - 8, by + 4, 5, 12);
-        ctx.fillRect(bx + 10, by + 16, 8, 6);
-        ctx.fillRect(bx + 13, by + 10, 5, 12);
+    ctx.fillRect(gx, groundY - 90, 2, 90);
+    // fanion damier
+    for (var r = 0; r < 8; r++) {
+      for (var c = 0; c < 6; c++) {
+        var color = (r + c) % 2 === 0 ? '#101a0d' : '#f7cf4c';
+        ctx.fillStyle = color;
+        ctx.fillRect(gx + 2 + c * 4, groundY - 90 + r * 4, 4, 4);
       }
     }
+    // sol damier
+    for (var sc = 0; sc < 8; sc++) {
+      ctx.fillStyle = sc % 2 === 0 ? '#f7cf4c' : '#101a0d';
+      ctx.fillRect(gx + sc * 4, groundY - 4, 4, 4);
+    }
+    // panneau "GOAL"
+    ctx.fillStyle = '#f7cf4c';
+    ctx.fillRect(gx - 18, groundY - 110, 44, 12);
+    ctx.fillStyle = '#101a0d';
+    ctx.font = 'bold 9px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('GOAL', gx + 4, groundY - 101);
+    ctx.textAlign = 'left';
+  }
 
-    ctx.fillStyle = '#2d4a2b';
-    ctx.fillRect(0, groundY, W, GROUND_H);
-    ctx.fillStyle = '#b8860b';
-    ctx.fillRect(0, groundY, W, 3);
+  // ---------- Rendu du joueur (sprite fin) ----------
+  function drawPlayer() {
+    var cx = player.x + player.w * 0.5;
+    var cy = player.y + player.h * 0.5;
+    var px = Math.max(1, Math.round(18 / 12)); // ~1.5 → arrondi à 1 ou 2
 
-    var tileStep = 32;
-    var offset = Math.floor(distancePx % tileStep);
-    ctx.fillStyle = '#4a6b3d';
-    for (var gx = -offset; gx < W + tileStep; gx += tileStep) {
-      ctx.fillRect(gx, groundY + 10, 14, 6);
-      ctx.fillRect(gx + 16, groundY + 24, 10, 5);
+    // Ombre portée
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+    var shadowY = groundY - 1;
+    if (player.grounded) {
+      ctx.fillRect(cx - 6, shadowY, 12, 2);
     }
 
-    for (var i = 0; i < entities.length; i++) {
-      var ent = entities[i];
-      if (ent.kind === 'pot') drawPotPlatform(ent);
-      else if (ent.kind === 'agave') drawAgave(ent);
-      else if (ent.kind === 'thorns') drawThorns(ent);
-      else if (ent.kind === 'saguaro') drawSaguaro(ent);
-      else if (ent.kind === 'spring') drawSpringFlower(ent);
-      else if (ent.kind === 'orb') drawPollenOrb(ent);
-    }
-
+    // Traînée
     for (var t = 0; t < player.trail.length; t++) {
       var tr = player.trail[t];
-      ctx.fillStyle = 'rgba(154, 209, 126, 0.22)';
-      ctx.fillRect(Math.round(tr.x) - 8, Math.round(tr.y) - 8, 16, 16);
+      ctx.fillStyle = 'rgba(154, 209, 126, ' + (0.28 * (tr.life / 0.14)).toFixed(2) + ')';
+      ctx.fillRect(Math.round(tr.x) - 4, Math.round(tr.y) - 4, 8, 8);
     }
 
-    var pcx = player.x + player.size * 0.5;
-    var pcy = player.y + player.size * 0.5;
-    drawPixelGrid(SPRITE_CACTUS_RUNNER, pcx, pcy, 4, player.rotation, player.squashX, player.squashY);
+    // Sprite (2 px par "pixel" du sprite pour des pixels fins)
+    var sprite = SPR_PLAYER;
+    drawSprite(sprite, cx, cy, 1.6, player.rotation, player.squashX, player.squashY);
+  }
 
+  // ---------- Rendu global ----------
+  function renderGame(t) {
+    if (!ctx) return;
+    t = t || 0;
+    ctx.imageSmoothingEnabled = false;
+    ctx.clearRect(0, 0, VIEW_W, VIEW_H);
+
+    // On applique l'échelle logique → pixels écran
+    ctx.save();
+    ctx.scale(scaleX, scaleY);
+
+    drawSkyAndBackdrop();
+    drawGround();
+
+    // Entités visibles
+    for (var i = 0; i < entities.length; i++) {
+      var ent = entities[i];
+      var sx = ent.x - distancePx;
+      if (sx + ent.w < -20 || sx > VIEW_W + 20) continue;
+      if (ent.kind === 'pot') drawPot(sx, ent);
+      else if (ent.kind === 'agave') drawAgave(sx, ent);
+      else if (ent.kind === 'thorns') drawThorns(sx, ent);
+      else if (ent.kind === 'saguaro') drawSaguaro(sx, ent);
+      else if (ent.kind === 'spring') drawSpring(sx, ent);
+      else if (ent.kind === 'orb') drawOrb(sx, ent, t);
+    }
+
+    drawGoalLine();
+    drawPlayer();
+
+    // Particules
     for (var p = 0; p < particles.length; p++) {
       var pt = particles[p];
       ctx.fillStyle = pt.color;
       ctx.fillRect(Math.round(pt.x), Math.round(pt.y), pt.size, pt.size);
     }
+
+    ctx.restore();
   }
 
+  // ---------- Boucle ----------
   function loop(now) {
     if (!lastFrameTime) lastFrameTime = now;
     var dt = Math.min(0.05, (now - lastFrameTime) / 1000);
     lastFrameTime = now;
+
     if (phase === 'playing') updateSimulation(dt);
-    renderGame();
+    renderGame(now / 1000);
+
     if (phase === 'playing') rafId = requestAnimationFrame(loop);
     else rafId = null;
   }
 
-  // ==================== CONTRÔLES CLAVIER & SOURIS / TACTILE ====================
+  // ---------- Contrôles ----------
   function handleJumpPress() {
     if (phase === 'playing') {
       jumpHeld = true;
@@ -1311,7 +1767,6 @@
       performJump();
     }
   }
-
   function handleJumpRelease() { jumpHeld = false; }
 
   window.addEventListener('keydown', function (e) {
@@ -1325,7 +1780,6 @@
       }
     }
   });
-
   window.addEventListener('keyup', function (e) {
     if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') handleJumpRelease();
   });
@@ -1335,7 +1789,6 @@
       if (phase === 'playing') { e.preventDefault(); handleJumpPress(); }
     });
   }
-
   window.addEventListener('pointerup', handleJumpRelease);
   window.addEventListener('pointercancel', handleJumpRelease);
 
@@ -1345,13 +1798,16 @@
   window.addEventListener('resize', resizeCanvas);
   window.addEventListener('pagehide', stopMusic);
 
-  // ==================== INITIALISATION ====================
+  // ---------- Init ----------
   soundEnabled = loadSoundPref();
   syncSoundBtn();
   syncFullscreenBtn();
   renderTop3();
-  syncHud();
+  initBackground();
   resizeCanvas();
+  buildLevel();
+  syncHud();
+  renderGame();
 })();
 </script>
 

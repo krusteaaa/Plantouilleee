@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="light">
 <title>Cactus-Hunters — Plantouille</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
@@ -39,6 +40,7 @@
   .page-content {
     max-width: 800px;
     margin: 0 auto;
+    animation: san-pedro-fade-in 1.4s ease-out both;
   }
 
   /* ===================== HEADER ===================== */
@@ -336,7 +338,7 @@
     text-decoration-thickness: 1px;
   }
 
-  /* ----- Carte interactive ----- */
+  /* ----- Carte interactive Leaflet ----- */
   .hunter-map-box {
     border: 1px solid var(--hairline);
     padding: 1.25rem;
@@ -367,55 +369,44 @@
     color: var(--bronze);
   }
 
-  .hunter-map-svg {
-    display: block;
+  .leaflet-map-canvas {
     width: 100%;
-    height: auto;
-    aspect-ratio: 16 / 9;
-    background: transparent;
+    height: 380px;
+    background: #14221a;
     border: 1px solid var(--hairline);
+    z-index: 1;
   }
 
-  .map-zone {
-    cursor: pointer;
-  }
-
-  .map-zone-rect {
-    transition: fill-opacity 0.25s ease, stroke-width 0.25s ease, stroke 0.25s ease;
-  }
-
-  .map-zone:hover .map-zone-rect {
-    fill-opacity: 0.16;
-  }
-
-  .map-zone.is-selected .map-zone-rect {
-    fill-opacity: 0.24;
-    stroke: var(--bronze);
-    stroke-width: 2.2;
-    stroke-opacity: 1;
-  }
-
-  .map-zone-label {
-    font-family: "Instrument Serif", Georgia, serif;
-    font-style: italic;
-    font-size: 18px;
-    fill: var(--cd);
-    pointer-events: none;
-  }
-
-  .map-zone-sub {
+  .leaflet-container {
     font-family: "Inter", sans-serif;
-    font-size: 10px;
-    fill: var(--f);
-    pointer-events: none;
+    background: #14221a;
   }
 
-  .map-zone-count {
-    font-family: "Instrument Serif", Georgia, serif;
-    font-style: italic;
-    font-size: 15px;
-    fill: var(--bronze);
-    pointer-events: none;
+  .leaflet-control-attribution {
+    font-size: 10px !important;
+    background: rgba(255, 255, 255, 0.78) !important;
+  }
+
+  .spot-pin-icon {
+    background: transparent !important;
+    border: none !important;
+  }
+
+  .spot-pin-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 2px solid var(--cd);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    cursor: pointer;
+    transition: background 0.25s ease, transform 0.25s ease, border-color 0.25s ease;
+  }
+
+  .spot-pin-dot.is-active {
+    background: var(--bronze);
+    border-color: #ffffff;
+    transform: scale(1.25);
   }
 
   .hunter-map-clear {
@@ -525,6 +516,9 @@
       margin-right: calc(50% - 75vw);
       object-fit: contain;
     }
+    .leaflet-map-canvas {
+      height: 290px;
+    }
   }
 
   @media (max-width: 640px) {
@@ -535,6 +529,7 @@
     .plus-btn { font-size: 1rem; }
   }
 
+  @keyframes san-pedro-fade-in { from { opacity: 0; } to { opacity: 1; } }
   @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
   @keyframes fade-up {
     from { opacity: 0; transform: translateY(12px); }
@@ -542,8 +537,8 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .header, .hunter-section, .brand-logo-wrap { animation: none !important; opacity: 1; transform: none; }
-    .plus-menu, .menu-item-link, .hunter-action-btn, .filter-btn, .map-zone-rect { transition: none; }
+    .page-content, .header, .hunter-section, .brand-logo-wrap { animation: none !important; opacity: 1; transform: none; }
+    .plus-menu, .menu-item-link, .hunter-action-btn, .filter-btn { transition: none; }
     .plus-btn[aria-expanded="true"] .plus { transform: none; }
   }
 </style>
@@ -628,9 +623,9 @@
     <div class="hunter-rules" aria-label="Consignes">
       <h3 class="hunter-rules-title">Consignes</h3>
       <ul class="hunter-rules-list">
-        <li>Observer les spécimens sans déplacer ni abîmer les plantes ou leurs épines.</li>
-        <li>Filtrer par catégorie (Plantouille ou Non Plantouille) ou cliquer un secteur sur la carte.</li>
-        <li>Valider « Marquer repéré » lorsque le spécimen est localisé sur le terrain.</li>
+        <li>Observer les spécimens sur place sans déplacer ni abîmer les plantes ou leurs épines.</li>
+        <li>Filtrer par catégorie (Plantouille ou Non Plantouille) ou cliquer un repère sur la carte.</li>
+        <li>Valider « Marquer repéré » une fois l’observation confirmée.</li>
       </ul>
     </div>
 
@@ -642,41 +637,13 @@
 
     <div class="hunter-map-box" aria-label="Carte interactive">
       <div class="hunter-map-top">
-        <span class="hunter-map-title">Carte interactive des secteurs</span>
-        <span class="hunter-map-info" id="mapSelectionLabel">Tous les secteurs</span>
+        <span class="hunter-map-title">Carte interactive des observations</span>
+        <span class="hunter-map-info" id="mapSelectionLabel">Tous les repères</span>
       </div>
 
-      <svg class="hunter-map-svg" viewBox="0 0 800 450" role="group" aria-label="Plan interactif des zones">
-        <g class="map-zone" data-zone="Secteur Sud" tabindex="0" role="button" aria-label="Secteur Sud">
-          <rect class="map-zone-rect" x="36" y="36" width="340" height="175" fill="#2d4a2b" fill-opacity="0.08" stroke="#2d4a2b" stroke-opacity="0.35" stroke-width="1.2"/>
-          <text class="map-zone-label" x="58" y="76">Secteur Sud</text>
-          <text class="map-zone-sub" x="58" y="100">Plein soleil · Dalle chaude</text>
-          <text class="map-zone-count" x="58" y="186" data-zone-count="Secteur Sud">0 spécimen</text>
-        </g>
+      <div id="worldMap" class="leaflet-map-canvas" role="application" aria-label="Carte interactive mondiale"></div>
 
-        <g class="map-zone" data-zone="Serre Sèche" tabindex="0" role="button" aria-label="Serre Sèche">
-          <rect class="map-zone-rect" x="424" y="36" width="340" height="175" fill="#b8860b" fill-opacity="0.08" stroke="#2d4a2b" stroke-opacity="0.35" stroke-width="1.2"/>
-          <text class="map-zone-label" x="446" y="76">Serre Sèche</text>
-          <text class="map-zone-sub" x="446" y="100">Substrat minéral · Air sec</text>
-          <text class="map-zone-count" x="446" y="186" data-zone-count="Serre Sèche">0 spécimen</text>
-        </g>
-
-        <g class="map-zone" data-zone="Abri Minéral" tabindex="0" role="button" aria-label="Abri Minéral">
-          <rect class="map-zone-rect" x="36" y="239" width="340" height="175" fill="#4a6b3d" fill-opacity="0.08" stroke="#2d4a2b" stroke-opacity="0.35" stroke-width="1.2"/>
-          <text class="map-zone-label" x="58" y="279">Abri Minéral</text>
-          <text class="map-zone-sub" x="58" y="303">Lumière tamisée · Rocaille</text>
-          <text class="map-zone-count" x="58" y="389" data-zone-count="Abri Minéral">0 spécimen</text>
-        </g>
-
-        <g class="map-zone" data-zone="Étagère Est" tabindex="0" role="button" aria-label="Étagère Est">
-          <rect class="map-zone-rect" x="424" y="239" width="340" height="175" fill="#2d4a2b" fill-opacity="0.08" stroke="#2d4a2b" stroke-opacity="0.35" stroke-width="1.2"/>
-          <text class="map-zone-label" x="446" y="279">Étagère Est</text>
-          <text class="map-zone-sub" x="446" y="303">Mi-ombre · Douceur matinale</text>
-          <text class="map-zone-count" x="446" y="389" data-zone-count="Étagère Est">0 spécimen</text>
-        </g>
-      </svg>
-
-      <button type="button" class="hunter-map-clear" id="clearZoneBtn">Réinitialiser le secteur</button>
+      <button type="button" class="hunter-map-clear" id="clearZoneBtn">Réinitialiser la sélection</button>
     </div>
 
     <div class="hunter-list" id="hunterList"></div>
@@ -684,6 +651,7 @@
 
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 // ==================== ANIMATION VAGUE TITRE (h1) ====================
 function initWave(el) {
@@ -723,25 +691,28 @@ document.querySelectorAll('.wave-text').forEach(el => initWave(el.closest('butto
   var plusMenu = document.getElementById('plusMenu');
 
   function setMenuOpen(open) {
+    if (!plusToggle || !plusMenu) return;
     plusToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
     plusMenu.classList.toggle('is-open', open);
   }
 
-  plusToggle.addEventListener('click', function (e) {
-    e.stopPropagation();
-    var isOpen = plusToggle.getAttribute('aria-expanded') === 'true';
-    setMenuOpen(!isOpen);
-  });
+  if (plusToggle && plusMenu) {
+    plusToggle.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var isOpen = plusToggle.getAttribute('aria-expanded') === 'true';
+      setMenuOpen(!isOpen);
+    });
 
-  document.addEventListener('click', function (e) {
-    if (!plusMenu.contains(e.target) && !plusToggle.contains(e.target)) {
-      setMenuOpen(false);
-    }
-  });
+    document.addEventListener('click', function (e) {
+      if (!plusMenu.contains(e.target) && !plusToggle.contains(e.target)) {
+        setMenuOpen(false);
+      }
+    });
 
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') setMenuOpen(false);
-  });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') setMenuOpen(false);
+    });
+  }
 
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
@@ -794,6 +765,8 @@ document.querySelectorAll('.wave-text').forEach(el => initWave(el.closest('butto
       navigating = true;
       e.preventDefault();
 
+      setMenuOpen(false);
+
       animItems.forEach(function (other) {
         if (other !== item) other.classList.add('is-fading');
       });
@@ -809,7 +782,7 @@ document.querySelectorAll('.wave-text').forEach(el => initWave(el.closest('butto
   });
 })();
 
-// ==================== CACTUS-HUNTERS ====================
+// ==================== CACTUS-HUNTERS + CARTE INTERACTIVE LEAFLET ====================
 (function () {
   var STORAGE_KEY = 'plantouille_cactus_hunter_v1';
 
@@ -819,7 +792,9 @@ document.querySelectorAll('.wave-text').forEach(el => initWave(el.closest('butto
       name: 'Echinocactus grusonii',
       category: 'plantouille',
       categoryLabel: 'Plantouille',
-      zone: 'Secteur Sud',
+      zone: 'Querétaro, Mexique',
+      lat: 20.5888,
+      lng: -100.3899,
       notes: 'Côtes dorées marquées, substrat très drainant à base de pouzzolane.'
     },
     {
@@ -827,7 +802,9 @@ document.querySelectorAll('.wave-text').forEach(el => initWave(el.closest('butto
       name: 'Astrophytum myriostigma',
       category: 'plantouille',
       categoryLabel: 'Plantouille',
-      zone: 'Serre Sèche',
+      zone: 'San Luis Potosí, Mexique',
+      lat: 22.1565,
+      lng: -100.9855,
       notes: 'Cinq côtes nettes, mouchetures blanches fines, arrosage espacé.'
     },
     {
@@ -835,7 +812,9 @@ document.querySelectorAll('.wave-text').forEach(el => initWave(el.closest('butto
       name: 'Agave americana (forme extérieure)',
       category: 'non-plantouille',
       categoryLabel: 'Non Plantouille',
-      zone: 'Abri Minéral',
+      zone: 'Oaxaca, Mexique',
+      lat: 17.0732,
+      lng: -96.7266,
       notes: 'Rosette extérieure marquée, hors sélection Plantouille principale.'
     },
     {
@@ -843,7 +822,9 @@ document.querySelectorAll('.wave-text').forEach(el => initWave(el.closest('butto
       name: 'Gymnocalycium mihanovichii',
       category: 'plantouille',
       categoryLabel: 'Plantouille',
-      zone: 'Étagère Est',
+      zone: 'Chaco, Paraguay',
+      lat: -23.4425,
+      lng: -58.4438,
       notes: 'Marbrures vert olive et bronze, reprise vigoureuse au printemps.'
     },
     {
@@ -851,7 +832,9 @@ document.querySelectorAll('.wave-text').forEach(el => initWave(el.closest('butto
       name: 'Euphorbia trigona',
       category: 'non-plantouille',
       categoryLabel: 'Non Plantouille',
-      zone: 'Étagère Est',
+      zone: 'Namibie',
+      lat: -22.9576,
+      lng: 18.4904,
       notes: 'Port colonnaire distinct, classé hors Plantouille.'
     }
   ];
@@ -859,13 +842,12 @@ document.querySelectorAll('.wave-text').forEach(el => initWave(el.closest('butto
   var listEl = document.getElementById('hunterList');
   var countEl = document.getElementById('spottedCount');
   var filterButtons = document.querySelectorAll('.filter-btn');
-  var mapZones = document.querySelectorAll('.map-zone');
-  var mapCountEls = document.querySelectorAll('[data-zone-count]');
   var mapLabelEl = document.getElementById('mapSelectionLabel');
   var clearZoneBtn = document.getElementById('clearZoneBtn');
+  var mapContainerEl = document.getElementById('worldMap');
 
   var activeFilter = 'all';
-  var selectedZone = '';
+  var selectedSpotId = '';
 
   function escapeHtml(str) {
     return String(str)
@@ -902,40 +884,98 @@ document.querySelectorAll('.wave-text').forEach(el => initWave(el.closest('butto
     if (countEl) countEl.textContent = String(spottedIds.length);
   }
 
-  function updateZoneCounts() {
-    mapCountEls.forEach(function (el) {
-      var zoneName = el.getAttribute('data-zone-count');
-      var n = specimens.filter(function (item) {
-        var matchCat = activeFilter === 'all' || item.category === activeFilter;
-        return matchCat && item.zone === zoneName;
-      }).length;
-      el.textContent = n + (n > 1 ? ' spécimens' : ' spécimen');
-    });
-  }
-
-  function syncMapUi() {
-    mapZones.forEach(function (zoneEl) {
-      var z = zoneEl.getAttribute('data-zone');
-      zoneEl.classList.toggle('is-selected', selectedZone === z);
-    });
-    if (mapLabelEl) {
-      mapLabelEl.textContent = selectedZone ? 'Secteur actif : ' + selectedZone : 'Tous les secteurs';
-    }
-  }
-
   function getFilteredSpecimens() {
     return specimens.filter(function (item) {
       var matchCategory = activeFilter === 'all' || item.category === activeFilter;
-      var matchZone = !selectedZone || item.zone === selectedZone;
-      return matchCategory && matchZone;
+      var matchSpot = !selectedSpotId || item.id === selectedSpotId;
+      return matchCategory && matchSpot;
+    });
+  }
+
+  // Initialisation de la carte Leaflet
+  var leafletMap = null;
+  var markersLayer = null;
+
+  if (typeof L !== 'undefined' && mapContainerEl) {
+    leafletMap = L.map('worldMap', {
+      center: [12, -20],
+      zoom: 2,
+      minZoom: 2,
+      maxZoom: 16,
+      worldCopyJump: true
+    });
+
+    L.tileLayer(
+      'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+      {
+        minZoom: 2,
+        maxZoom: 16,
+        maxNativeZoom: 16,
+        noWrap: false,
+        attribution: 'Imagerie © Esri, Maxar, Earthstar Geographics'
+      }
+    ).addTo(leafletMap);
+
+    markersLayer = L.layerGroup().addTo(leafletMap);
+    window.addEventListener('resize', function () {
+      if (leafletMap) leafletMap.invalidateSize();
+    });
+  } else if (mapContainerEl) {
+    mapContainerEl.style.background = '#fbfcfa';
+    mapContainerEl.style.display = 'flex';
+    mapContainerEl.style.alignItems = 'center';
+    mapContainerEl.style.justifyContent = 'center';
+    mapContainerEl.style.padding = '1rem';
+    mapContainerEl.innerHTML = '<p class="empty-hunter">Carte indisponible hors connexion.</p>';
+  }
+
+  function syncMapLabelAndMarkers() {
+    var selectedItem = specimens.find(function (s) { return s.id === selectedSpotId; });
+    if (mapLabelEl) {
+      mapLabelEl.textContent = selectedItem
+        ? 'Repère actif : ' + selectedItem.name + ' (' + selectedItem.zone + ')'
+        : 'Tous les repères';
+    }
+
+    if (!leafletMap || !markersLayer) return;
+    markersLayer.clearLayers();
+
+    var categoryMatches = specimens.filter(function (item) {
+      return activeFilter === 'all' || item.category === activeFilter;
+    });
+
+    categoryMatches.forEach(function (item) {
+      var isSelected = selectedSpotId === item.id;
+      var icon = L.divIcon({
+        className: 'spot-pin-icon',
+        html: '<div class="spot-pin-dot' + (isSelected ? ' is-active' : '') + '"></div>',
+        iconSize: [14, 14],
+        iconAnchor: [7, 7]
+      });
+
+      var marker = L.marker([item.lat, item.lng], { icon: icon });
+      marker.bindPopup(
+        '<strong>' + escapeHtml(item.name) + '</strong><br>' +
+        escapeHtml(item.categoryLabel) + ' · ' + escapeHtml(item.zone)
+      );
+
+      marker.on('click', function () {
+        selectedSpotId = selectedSpotId === item.id ? '' : item.id;
+        renderList();
+        if (selectedSpotId === item.id) {
+          leafletMap.setView([item.lat, item.lng], Math.max(leafletMap.getZoom(), 5), { animate: true });
+        }
+      });
+
+      markersLayer.addLayer(marker);
     });
   }
 
   function renderList() {
-    updateZoneCounts();
+    syncMapLabelAndMarkers();
     var filtered = getFilteredSpecimens();
     if (!filtered.length) {
-      listEl.innerHTML = '<p class="empty-hunter">Aucun spécimen pour ce filtre ou ce secteur.</p>';
+      listEl.innerHTML = '<p class="empty-hunter">Aucun spécimen pour ce filtre ou ce repère.</p>';
       return;
     }
 
@@ -961,32 +1001,25 @@ document.querySelectorAll('.wave-text').forEach(el => initWave(el.closest('butto
       filterButtons.forEach(function (b) { b.classList.remove('is-active'); });
       btn.classList.add('is-active');
       activeFilter = btn.getAttribute('data-filter');
+      if (selectedSpotId) {
+        var stillValid = specimens.some(function (s) {
+          return s.id === selectedSpotId && (activeFilter === 'all' || s.category === activeFilter);
+        });
+        if (!stillValid) selectedSpotId = '';
+      }
       renderList();
     });
   });
 
-  function selectZone(zoneName) {
-    selectedZone = selectedZone === zoneName ? '' : zoneName;
-    syncMapUi();
-    renderList();
-  }
-
-  mapZones.forEach(function (zoneEl) {
-    var zoneName = zoneEl.getAttribute('data-zone');
-    zoneEl.addEventListener('click', function () { selectZone(zoneName); });
-    zoneEl.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        selectZone(zoneName);
+  if (clearZoneBtn) {
+    clearZoneBtn.addEventListener('click', function () {
+      selectedSpotId = '';
+      if (leafletMap) {
+        leafletMap.setView([12, -20], 2, { animate: true });
       }
+      renderList();
     });
-  });
-
-  clearZoneBtn.addEventListener('click', function () {
-    selectedZone = '';
-    syncMapUi();
-    renderList();
-  });
+  }
 
   listEl.addEventListener('click', function (e) {
     var btn = e.target.closest('.hunter-action-btn');
@@ -1003,7 +1036,6 @@ document.querySelectorAll('.wave-text').forEach(el => initWave(el.closest('butto
     renderList();
   });
 
-  syncMapUi();
   updateCount();
   renderList();
 })();

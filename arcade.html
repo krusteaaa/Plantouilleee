@@ -886,3 +886,474 @@
         size: Math.random() < 0.5 ? 5 : 3,
         color: color,
         life: 0.28 + Math.random() * 0.25
+      });
+    }
+  }
+
+  function createPatternChunk(startX, diffRatio) {
+    var patternType = Math.floor(Math.random() * 6);
+    var gap = Math.max(210, Math.round(285 - diffRatio * 55));
+
+    if (patternType === 0) {
+      entities.push({ kind: 'agave', x: startX, y: groundY - 30, w: 28, h: 30 });
+      entities.push({ kind: 'spring', x: startX + 165, y: groundY - 14, w: 26, h: 14 });
+      nextSpawnX = startX + 165 + gap;
+    } else if (patternType === 1) {
+      var potW = 84, potH = 34;
+      entities.push({ kind: 'pot', x: startX, y: groundY - potH, w: potW, h: potH });
+      entities.push({ kind: 'orb', x: startX + potW + 56, y: groundY - 82, w: 20, h: 20, collected: false });
+      entities.push({ kind: 'agave', x: startX + potW + 24, y: groundY - 28, w: 26, h: 28 });
+      nextSpawnX = startX + potW + gap + 60;
+    } else if (patternType === 2) {
+      entities.push({ kind: 'thorns', x: startX, y: groundY - 20, w: 44, h: 20 });
+      entities.push({ kind: 'saguaro', x: startX + 190, y: groundY - 52, w: 26, h: 52 });
+      nextSpawnX = startX + 190 + gap;
+    } else if (patternType === 3) {
+      entities.push({ kind: 'pot', x: startX, y: groundY - 32, w: 68, h: 32 });
+      entities.push({ kind: 'pot', x: startX + 115, y: groundY - 64, w: 76, h: 32 });
+      entities.push({ kind: 'agave', x: startX + 142, y: groundY - 64 - 26, w: 24, h: 26 });
+      nextSpawnX = startX + 191 + gap;
+    } else if (patternType === 4) {
+      entities.push({ kind: 'thorns', x: startX + 30, y: groundY - 22, w: 48, h: 22 });
+      entities.push({ kind: 'orb', x: startX + 54, y: groundY - 78, w: 20, h: 20, collected: false });
+      nextSpawnX = startX + gap + 40;
+    } else {
+      entities.push({ kind: 'spring', x: startX, y: groundY - 14, w: 26, h: 14 });
+      entities.push({ kind: 'pot', x: startX + 120, y: groundY - 96, w: 92, h: 32 });
+      nextSpawnX = startX + 212 + gap;
+    }
+  }
+
+  function performJump() {
+    if (phase !== 'playing') return;
+    for (var i = 0; i < entities.length; i++) {
+      var ent = entities[i];
+      if (ent.kind === 'orb' && !ent.collected) {
+        var pcx = player.x + player.size * 0.5;
+        var pcy = player.y + player.size * 0.5;
+        var ocx = ent.x + ent.w * 0.5;
+        var ocy = ent.y + ent.h * 0.5;
+        if (Math.hypot(pcx - ocx, pcy - ocy) <= 44) {
+          ent.collected = true;
+          player.vy = ORB_VEL;
+          player.grounded = false;
+          player.airJumpsLeft = 1;
+          player.squashX = 0.82; player.squashY = 1.22;
+          score += 35;
+          jumpBufferTimer = 0;
+          spawnBurst(ocx, ocy, '#f7cf4c', 12);
+          sfxSpring();
+          syncHud();
+          return;
+        }
+      }
+    }
+    if (player.grounded) {
+      player.vy = JUMP_VEL;
+      player.grounded = false;
+      player.airJumpsLeft = 1;
+      player.squashX = 0.8; player.squashY = 1.24;
+      jumpBufferTimer = 0;
+      spawnBurst(player.x + player.size * 0.5, player.y + player.size, '#9ad17e', 7);
+      sfxJump(false);
+    } else if (player.airJumpsLeft > 0) {
+      player.vy = DOUBLE_JUMP_VEL;
+      player.airJumpsLeft--;
+      player.squashX = 0.84; player.squashY = 1.18;
+      jumpBufferTimer = 0;
+      spawnBurst(player.x + player.size * 0.5, player.y + player.size * 0.5, '#f7cf4c', 8);
+      sfxJump(true);
+    }
+  }
+
+  function triggerCrash() {
+    if (phase !== 'playing') return;
+    phase = 'gameover';
+    sfxCrash();
+    spawnBurst(player.x + player.size * 0.5, player.y + player.size * 0.5, '#b8860b', 22);
+    renderGame();
+
+    var finalPts = Math.floor(score);
+    var pct = Math.min(100, Math.floor((distancePx / RUN_LENGTH) * 100));
+    var meters = Math.floor(distancePx / 18);
+    var isRecord = recordScore(finalPts, pct, meters);
+    if (isRecord && soundEnabled) setTimeout(sfxTop3Fanfare, 320);
+
+    if (overlayTitleEl) overlayTitleEl.textContent = isRecord ? 'Nouveau record !' : 'Épine touchée';
+    if (overlayDescEl) overlayDescEl.textContent = 'Progression : ' + pct + '% (' + meters + 'm). Appuyez sur Espace, clic ou Rejouer pour repartir immédiatement.';
+    if (overlayFinalScoreEl) {
+      overlayFinalScoreEl.textContent = 'Score final : ' + finalPts + ' pts';
+      overlayFinalScoreEl.hidden = false;
+    }
+    if (overlayPlayBtn) overlayPlayBtn.textContent = '▶ Rejouer';
+    if (overlayEl) overlayEl.hidden = false;
+    syncHud();
+  }
+
+  function startRun() {
+    score = 0; distancePx = 0; scrollSpeed = BASE_SPEED;
+    jumpBufferTimer = 0; entities = []; particles = [];
+    player.y = groundY - player.size;
+    player.vy = 0; player.grounded = true;
+    player.airJumpsLeft = 1;
+    player.rotation = 0;
+    player.squashX = 1; player.squashY = 1;
+    player.trail = [];
+    nextSpawnX = Math.max(460, Math.round(W * 0.72));
+    while (nextSpawnX < W + 900) createPatternChunk(nextSpawnX, 0);
+    syncHud();
+    phase = 'playing';
+    if (overlayEl) overlayEl.hidden = true;
+    startMusic();
+    lastFrameTime = performance.now();
+    if (!rafId) rafId = requestAnimationFrame(loop);
+  }
+
+  function rectsOverlap(ax, ay, aw, ah, bx, by, bw, bh) {
+    return ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by;
+  }
+
+  function updateSimulation(dt) {
+    var diffRatio = Math.min(1, distancePx / RUN_LENGTH);
+    scrollSpeed = BASE_SPEED + diffRatio * 145;
+    var dx = scrollSpeed * dt;
+    distancePx += dx;
+    score += dx * 0.045;
+
+    player.squashX += (1 - player.squashX) * Math.min(1, 14 * dt);
+    player.squashY += (1 - player.squashY) * Math.min(1, 14 * dt);
+
+    player.trail.push({
+      x: player.x + player.size * 0.5,
+      y: player.y + player.size * 0.5,
+      rot: player.rotation, life: 0.14
+    });
+    if (player.trail.length > 6) player.trail.shift();
+    for (var tr = player.trail.length - 1; tr >= 0; tr--) {
+      player.trail[tr].life -= dt;
+      if (player.trail[tr].life <= 0) player.trail.splice(tr, 1);
+    }
+
+    if (jumpBufferTimer > 0) {
+      jumpBufferTimer = Math.max(0, jumpBufferTimer - dt);
+      if (player.grounded) performJump();
+    } else if (jumpHeld && player.grounded) {
+      performJump();
+    }
+
+    var prevBottom = player.y + player.size;
+    var wasGrounded = player.grounded;
+    player.vy += GRAVITY * dt;
+    player.y += player.vy * dt;
+    player.grounded = false;
+    if (!wasGrounded) player.rotation += 8.6 * dt;
+
+    for (var bgIdx = 0; bgIdx < bgCacti.length; bgIdx++) {
+      var bgC = bgCacti[bgIdx];
+      bgC.x -= dx * bgC.layer;
+      if (bgC.x < -50) {
+        bgC.x = W + 30 + Math.random() * 80;
+        bgC.h = 34 + Math.floor(Math.random() * 44);
+      }
+    }
+
+    while (nextSpawnX < distancePx + W + 450) createPatternChunk(nextSpawnX - distancePx, diffRatio);
+
+    var hitPad = 5;
+    var px = player.x + hitPad;
+    var py = player.y + hitPad;
+    var pw = player.size - hitPad * 2;
+    var ph = player.size - hitPad * 2;
+
+    for (var i = entities.length - 1; i >= 0; i--) {
+      var ent = entities[i];
+      ent.x -= dx;
+      if (ent.x + ent.w < -120) { entities.splice(i, 1); continue; }
+
+      if (ent.kind === 'pot') {
+        var landsOnTop =
+          player.vy >= 0 &&
+          prevBottom <= ent.y + 12 &&
+          player.y + player.size >= ent.y &&
+          player.x + player.size - 6 > ent.x &&
+          player.x + 6 < ent.x + ent.w;
+        if (landsOnTop) {
+          player.y = ent.y - player.size;
+          player.vy = 0;
+          player.grounded = true;
+          player.airJumpsLeft = 1;
+          player.rotation = Math.round(player.rotation / (Math.PI * 0.5)) * (Math.PI * 0.5);
+          if (!wasGrounded) {
+            player.squashX = 1.2; player.squashY = 0.82;
+            spawnBurst(player.x + player.size * 0.5, player.y + player.size, '#b8683a', 5);
+          }
+        } else if (rectsOverlap(px, py, pw, ph, ent.x + 3, ent.y + 4, ent.w - 6, ent.h - 4)) {
+          triggerCrash();
+          return;
+        }
+      } else if (ent.kind === 'spring') {
+        if (rectsOverlap(px, py, pw, ph, ent.x + 2, ent.y + 2, ent.w - 4, ent.h - 2)) {
+          player.y = ent.y - player.size;
+          player.vy = SPRING_VEL;
+          player.grounded = false;
+          player.airJumpsLeft = 1;
+          player.squashX = 0.76; player.squashY = 1.28;
+          score += 25;
+          spawnBurst(ent.x + ent.w * 0.5, ent.y, '#f7cf4c', 11);
+          sfxSpring();
+          syncHud();
+        }
+      } else if (ent.kind === 'orb') {
+        if (!ent.collected && rectsOverlap(player.x, player.y, player.size, player.size, ent.x - 4, ent.y - 4, ent.w + 8, ent.h + 8)) {
+          ent.collected = true;
+          player.airJumpsLeft = 1;
+          score += 30;
+          spawnBurst(ent.x + ent.w * 0.5, ent.y + ent.h * 0.5, '#f7cf4c', 9);
+          sfxPollen();
+          syncHud();
+        }
+      } else if (ent.kind === 'agave' || ent.kind === 'thorns' || ent.kind === 'saguaro') {
+        var ox = ent.x + 5;
+        var oy = ent.y + 5;
+        var ow = Math.max(8, ent.w - 10);
+        var oh = Math.max(8, ent.h - 10);
+        if (rectsOverlap(px, py, pw, ph, ox, oy, ow, oh)) { triggerCrash(); return; }
+      }
+    }
+
+    if (player.y + player.size >= groundY) {
+      player.y = groundY - player.size;
+      player.vy = 0;
+      player.grounded = true;
+      player.airJumpsLeft = 1;
+      player.rotation = Math.round(player.rotation / (Math.PI * 0.5)) * (Math.PI * 0.5);
+      if (!wasGrounded) {
+        player.squashX = 1.22; player.squashY = 0.8;
+        spawnBurst(player.x + player.size * 0.5, groundY, '#b8860b', 6);
+      }
+    }
+
+    for (var pIdx = particles.length - 1; pIdx >= 0; pIdx--) {
+      var pt = particles[pIdx];
+      pt.x += pt.vx * dt;
+      pt.y += pt.vy * dt;
+      pt.vy += 520 * dt;
+      pt.life -= dt;
+      if (pt.life <= 0) particles.splice(pIdx, 1);
+    }
+
+    syncHud();
+  }
+
+  function drawAgave(ent) {
+    var x = Math.round(ent.x), y = Math.round(ent.y), w = Math.round(ent.w), h = Math.round(ent.h);
+    ctx.fillStyle = '#4f7d3e';
+    ctx.beginPath();
+    ctx.moveTo(x + Math.floor(w * 0.5), y);
+    ctx.lineTo(x + w, y + h);
+    ctx.lineTo(x, y + h);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#9ad17e';
+    ctx.fillRect(x + Math.floor(w * 0.5) - 2, y + 6, 4, Math.max(4, h - 10));
+    ctx.fillStyle = '#b8860b';
+    ctx.fillRect(x + Math.floor(w * 0.5) - 2, y, 4, 4);
+  }
+
+  function drawThorns(ent) {
+    var x = Math.round(ent.x), y = Math.round(ent.y), w = Math.round(ent.w), h = Math.round(ent.h);
+    ctx.fillStyle = '#2d4a2b';
+    ctx.fillRect(x, y + 6, w, h - 6);
+    ctx.fillStyle = '#b8860b';
+    for (var sx = x + 4; sx < x + w - 2; sx += 10) {
+      ctx.fillRect(sx, y, 3, 7);
+      ctx.fillRect(sx - 2, y + 4, 7, 3);
+    }
+  }
+
+  function drawSaguaro(ent) {
+    var x = Math.round(ent.x), y = Math.round(ent.y), w = Math.round(ent.w), h = Math.round(ent.h);
+    var trunkW = Math.max(10, Math.round(w * 0.45));
+    var trunkX = x + Math.floor((w - trunkW) * 0.5);
+    ctx.fillStyle = '#2d4a2b';
+    ctx.fillRect(trunkX, y, trunkW, h);
+    ctx.fillStyle = '#4f7d3e';
+    ctx.fillRect(trunkX + 2, y + 2, Math.max(3, trunkW - 5), h - 2);
+    ctx.fillStyle = '#2d4a2b';
+    ctx.fillRect(x, y + 12, trunkX - x + 2, 7);
+    ctx.fillRect(x, y + 4, 6, 15);
+    ctx.fillRect(trunkX + trunkW - 2, y + 18, x + w - (trunkX + trunkW) + 2, 7);
+    ctx.fillRect(x + w - 6, y + 10, 6, 15);
+    ctx.fillStyle = '#b8860b';
+    ctx.fillRect(trunkX + Math.floor(trunkW * 0.5) - 2, y - 4, 4, 4);
+  }
+
+  function drawPotPlatform(ent) {
+    var x = Math.round(ent.x), y = Math.round(ent.y), w = Math.round(ent.w), h = Math.round(ent.h);
+    ctx.fillStyle = '#b8683a';
+    ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = '#d48654';
+    ctx.fillRect(x, y, w, 5);
+    ctx.fillStyle = '#7d4422';
+    ctx.fillRect(x, y + h - 5, w, 5);
+    ctx.fillStyle = '#b8860b';
+    ctx.fillRect(x, y + 5, w, 2);
+  }
+
+  function drawSpringFlower(ent) {
+    var x = Math.round(ent.x), y = Math.round(ent.y), w = Math.round(ent.w), h = Math.round(ent.h);
+    ctx.fillStyle = '#d9534f';
+    ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = '#f7cf4c';
+    ctx.fillRect(x + 4, y - 3, w - 8, 5);
+  }
+
+  function drawPollenOrb(ent) {
+    if (ent.collected) return;
+    var cx = Math.round(ent.x + ent.w * 0.5);
+    var cy = Math.round(ent.y + ent.h * 0.5);
+    ctx.fillStyle = 'rgba(247, 207, 76, 0.28)';
+    ctx.fillRect(cx - 12, cy - 12, 24, 24);
+    ctx.fillStyle = '#f7cf4c';
+    ctx.fillRect(cx - 7, cy - 7, 14, 14);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(cx - 3, cy - 3, 6, 6);
+  }
+
+  function renderGame() {
+    if (!ctx) return;
+    ctx.imageSmoothingEnabled = false;
+    ctx.clearRect(0, 0, W, H);
+
+    ctx.fillStyle = '#1b2c1a';
+    ctx.fillRect(0, 0, W, groundY);
+    ctx.fillStyle = '#243a22';
+    ctx.fillRect(0, Math.round(groundY * 0.42), W, Math.round(groundY * 0.58));
+
+    var sunX = Math.round(W * 0.78);
+    var sunY = Math.round(groundY * 0.26);
+    ctx.fillStyle = 'rgba(184, 134, 11, 0.25)';
+    ctx.fillRect(sunX - 32, sunY - 32, 64, 64);
+    ctx.fillStyle = '#b8860b';
+    ctx.fillRect(sunX - 20, sunY - 20, 40, 40);
+    ctx.fillStyle = '#f7cf4c';
+    ctx.fillRect(sunX - 12, sunY - 12, 24, 24);
+
+    for (var b = 0; b < bgCacti.length; b++) {
+      var bgC = bgCacti[b];
+      var bx = Math.round(bgC.x);
+      var by = groundY - bgC.h;
+      ctx.fillStyle = bgC.layer < 0.5 ? '#1f331e' : '#294227';
+      ctx.fillRect(bx, by, 10, bgC.h);
+      if (bgC.arms) {
+        ctx.fillRect(bx - 8, by + 10, 8, 6);
+        ctx.fillRect(bx - 8, by + 4, 5, 12);
+        ctx.fillRect(bx + 10, by + 16, 8, 6);
+        ctx.fillRect(bx + 13, by + 10, 5, 12);
+      }
+    }
+
+    ctx.fillStyle = '#2d4a2b';
+    ctx.fillRect(0, groundY, W, GROUND_H);
+    ctx.fillStyle = '#b8860b';
+    ctx.fillRect(0, groundY, W, 3);
+
+    var tileStep = 32;
+    var offset = Math.floor(distancePx % tileStep);
+    ctx.fillStyle = '#4a6b3d';
+    for (var gx = -offset; gx < W + tileStep; gx += tileStep) {
+      ctx.fillRect(gx, groundY + 10, 14, 6);
+      ctx.fillRect(gx + 16, groundY + 24, 10, 5);
+    }
+
+    for (var i = 0; i < entities.length; i++) {
+      var ent = entities[i];
+      if (ent.kind === 'pot') drawPotPlatform(ent);
+      else if (ent.kind === 'agave') drawAgave(ent);
+      else if (ent.kind === 'thorns') drawThorns(ent);
+      else if (ent.kind === 'saguaro') drawSaguaro(ent);
+      else if (ent.kind === 'spring') drawSpringFlower(ent);
+      else if (ent.kind === 'orb') drawPollenOrb(ent);
+    }
+
+    for (var t = 0; t < player.trail.length; t++) {
+      var tr = player.trail[t];
+      ctx.fillStyle = 'rgba(154, 209, 126, 0.22)';
+      ctx.fillRect(Math.round(tr.x) - 8, Math.round(tr.y) - 8, 16, 16);
+    }
+
+    var pcx = player.x + player.size * 0.5;
+    var pcy = player.y + player.size * 0.5;
+    drawPixelGrid(SPRITE_CACTUS_RUNNER, pcx, pcy, 4, player.rotation, player.squashX, player.squashY);
+
+    for (var p = 0; p < particles.length; p++) {
+      var pt = particles[p];
+      ctx.fillStyle = pt.color;
+      ctx.fillRect(Math.round(pt.x), Math.round(pt.y), pt.size, pt.size);
+    }
+  }
+
+  function loop(now) {
+    if (!lastFrameTime) lastFrameTime = now;
+    var dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+    lastFrameTime = now;
+    if (phase === 'playing') updateSimulation(dt);
+    renderGame();
+    if (phase === 'playing') rafId = requestAnimationFrame(loop);
+    else rafId = null;
+  }
+
+  // ==================== CONTRÔLES CLAVIER & SOURIS / TACTILE ====================
+  function handleJumpPress() {
+    if (phase === 'playing') {
+      jumpHeld = true;
+      jumpBufferTimer = 0.12;
+      performJump();
+    }
+  }
+
+  function handleJumpRelease() { jumpHeld = false; }
+
+  window.addEventListener('keydown', function (e) {
+    if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+      if (phase === 'playing') {
+        e.preventDefault();
+        if (!e.repeat) handleJumpPress();
+      } else if (phase === 'gameover' && !e.repeat) {
+        e.preventDefault();
+        startRun();
+      }
+    }
+  });
+
+  window.addEventListener('keyup', function (e) {
+    if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') handleJumpRelease();
+  });
+
+  if (canvas) {
+    canvas.addEventListener('pointerdown', function (e) {
+      if (phase === 'playing') { e.preventDefault(); handleJumpPress(); }
+    });
+  }
+
+  window.addEventListener('pointerup', handleJumpRelease);
+  window.addEventListener('pointercancel', handleJumpRelease);
+
+  if (playTopBtn) playTopBtn.addEventListener('click', startRun);
+  if (overlayPlayBtn) overlayPlayBtn.addEventListener('click', startRun);
+
+  window.addEventListener('resize', resizeCanvas);
+  window.addEventListener('pagehide', stopMusic);
+
+  // ==================== INITIALISATION ====================
+  soundEnabled = loadSoundPref();
+  syncSoundBtn();
+  syncFullscreenBtn();
+  renderTop3();
+  syncHud();
+  resizeCanvas();
+})();
+</script>
+
+</body>
+</html>

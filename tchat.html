@@ -20,6 +20,7 @@
     --f: rgba(45, 74, 43, 0.4);
     --bronze: #b8860b;
     --hairline: rgba(45, 74, 43, 0.16);
+    --parchment: #faf8f2;
   }
 
   * { -webkit-tap-highlight-color: transparent; }
@@ -237,7 +238,6 @@
     max-height: 600px;
     object-fit: contain;
     background: transparent;
-    mix-blend-mode: multiply;
   }
 
   /* ===================== TCHAT SECTION ===================== */
@@ -247,7 +247,7 @@
     animation: fade-up 1s cubic-bezier(0.4, 0, 0.2, 1) 0.3s both;
   }
 
-  .tchat-header {
+  .tchat-head {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
@@ -255,7 +255,7 @@
     gap: 1rem;
     padding-bottom: 0.85rem;
     border-bottom: 1px solid var(--hairline);
-    margin-bottom: 1.5rem;
+    margin-bottom: 1.25rem;
   }
 
   .tchat-heading {
@@ -272,21 +272,22 @@
     font-style: italic;
     font-size: 1.2rem;
     color: var(--f);
+    font-variant-numeric: tabular-nums;
   }
 
   .tchat-status span {
     color: var(--bronze);
   }
 
-  /* ----- Salons / Canaux ----- */
-  .channel-tabs {
+  /* ----- Salons (onglets) ----- */
+  .channel-bar {
     display: flex;
     align-items: baseline;
-    gap: 1.75rem;
+    gap: 1.65rem;
     flex-wrap: wrap;
-    padding-bottom: 1.1rem;
+    padding-bottom: 1rem;
     border-bottom: 1px solid var(--hairline);
-    margin-bottom: 1.75rem;
+    margin-bottom: 1.25rem;
   }
 
   .channel-btn {
@@ -295,21 +296,22 @@
     padding: 0;
     font-family: "Instrument Serif", Georgia, serif;
     font-style: italic;
-    font-size: 1.35rem;
+    font-size: 1.32rem;
     color: var(--f);
     cursor: pointer;
     transition: color 0.3s ease;
     display: inline-flex;
     align-items: baseline;
-    gap: 0.35rem;
+    gap: 0.4rem;
   }
 
-  .channel-count {
+  .channel-btn .ch-count {
     font-family: "Inter", sans-serif;
     font-style: normal;
     font-size: 0.75rem;
     color: var(--f);
     font-variant-numeric: tabular-nums;
+    transition: color 0.3s ease;
   }
 
   .channel-btn:hover,
@@ -318,29 +320,24 @@
     color: var(--cd);
   }
 
-  .channel-btn.is-active .channel-count {
-    color: var(--bronze);
-  }
-
   .channel-btn.is-active {
     text-decoration: underline;
     text-underline-offset: 5px;
     text-decoration-thickness: 1px;
   }
 
-  /* ----- Formulaire d'envoi ----- */
-  .composer-form {
-    padding-bottom: 1.75rem;
-    border-bottom: 1px solid var(--hairline);
-    margin-bottom: 1.75rem;
+  .channel-btn.is-active .ch-count {
+    color: var(--bronze);
   }
 
-  .composer-top-row {
+  /* ----- Identité, étiquette rapide & recherche ----- */
+  .meta-controls-grid {
     display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 1.25rem;
-    align-items: end;
-    margin-bottom: 1rem;
+    grid-template-columns: 1fr 1.3fr;
+    gap: 1.25rem 1.75rem;
+    padding-bottom: 1.35rem;
+    border-bottom: 1px solid var(--hairline);
+    margin-bottom: 1.5rem;
   }
 
   .field-group {
@@ -381,103 +378,69 @@
     border-bottom-color: var(--bronze);
   }
 
-  .editorial-textarea {
-    resize: vertical;
-    min-height: 64px;
-    line-height: 1.55;
-  }
-
-  .composer-actions {
+  .tag-row {
+    grid-column: 1 / -1;
     display: flex;
-    justify-content: space-between;
     align-items: baseline;
-    gap: 1rem;
+    gap: 0.85rem;
     flex-wrap: wrap;
-    margin-top: 0.9rem;
+    padding-top: 0.2rem;
   }
 
-  .composer-hint {
-    font-size: 0.76rem;
+  .tag-row-label {
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: italic;
+    font-size: 1.05rem;
     color: var(--f);
   }
 
-  .composer-buttons {
-    display: flex;
-    align-items: baseline;
-    gap: 1.25rem;
-  }
-
-  .text-action-btn {
+  .tag-pill-btn {
     background: none;
     border: none;
     padding: 0;
     font-family: "Instrument Serif", Georgia, serif;
     font-style: italic;
-    font-size: 1.15rem;
-    color: var(--cd);
+    font-size: 1.12rem;
+    color: var(--f);
     cursor: pointer;
-    text-decoration: underline;
-    text-underline-offset: 4px;
     transition: color 0.25s ease;
   }
 
-  .text-action-btn:hover,
-  .text-action-btn:focus {
+  .tag-pill-btn:hover,
+  .tag-pill-btn:focus,
+  .tag-pill-btn.is-selected {
     color: var(--bronze);
   }
 
-  .text-action-btn.is-primary {
-    font-size: 1.3rem;
-    color: var(--cd);
-  }
-
-  .text-action-btn.is-primary:hover {
-    color: var(--bronze);
-  }
-
-  .text-action-btn.is-subtle {
-    color: var(--f);
-    font-size: 1.05rem;
-  }
-
-  .text-action-btn.is-subtle:hover {
-    color: var(--bronze);
-  }
-
-  .composer-feedback {
-    margin-top: 0.55rem;
-    font-family: "Instrument Serif", Georgia, serif;
-    font-style: italic;
-    font-size: 1.05rem;
-    color: var(--bronze);
-    min-height: 1.2em;
+  .tag-pill-btn.is-selected {
+    text-decoration: underline;
+    text-underline-offset: 4px;
   }
 
   /* ----- Fil des messages ----- */
-  .messages-toolbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 1rem;
-    flex-wrap: wrap;
-    margin-bottom: 1.25rem;
+  .feed-wrap {
+    max-height: 440px;
+    overflow-y: auto;
+    padding-right: 0.35rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--hairline);
+    margin-bottom: 1.65rem;
   }
 
-  .messages-channel-label {
-    font-family: "Instrument Serif", Georgia, serif;
-    font-style: italic;
-    font-size: 1.4rem;
-    color: var(--cd);
-  }
-
-  .messages-list {
+  .message-list {
     display: flex;
     flex-direction: column;
+    gap: 1.45rem;
   }
 
-  .message-entry {
-    padding: 1.15rem 0;
+  .message-item {
+    padding-bottom: 1.2rem;
     border-bottom: 1px solid var(--hairline);
+  }
+
+  .message-item:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
   }
 
   .message-top {
@@ -489,10 +452,10 @@
     margin-bottom: 0.45rem;
   }
 
-  .message-author-wrap {
-    display: flex;
+  .message-author-group {
+    display: inline-flex;
     align-items: baseline;
-    gap: 0.5rem;
+    gap: 0.65rem;
     flex-wrap: wrap;
   }
 
@@ -500,31 +463,30 @@
     font-family: "Instrument Serif", Georgia, serif;
     font-style: italic;
     font-size: 1.45rem;
+    line-height: 1.1;
     color: var(--cd);
   }
 
-  .message-author.is-cabinet {
-    color: var(--bronze);
+  .message-item.is-doctor .message-author {
+    color: var(--ch);
   }
 
-  .message-role {
+  .message-tag {
     font-size: 0.74rem;
-    color: var(--f);
+    color: var(--bronze);
+    letter-spacing: 0.03em;
   }
 
-  .message-meta-right {
-    display: flex;
+  .message-meta {
+    display: inline-flex;
     align-items: baseline;
-    gap: 1rem;
-  }
-
-  .message-time {
+    gap: 0.9rem;
     font-size: 0.76rem;
     color: var(--f);
     font-variant-numeric: tabular-nums;
   }
 
-  .message-delete-btn {
+  .delete-msg-btn {
     background: none;
     border: none;
     padding: 0;
@@ -538,25 +500,100 @@
     transition: color 0.25s ease;
   }
 
-  .message-delete-btn:hover,
-  .message-delete-btn:focus {
+  .delete-msg-btn:hover,
+  .delete-msg-btn:focus {
     color: var(--bronze);
   }
 
   .message-body {
-    font-size: 0.92rem;
+    font-size: 0.9rem;
     line-height: 1.62;
     color: var(--cd);
     white-space: pre-line;
     word-break: break-word;
   }
 
-  .empty-messages {
+  .empty-feed {
     font-family: "Instrument Serif", Georgia, serif;
     font-style: italic;
-    font-size: 1.3rem;
+    font-size: 1.28rem;
     color: var(--f);
-    padding: 1rem 0;
+    padding: 0.5rem 0;
+  }
+
+  /* ----- Compositeur de message ----- */
+  .composer-box {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  .editorial-textarea {
+    resize: vertical;
+    min-height: 68px;
+    line-height: 1.55;
+  }
+
+  .composer-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 0.25rem;
+  }
+
+  .composer-feedback {
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: italic;
+    font-size: 1.06rem;
+    color: var(--bronze);
+    min-height: 1.25em;
+  }
+
+  .composer-actions {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 1.35rem;
+    flex-wrap: wrap;
+  }
+
+  .send-btn {
+    background: none;
+    border: none;
+    padding: 0;
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: italic;
+    font-size: 1.38rem;
+    color: var(--cd);
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    transition: color 0.25s ease;
+  }
+
+  .send-btn:hover,
+  .send-btn:focus {
+    color: var(--bronze);
+  }
+
+  .clear-channel-btn {
+    background: none;
+    border: none;
+    padding: 0;
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: italic;
+    font-size: 1.1rem;
+    color: var(--f);
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    transition: color 0.25s ease;
+  }
+
+  .clear-channel-btn:hover,
+  .clear-channel-btn:focus {
+    color: var(--bronze);
   }
 
   /* ===================== RESPONSIVE ===================== */
@@ -572,7 +609,7 @@
       object-fit: contain;
     }
 
-    .composer-top-row {
+    .meta-controls-grid {
       grid-template-columns: 1fr;
     }
   }
@@ -594,7 +631,7 @@
 
   @media (prefers-reduced-motion: reduce) {
     .page-content, .header, .tchat-section, .brand-logo-wrap { animation: none !important; opacity: 1; transform: none; }
-    .plus-menu, .menu-item-link, .channel-btn, .text-action-btn, .message-delete-btn { transition: none; }
+    .plus-menu, .menu-item-link, .channel-btn, .send-btn, .delete-msg-btn, .clear-channel-btn { transition: none; }
     .plus-btn[aria-expanded="true"] .plus { transform: none; }
   }
 </style>
@@ -662,6 +699,11 @@
             <span>É</span><span>v</span><span>o</span><span>l</span><span>u</span><span>t</span><span>i</span><span>o</span><span>n</span><span>&nbsp;</span><span>d</span><span>e</span><span>&nbsp;</span><span>l</span><span>a</span><span>&nbsp;</span><span>c</span><span>o</span><span>l</span><span>l</span><span>e</span><span>c</span><span>t</span><span>i</span><span>o</span><span>n</span>
           </span>
         </a>
+        <a href="hunterx.html" class="menu-item-link">
+          <span class="word" aria-label="Cactus-Hunter X">
+            <span>C</span><span>a</span><span>c</span><span>t</span><span>u</span><span>s</span><span>-</span><span>H</span><span>u</span><span>n</span><span>t</span><span>e</span><span>r</span><span>&nbsp;</span><span>X</span>
+          </span>
+        </a>
       </nav>
     </div>
   </header>
@@ -670,54 +712,66 @@
     <img src="logo.png" alt="Logo Dr-Cactus" class="brand-logo">
   </div>
 
-  <main class="tchat-section" aria-label="Tchat Plantouille">
-    <div class="tchat-header">
+  <main class="tchat-section" aria-label="Tchat du Cabinet du Dr-Cactus">
+    <div class="tchat-head">
       <h2 class="tchat-heading">Tchat</h2>
-      <p class="tchat-status">Messages enregistrés : <span id="totalMessagesCount">0</span></p>
+      <p class="tchat-status">Messages : <span id="totalMessagesCount">0</span></p>
     </div>
 
-    <div class="channel-tabs" role="tablist" aria-label="Salons de discussion">
-      <button type="button" class="channel-btn is-active" role="tab" aria-selected="true" data-channel="general">
-        Général <span class="channel-count" id="count-general">0</span>
+    <!-- Onglets des salons -->
+    <div class="channel-bar" role="tablist" aria-label="Salons de discussion">
+      <button type="button" class="channel-btn is-active" data-channel="Général">
+        Général <span class="ch-count" id="countGeneral">0</span>
       </button>
-      <button type="button" class="channel-btn" role="tab" aria-selected="false" data-channel="cactus-hunters">
-        Cactus-Hunters <span class="channel-count" id="count-cactus-hunters">0</span>
+      <button type="button" class="channel-btn" data-channel="Cactus-Hunters">
+        Cactus-Hunters <span class="ch-count" id="countHunters">0</span>
       </button>
-      <button type="button" class="channel-btn" role="tab" aria-selected="false" data-channel="boutures-soins">
-        Boutures &amp; Soins <span class="channel-count" id="count-boutures-soins">0</span>
+      <button type="button" class="channel-btn" data-channel="Boutures & Soins">
+        Boutures &amp; Soins <span class="ch-count" id="countCare">0</span>
       </button>
     </div>
 
-    <form class="composer-form" id="composerForm">
-      <div class="composer-top-row">
-        <div class="field-group">
-          <label class="field-label" for="authorInput">Pseudo / Signature</label>
-          <input type="text" id="authorInput" class="editorial-input" maxlength="40" placeholder="Ex. Botaniste-04">
-        </div>
+    <!-- Pseudo, recherche et étiquette rapide -->
+    <div class="meta-controls-grid">
+      <div class="field-group">
+        <label class="field-label" for="pseudoInput">Votre pseudo</label>
+        <input type="text" id="pseudoInput" class="editorial-input" maxlength="40" placeholder="Dr-Cactus">
       </div>
 
       <div class="field-group">
-        <label class="field-label" for="messageInput">Message</label>
-        <textarea id="messageInput" class="editorial-textarea" rows="2" maxlength="1000" placeholder="Écrire un message dans le salon…"></textarea>
+        <label class="field-label" for="searchMessagesInput">Filtrer les messages du salon</label>
+        <input type="search" id="searchMessagesInput" class="editorial-input" placeholder="Mot-clé, espèce ou auteur…">
       </div>
 
-      <div class="composer-actions">
-        <span class="composer-hint">Entrée pour envoyer · Maj + Entrée pour une nouvelle ligne</span>
-        <div class="composer-buttons">
-          <button type="button" class="text-action-btn is-subtle" id="clearChannelBtn">Effacer le salon</button>
-          <button type="submit" class="text-action-btn is-primary" id="sendBtn">Envoyer</button>
+      <div class="tag-row" role="group" aria-label="Étiquette rapide">
+        <span class="tag-row-label">Étiquette :</span>
+        <button type="button" class="tag-pill-btn" data-tag="Observation">Observation</button>
+        <button type="button" class="tag-pill-btn" data-tag="Substrat">Substrat</button>
+        <button type="button" class="tag-pill-btn" data-tag="Repérage">Repérage</button>
+        <button type="button" class="tag-pill-btn" data-tag="Question">Question</button>
+      </div>
+    </div>
+
+    <!-- Fil des messages -->
+    <div class="feed-wrap" id="feedWrap">
+      <div class="message-list" id="messageList" aria-live="polite"></div>
+    </div>
+
+    <!-- Compositeur de message -->
+    <form class="composer-box" id="composerForm">
+      <div class="field-group">
+        <label class="field-label" for="messageInput">Écrire dans <span id="activeChannelLabel">Général</span></label>
+        <textarea id="messageInput" class="editorial-textarea" rows="2" maxlength="800" placeholder="Partagez une observation de culture, un substrat ou un repérage… (Entrée pour envoyer, Maj+Entrée pour sauter une ligne)"></textarea>
+      </div>
+
+      <div class="composer-footer">
+        <p class="composer-feedback" id="composerFeedback" aria-live="polite"></p>
+        <div class="composer-actions">
+          <button type="button" class="clear-channel-btn" id="clearChannelBtn">Vider le salon</button>
+          <button type="submit" class="send-btn" id="sendMessageBtn">Envoyer</button>
         </div>
       </div>
-
-      <p class="composer-feedback" id="composerFeedback" aria-live="polite"></p>
     </form>
-
-    <section aria-label="Messages du salon">
-      <div class="messages-toolbar">
-        <h3 class="messages-channel-label" id="activeChannelTitle">Général</h3>
-      </div>
-      <div class="messages-list" id="messagesList"></div>
-    </section>
   </main>
 
 </div>
@@ -856,86 +910,82 @@ document.querySelectorAll('.wave-text').forEach(function (el) { initWave(el); })
 
 // ==================== TCHAT PLANTOUILLE ====================
 (function () {
-  var MESSAGES_STORAGE_KEY = 'plantouille_tchat_messages_v1';
-  var PSEUDO_STORAGE_KEY = 'plantouille_tchat_pseudo_v1';
-  var SEEDED_STORAGE_KEY = 'plantouille_tchat_seeded_v1';
-
-  var CHANNEL_LABELS = {
-    'general': 'Général',
-    'cactus-hunters': 'Cactus-Hunters',
-    'boutures-soins': 'Boutures & Soins'
-  };
+  var PSEUDO_KEY = 'plantouille_tchat_pseudo_v1';
+  var MESSAGES_KEY = 'plantouille_tchat_messages_v1';
 
   var INITIAL_MESSAGES = [
     {
-      id: 'seed-1',
-      channel: 'general',
+      id: 'msg-1',
+      channel: 'Général',
       author: 'Dr-Cactus',
-      role: 'Cabinet',
-      isCabinet: true,
-      text: 'Ouverture du registre de discussion. Indiquez le salon concerné pour vos notes d’observation ou questions techniques.',
-      timestamp: Date.now() - 3600000 * 4
+      tag: 'Observation',
+      text: 'Bienvenue dans le tchat du Cabinet du Dr-Cactus. Passez d’un salon à l’autre pour échanger sur vos cultures, repérages et soins.',
+      timestamp: '09:15'
     },
     {
-      id: 'seed-2',
-      channel: 'general',
-      author: 'Tibo Hunter',
-      role: 'Observateur',
-      isCabinet: false,
-      text: 'Inventaire des fiches de serre mis à jour ce matin. Les relevés d’exposition sud sont prêts.',
-      timestamp: Date.now() - 3600000 * 2
-    },
-    {
-      id: 'seed-3',
-      channel: 'cactus-hunters',
-      author: 'Dr-Cactus',
-      role: 'Cabinet',
-      isCabinet: true,
-      text: 'Rappel de terrain : aucun prélèvement ni déplacement de spécimen. Notez uniquement la zone et les coordonnées.',
-      timestamp: Date.now() - 3600000 * 3
-    },
-    {
-      id: 'seed-4',
-      channel: 'cactus-hunters',
+      id: 'msg-2',
+      channel: 'Général',
       author: 'Camille',
-      role: 'Chasseuse',
-      isCabinet: false,
-      text: 'Repérage confirmé sur le versant sec : aréoles nettes et substrat très caillouteux.',
-      timestamp: Date.now() - 1800000
+      tag: 'Question',
+      text: 'La lumière d’hiver commence à baisser sur le balcon : faut-il espacer encore davantage les arrosages des jeunes spécimens ?',
+      timestamp: '10:04'
     },
     {
-      id: 'seed-5',
-      channel: 'boutures-soins',
+      id: 'msg-3',
+      channel: 'Cactus-Hunters',
+      author: 'Tibo',
+      tag: 'Repérage',
+      text: 'Nouvelle série de photos déposée dans Tibo Hunter Collection avec un Trichocereus bridgesii bien ferme en serre.',
+      timestamp: '11:20'
+    },
+    {
+      id: 'msg-4',
+      channel: 'Cactus-Hunters',
       author: 'Dr-Cactus',
-      role: 'Cabinet',
-      isCabinet: true,
-      text: 'Après coupe d’une bouture, laissez sécher la plaie à l’ombre ventilée avant de poser sur un substrat sec.',
-      timestamp: Date.now() - 5400000
+      tag: 'Observation',
+      text: 'Beau maintien des côtes sur la série de Tibo. N’oubliez pas de consigner vos défis de culture dans Évolution de la collection.',
+      timestamp: '11:42'
     },
     {
-      id: 'seed-6',
-      channel: 'boutures-soins',
+      id: 'msg-5',
+      channel: 'Boutures & Soins',
+      author: 'Dr-Cactus',
+      tag: 'Substrat',
+      text: 'Pour les boutures fraîchement coupées : séchage à l’ombre ventilée jusqu’à formation d’un cal net, puis substrat minéral très drainant.',
+      timestamp: '12:18'
+    },
+    {
+      id: 'msg-6',
+      channel: 'Boutures & Soins',
       author: 'Léo',
-      role: 'Cultivateur',
-      isCabinet: false,
-      text: 'Quel pourcentage de pouzzolane utilisez-vous sur vos jeunes semis en hiver ?',
-      timestamp: Date.now() - 900000
+      tag: 'Question',
+      text: 'Combien de jours laissez-vous sécher une coupe de Trichocereus avant de la poser sur pouzzolane sèche ?',
+      timestamp: '12:55'
     }
   ];
 
   var channelButtons = document.querySelectorAll('.channel-btn');
-  var composerForm = document.getElementById('composerForm');
-  var authorInput = document.getElementById('authorInput');
-  var messageInput = document.getElementById('messageInput');
-  var clearChannelBtn = document.getElementById('clearChannelBtn');
-  var composerFeedback = document.getElementById('composerFeedback');
-  var activeChannelTitle = document.getElementById('activeChannelTitle');
-  var messagesListEl = document.getElementById('messagesList');
+  var countGeneralEl = document.getElementById('countGeneral');
+  var countHuntersEl = document.getElementById('countHunters');
+  var countCareEl = document.getElementById('countCare');
   var totalMessagesCountEl = document.getElementById('totalMessagesCount');
 
-  var activeChannel = 'general';
+  var pseudoInput = document.getElementById('pseudoInput');
+  var searchMessagesInput = document.getElementById('searchMessagesInput');
+  var tagButtons = document.querySelectorAll('.tag-pill-btn');
+
+  var feedWrapEl = document.getElementById('feedWrap');
+  var messageListEl = document.getElementById('messageList');
+  var composerForm = document.getElementById('composerForm');
+  var activeChannelLabelEl = document.getElementById('activeChannelLabel');
+  var messageInput = document.getElementById('messageInput');
+  var composerFeedbackEl = document.getElementById('composerFeedback');
+  var clearChannelBtn = document.getElementById('clearChannelBtn');
+
+  var activeChannel = 'Général';
+  var selectedTag = '';
+  var searchFilter = '';
   var messages = [];
-  var replyTimer = null;
 
   function escapeHtml(str) {
     return String(str)
@@ -946,48 +996,39 @@ document.querySelectorAll('.wave-text').forEach(function (el) { initWave(el); })
       .replace(/'/g, '&#39;');
   }
 
-  function formatTimestamp(ts) {
-    try {
-      var d = new Date(ts);
-      if (isNaN(d.getTime())) return '';
-      var day = ('0' + d.getDate()).slice(-2);
-      var month = ('0' + (d.getMonth() + 1)).slice(-2);
-      var hours = ('0' + d.getHours()).slice(-2);
-      var mins = ('0' + d.getMinutes()).slice(-2);
-      return day + '/' + month + ' · ' + hours + ':' + mins;
-    } catch (e) {
-      return '';
-    }
+  function formatCurrentTime() {
+    var now = new Date();
+    var h = ('0' + now.getHours()).slice(-2);
+    var m = ('0' + now.getMinutes()).slice(-2);
+    return h + ':' + m;
   }
 
   function loadPseudo() {
     try {
-      return localStorage.getItem(PSEUDO_STORAGE_KEY) || '';
+      var saved = localStorage.getItem(PSEUDO_KEY);
+      if (saved && saved.trim()) return saved.trim();
+      localStorage.setItem(PSEUDO_KEY, 'Dr-Cactus');
+      return 'Dr-Cactus';
     } catch (e) {
-      return '';
+      return 'Dr-Cactus';
     }
   }
 
-  function savePseudo(pseudo) {
+  function savePseudo(val) {
     try {
-      localStorage.setItem(PSEUDO_STORAGE_KEY, pseudo);
+      localStorage.setItem(PSEUDO_KEY, val);
     } catch (e) {}
   }
 
   function loadMessages() {
     try {
-      var raw = localStorage.getItem(MESSAGES_STORAGE_KEY);
+      var raw = localStorage.getItem(MESSAGES_KEY);
       if (raw !== null) {
         var parsed = JSON.parse(raw);
         if (Array.isArray(parsed)) return parsed;
       }
-      var hasSeeded = localStorage.getItem(SEEDED_STORAGE_KEY);
-      if (!hasSeeded) {
-        localStorage.setItem(SEEDED_STORAGE_KEY, '1');
-        localStorage.setItem(MESSAGES_STORAGE_KEY, JSON.stringify(INITIAL_MESSAGES));
-        return INITIAL_MESSAGES.slice();
-      }
-      return [];
+      localStorage.setItem(MESSAGES_KEY, JSON.stringify(INITIAL_MESSAGES));
+      return INITIAL_MESSAGES.slice();
     } catch (e) {
       return INITIAL_MESSAGES.slice();
     }
@@ -995,207 +1036,190 @@ document.querySelectorAll('.wave-text').forEach(function (el) { initWave(el); })
 
   function saveMessages() {
     try {
-      localStorage.setItem(MESSAGES_STORAGE_KEY, JSON.stringify(messages));
+      localStorage.setItem(MESSAGES_KEY, JSON.stringify(messages));
     } catch (e) {}
   }
 
-  function setFeedback(text) {
-    if (!composerFeedback) return;
-    composerFeedback.textContent = text || '';
+  function setFeedback(msg) {
+    if (composerFeedbackEl) composerFeedbackEl.textContent = msg || '';
   }
 
-  function updateCounts() {
-    if (totalMessagesCountEl) {
-      totalMessagesCountEl.textContent = String(messages.length);
+  function updateCounters() {
+    var g = 0, h = 0, c = 0;
+    for (var i = 0; i < messages.length; i++) {
+      var ch = messages[i].channel;
+      if (ch === 'Général') g++;
+      else if (ch === 'Cactus-Hunters') h++;
+      else if (ch === 'Boutures & Soins') c++;
     }
-    Object.keys(CHANNEL_LABELS).forEach(function (ch) {
-      var el = document.getElementById('count-' + ch);
-      if (!el) return;
-      var c = messages.filter(function (m) { return m.channel === ch; }).length;
-      el.textContent = String(c);
+    if (countGeneralEl) countGeneralEl.textContent = String(g);
+    if (countHuntersEl) countHuntersEl.textContent = String(h);
+    if (countCareEl) countCareEl.textContent = String(c);
+    if (totalMessagesCountEl) totalMessagesCountEl.textContent = String(messages.length);
+  }
+
+  function getChannelMessages() {
+    var q = searchFilter.trim().toLowerCase();
+    return messages.filter(function (m) {
+      if (m.channel !== activeChannel) return false;
+      if (!q) return true;
+      return (
+        String(m.author || '').toLowerCase().indexOf(q) !== -1 ||
+        String(m.tag || '').toLowerCase().indexOf(q) !== -1 ||
+        String(m.text || '').toLowerCase().indexOf(q) !== -1
+      );
     });
   }
 
-  function renderMessages() {
-    updateCounts();
-    if (activeChannelTitle) {
-      activeChannelTitle.textContent = CHANNEL_LABELS[activeChannel] || 'Général';
-    }
+  function renderMessages(scrollToBottom) {
+    updateCounters();
+    if (activeChannelLabelEl) activeChannelLabelEl.textContent = activeChannel;
 
-    var channelMsgs = messages
-      .filter(function (m) { return m.channel === activeChannel; })
-      .sort(function (a, b) { return (a.timestamp || 0) - (b.timestamp || 0); });
-
-    if (!channelMsgs.length) {
-      messagesListEl.innerHTML = '<p class="empty-messages">Aucun message dans ce salon pour le moment.</p>';
+    var list = getChannelMessages();
+    if (!list.length) {
+      messageListEl.innerHTML = '<p class="empty-feed">' +
+        (searchFilter.trim()
+          ? 'Aucun message ne correspond à ce filtre dans le salon ' + escapeHtml(activeChannel) + '.'
+          : 'Aucun message dans le salon ' + escapeHtml(activeChannel) + ' pour le moment.') +
+      '</p>';
       return;
     }
 
-    messagesListEl.innerHTML = channelMsgs.map(function (msg) {
-      var authorClass = msg.isCabinet ? 'message-author is-cabinet' : 'message-author';
-      var roleHtml = msg.role ? '<span class="message-role">· ' + escapeHtml(msg.role) + '</span>' : '';
+    messageListEl.innerHTML = list.map(function (m) {
+      var isDoc = String(m.author || '').toLowerCase().indexOf('dr-cactus') !== -1;
+      var tagHtml = m.tag ? '<span class="message-tag">· ' + escapeHtml(m.tag) + '</span>' : '';
       return (
-        '<article class="message-entry" data-msg-id="' + escapeHtml(msg.id) + '">' +
+        '<article class="message-item' + (isDoc ? ' is-doctor' : '') + '" data-msg-id="' + escapeHtml(m.id) + '">' +
           '<div class="message-top">' +
-            '<div class="message-author-wrap">' +
-              '<span class="' + authorClass + '">' + escapeHtml(msg.author) + '</span>' +
-              roleHtml +
+            '<div class="message-author-group">' +
+              '<h3 class="message-author">' + escapeHtml(m.author || 'Visiteur') + '</h3>' +
+              tagHtml +
             '</div>' +
-            '<div class="message-meta-right">' +
-              '<span class="message-time">' + escapeHtml(formatTimestamp(msg.timestamp)) + '</span>' +
-              '<button type="button" class="message-delete-btn" data-delete-msg="' + escapeHtml(msg.id) + '" aria-label="Supprimer le message de ' + escapeHtml(msg.author) + '">Supprimer</button>' +
+            '<div class="message-meta">' +
+              '<span>' + escapeHtml(m.timestamp || '') + '</span>' +
+              '<button type="button" class="delete-msg-btn" data-delete-msg="' + escapeHtml(m.id) + '">Supprimer</button>' +
             '</div>' +
           '</div>' +
-          '<p class="message-body">' + escapeHtml(msg.text) + '</p>' +
+          '<p class="message-body">' + escapeHtml(m.text || '') + '</p>' +
         '</article>'
       );
     }).join('');
+
+    if (scrollToBottom && feedWrapEl) {
+      feedWrapEl.scrollTop = feedWrapEl.scrollHeight;
+    }
   }
 
-  function buildSimulatedReply(channel, userText) {
-    var lower = String(userText || '').toLowerCase();
-    if (channel === 'boutures-soins') {
-      if (lower.indexOf('arros') !== -1 || lower.indexOf('eau') !== -1) {
-        return 'En substrat minéral très drainant, attendez que le mélange soit sec sur plusieurs centimètres avant tout nouvel arrosage.';
-      }
-      if (lower.indexOf('lumière') !== -1 || lower.indexOf('soleil') !== -1) {
-        return 'Habituez progressivement les jeunes plants à l’ensoleillement direct afin d’éviter les brûlures épidermiques.';
-      }
-      return 'Bien noté pour le suivi des boutures : surveillez la fermeté des tissus et la ventilation de la zone.';
-    }
-    if (channel === 'cactus-hunters') {
-      return 'Observation enregistrée pour le secteur Cactus-Hunters. Précisez l’orientation ou l’altitude si vous avez relevé ces données.';
-    }
-    return 'Message pris en compte dans le salon Général. Le Cabinet suit le fil.';
-  }
+  // ----- Changement de salon -----
+  channelButtons.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      channelButtons.forEach(function (b) { b.classList.remove('is-active'); });
+      btn.classList.add('is-active');
+      activeChannel = btn.getAttribute('data-channel') || 'Général';
+      setFeedback('');
+      renderMessages(true);
+    });
+  });
 
-  function scheduleSimulatedReply(channel, userText) {
-    if (replyTimer) {
-      clearTimeout(replyTimer);
-      replyTimer = null;
-    }
-    replyTimer = setTimeout(function () {
-      var replyAuthor = channel === 'cactus-hunters' ? 'Tibo Hunter' : 'Dr-Cactus';
-      var replyRole = channel === 'cactus-hunters' ? 'Observateur' : 'Cabinet';
-      var replyMsg = {
-        id: 'reply-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-        channel: channel,
-        author: replyAuthor,
-        role: replyRole,
-        isCabinet: replyAuthor === 'Dr-Cactus',
-        text: buildSimulatedReply(channel, userText),
-        timestamp: Date.now()
-      };
-      messages.push(replyMsg);
-      saveMessages();
-      if (activeChannel === channel) {
-        renderMessages();
+  // ----- Sauvegarde du pseudo -----
+  pseudoInput.addEventListener('input', function () {
+    var cleaned = pseudoInput.value.trim();
+    savePseudo(cleaned || 'Visiteur');
+  });
+
+  // ----- Recherche dans le salon -----
+  searchMessagesInput.addEventListener('input', function () {
+    searchFilter = searchMessagesInput.value;
+    renderMessages(false);
+  });
+
+  // ----- Étiquette rapide -----
+  tagButtons.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var tagVal = btn.getAttribute('data-tag') || '';
+      if (selectedTag === tagVal) {
+        selectedTag = '';
+        btn.classList.remove('is-selected');
       } else {
-        updateCounts();
+        selectedTag = tagVal;
+        tagButtons.forEach(function (b) { b.classList.remove('is-selected'); });
+        btn.classList.add('is-selected');
+        if (!messageInput.value.trim()) {
+          messageInput.placeholder = '[' + tagVal + '] Votre message dans ' + activeChannel + '…';
+        }
       }
-    }, 1100);
-  }
+    });
+  });
 
-  function submitMessage() {
-    var rawAuthor = (authorInput.value || '').trim();
-    var rawText = (messageInput.value || '').trim();
-
-    if (!rawText) {
-      setFeedback('Veuillez saisir un message avant l’envoi.');
+  // ----- Envoi de message -----
+  function submitCurrentMessage() {
+    var textVal = (messageInput.value || '').trim();
+    if (!textVal) {
+      setFeedback('Veuillez saisir un message avant d’envoyer.');
       messageInput.focus();
       return;
     }
 
-    var author = rawAuthor || 'Visiteur';
-    if (rawAuthor) {
-      savePseudo(rawAuthor);
-    }
+    var authorVal = (pseudoInput.value || '').trim() || 'Visiteur';
+    savePseudo(authorVal);
 
     var newMsg = {
       id: 'msg-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
       channel: activeChannel,
-      author: author,
-      role: 'Membre',
-      isCabinet: false,
-      text: rawText,
-      timestamp: Date.now()
+      author: authorVal,
+      tag: selectedTag,
+      text: textVal,
+      timestamp: formatCurrentTime()
     };
 
     messages.push(newMsg);
     saveMessages();
+
     messageInput.value = '';
-    setFeedback('');
-    renderMessages();
-    scheduleSimulatedReply(activeChannel, rawText);
+    setFeedback('Message envoyé dans ' + activeChannel + '.');
+    renderMessages(true);
   }
 
-  // ----- Sélection des salons -----
-  channelButtons.forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      var nextChannel = btn.getAttribute('data-channel');
-      if (!nextChannel || !CHANNEL_LABELS[nextChannel]) return;
-      activeChannel = nextChannel;
-
-      channelButtons.forEach(function (b) {
-        var isCurrent = b === btn;
-        b.classList.toggle('is-active', isCurrent);
-        b.setAttribute('aria-selected', isCurrent ? 'true' : 'false');
-      });
-
-      setFeedback('');
-      renderMessages();
-    });
-  });
-
-  // ----- Persistance du pseudo -----
-  authorInput.addEventListener('input', function () {
-    savePseudo(authorInput.value.trim());
-  });
-
-  // ----- Envoi formulaire & raccourci clavier -----
   composerForm.addEventListener('submit', function (e) {
     e.preventDefault();
-    submitMessage();
+    submitCurrentMessage();
   });
 
   messageInput.addEventListener('keydown', function (e) {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
-      submitMessage();
+      submitCurrentMessage();
     }
   });
 
-  // ----- Effacer le salon actif -----
+  // ----- Suppression d'un message -----
+  messageListEl.addEventListener('click', function (e) {
+    var delBtn = e.target.closest('[data-delete-msg]');
+    if (!delBtn) return;
+    var msgId = delBtn.getAttribute('data-delete-msg');
+    messages = messages.filter(function (m) { return m.id !== msgId; });
+    saveMessages();
+    setFeedback('Message supprimé.');
+    renderMessages(false);
+  });
+
+  // ----- Vider le salon actif -----
   clearChannelBtn.addEventListener('click', function () {
-    var hasInChannel = messages.some(function (m) { return m.channel === activeChannel; });
-    if (!hasInChannel) {
-      setFeedback('Ce salon est déjà vide.');
+    var beforeCount = messages.filter(function (m) { return m.channel === activeChannel; }).length;
+    if (!beforeCount) {
+      setFeedback('Le salon ' + activeChannel + ' est déjà vide.');
       return;
     }
     messages = messages.filter(function (m) { return m.channel !== activeChannel; });
     saveMessages();
-    setFeedback('Messages du salon ' + (CHANNEL_LABELS[activeChannel] || '') + ' effacés.');
-    renderMessages();
-  });
-
-  // ----- Suppression d'un message individuel -----
-  messagesListEl.addEventListener('click', function (e) {
-    var delBtn = e.target.closest('[data-delete-msg]');
-    if (!delBtn) return;
-    var msgId = delBtn.getAttribute('data-delete-msg');
-    if (!msgId) return;
-    messages = messages.filter(function (m) { return m.id !== msgId; });
-    saveMessages();
-    renderMessages();
+    setFeedback('Salon ' + activeChannel + ' vidé (' + beforeCount + (beforeCount > 1 ? ' messages retirés).' : ' message retiré).'));
+    renderMessages(false);
   });
 
   // ----- Initialisation -----
-  var savedPseudo = loadPseudo();
-  if (savedPseudo && authorInput) {
-    authorInput.value = savedPseudo;
-  }
+  pseudoInput.value = loadPseudo();
   messages = loadMessages();
-  renderMessages();
+  renderMessages(false);
 })();
 </script>
 

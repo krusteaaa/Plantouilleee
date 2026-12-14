@@ -18,8 +18,10 @@
     --ch: #4a6b3d;
     --bg: #ffffff;
     --f: rgba(45, 74, 43, 0.4);
+    --muted-green: #f4f7f3;
     --bronze: #b8860b;
     --hairline: rgba(45, 74, 43, 0.16);
+    --parchment: #faf8f2;
   }
 
   *{-webkit-tap-highlight-color:transparent}
@@ -85,6 +87,7 @@
     will-change: transform;
   }
 
+  /* 8ème lettre 'l' de "Plantouille" en bronze */
   h1.wave-text .l-bronze {
     color: #b8860b;
     -webkit-text-fill-color: #b8860b;
@@ -115,6 +118,8 @@
     gap: 0.5rem;
     margin-top: 1.4rem;
     max-width: 220px;
+    background: transparent;
+    border: none;
   }
 
   .search svg { color: var(--f); flex-shrink: 0; }
@@ -123,7 +128,7 @@
     flex: 1;
     border: none;
     outline: none;
-    background: none;
+    background: transparent;
     font-family: "Instrument Serif", Georgia, serif;
     font-style: italic;
     font-size: 1.05rem;
@@ -143,6 +148,7 @@
     align-items: flex-end;
     gap: 0.5rem;
     padding-top: 0.4rem;
+    background: transparent;
   }
 
   .plus-btn {
@@ -185,7 +191,7 @@
     top: 100%;
     right: 0;
     margin-top: 0.45rem;
-    background: var(--bg);
+    background: transparent; /* ← plus de cadre blanc */
     padding: 0.25rem 0;
     display: flex;
     flex-direction: column;
@@ -244,18 +250,24 @@
     transform: translateY(-14px);
   }
 
-  /* ===================== LOGO ===================== */
-  .brand-logo {
+  /* ===================== LOGO (sans cadre blanc) ===================== */
+  .brand-logo-wrap {
     position: relative;
     z-index: 10;
-    display: block;
     margin: 1rem auto 2.5rem;
+    background: transparent;
+    animation: fade-up 1s cubic-bezier(0.4, 0, 0.2, 1) 0.2s both;
+  }
+
+  .brand-logo {
+    display: block;
+    margin: 0 auto;
     width: auto;
     height: auto;
     max-width: 100%;
     max-height: 600px;
     object-fit: contain;
-    animation: fade-up 1s cubic-bezier(0.4, 0, 0.2, 1) 0.2s both;
+    background: transparent;
   }
 
   /* ===================== GALERIE ANNÉES & VIGNETTES ===================== */
@@ -604,7 +616,7 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .header, .gallery-section, .brand-logo { animation: none !important; opacity: 1; transform: none; }
+    .header, .gallery-section, .brand-logo-wrap, .brand-logo { animation: none !important; opacity: 1; transform: none; }
     .plus-menu, .menu-item-link, .thumb-card, .thumb-frame img, .lightbox, .lightbox-img, .lightbox-caption { transition: none; }
     .plus-btn[aria-expanded="true"] .plus { transform: none; }
   }
@@ -617,7 +629,8 @@
   <header class="header">
     <div class="brand">
       <a href="page2.html" class="brand-title-link" aria-label="Retour à Plantouille (page2.html)">
-        <h1 class="wave-text"><span class="wave-letter">P</span><span class="wave-letter">l</span><span class="wave-letter">a</span><span class="wave-letter">n</span><span class="wave-letter">t</span><span class="wave-letter">o</span><span class="wave-letter">u</span><span class="wave-letter l-bronze">l</span><span class="wave-letter">l</span><span class="wave-letter">e</span></h1>
+        <!-- CORRIGÉ : Plantouille (11 lettres, plus de double 'a', 8ème 'l' en bronze) -->
+        <h1 class="wave-text"><span class="wave-letter">P</span><span class="wave-letter">l</span><span class="wave-letter">a</span><span class="wave-letter">n</span><span class="wave-letter">t</span><span class="wave-letter">o</span><span class="wave-letter">u</span><span class="wave-letter">i</span><span class="wave-letter l-bronze">l</span><span class="wave-letter">l</span><span class="wave-letter">e</span></h1>
       </a>
       <p class="subtitle">Cabinet du <span class="dr">Dr</span>-Cactus</p>
 
@@ -636,10 +649,11 @@
         <span class="plus">+</span>Plus
       </button>
 
+      <!-- Menu complété comme le modèle (10 liens) -->
       <nav class="plus-menu" id="plusMenu" aria-label="Menu supplémentaire">
         <a href="ajouter.html" class="menu-item-link">
           <span class="word" aria-label="Ajouter plantes">
-            <span>A</span><span>j</span><span>o</span><span>u</span><span>t</span><span>e</span><span>r</span><span> </span><span>p</span><span>l</span><span>a</span><span>n</span><span>t</span><span>e</span><span>s</span>
+            <span>A</span><span>j</span><span>o</span><span>u</span><span>t</span><span>e</span><span>r</span><span>&nbsp;</span><span>p</span><span>l</span><span>a</span><span>n</span><span>t</span><span>e</span><span>s</span>
           </span>
         </a>
         <a href="cactushunter.html" class="menu-item-link">
@@ -659,14 +673,42 @@
         </a>
         <a href="livre.html" class="menu-item-link">
           <span class="word" aria-label="Livre d'or">
-            <span>L</span><span>i</span><span>v</span><span>r</span><span>e</span><span> </span><span>d</span><span>'</span><span>o</span><span>r</span>
+            <span>L</span><span>i</span><span>v</span><span>r</span><span>e</span><span>&nbsp;</span><span>d</span><span>'</span><span>o</span><span>r</span>
+          </span>
+        </a>
+        <a href="mp3.html" class="menu-item-link">
+          <span class="word" aria-label="Lecteur MP3">
+            <span>L</span><span>e</span><span>c</span><span>t</span><span>e</span><span>u</span><span>r</span><span>&nbsp;</span><span>M</span><span>P</span><span>3</span>
+          </span>
+        </a>
+        <a href="tchat.html" class="menu-item-link">
+          <span class="word" aria-label="Tchat">
+            <span>T</span><span>c</span><span>h</span><span>a</span><span>t</span>
+          </span>
+        </a>
+        <a href="tibo.html" class="menu-item-link">
+          <span class="word" aria-label="Tibo Hunter Collection">
+            <span>T</span><span>i</span><span>b</span><span>o</span><span>&nbsp;</span><span>H</span><span>u</span><span>n</span><span>t</span><span>e</span><span>r</span><span>&nbsp;</span><span>C</span><span>o</span><span>l</span><span>l</span><span>e</span><span>c</span><span>t</span><span>i</span><span>o</span><span>n</span>
+          </span>
+        </a>
+        <a href="evolution.html" class="menu-item-link">
+          <span class="word" aria-label="Évolution de la collection">
+            <span>É</span><span>v</span><span>o</span><span>l</span><span>u</span><span>t</span><span>i</span><span>o</span><span>n</span><span>&nbsp;</span><span>d</span><span>e</span><span>&nbsp;</span><span>l</span><span>a</span><span>&nbsp;</span><span>c</span><span>o</span><span>l</span><span>l</span><span>e</span><span>c</span><span>t</span><span>i</span><span>o</span><span>n</span>
+          </span>
+        </a>
+        <a href="hunterx.html" class="menu-item-link">
+          <span class="word" aria-label="Cactus-Hunter X">
+            <span>C</span><span>a</span><span>c</span><span>t</span><span>u</span><span>s</span><span>-</span><span>H</span><span>u</span><span>n</span><span>t</span><span>e</span><span>r</span><span>&nbsp;</span><span>X</span>
           </span>
         </a>
       </nav>
     </div>
   </header>
 
-  <img src="logo.png" alt="Logo Dr-Cactus" class="brand-logo">
+  <!-- Logo dans un wrapper transparent (comme le modèle) -->
+  <div class="brand-logo-wrap">
+    <img src="logo.png" alt="Logo Dr-Cactus" class="brand-logo">
+  </div>
 
   <main class="gallery-section" aria-label="Galerie par années">
     <div class="gallery-toolbar">

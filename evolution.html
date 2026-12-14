@@ -1,0 +1,2218 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light">
+<title>Évolution de la collection — Plantouille</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+
+  :root {
+    color-scheme: light;
+    --cd: #2d4a2b;
+    --ch: #4a6b3d;
+    --bg: #ffffff;
+    --f: rgba(45, 74, 43, 0.4);
+    --bronze: #b8860b;
+    --hairline: rgba(45, 74, 43, 0.16);
+    --parchment: #faf8f2;
+  }
+
+  * { -webkit-tap-highlight-color: transparent; }
+  *:focus, *:focus-visible { outline: none; }
+
+  body {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--cd);
+    min-height: 100vh;
+    padding: 3rem;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+
+  .page-content {
+    max-width: 800px;
+    margin: 0 auto;
+    animation: san-pedro-fade-in 1.4s ease-out both;
+  }
+
+  /* ===================== HEADER ===================== */
+  .header {
+    position: relative;
+    z-index: 60;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 2rem;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+    animation: fade-in 1s ease-out 0.1s both;
+  }
+
+  .brand {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .brand-title-link {
+    text-decoration: none;
+    color: inherit;
+    display: inline-block;
+  }
+
+  h1.wave-text {
+    display: inline-flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: normal;
+    font-weight: 400;
+    font-size: clamp(2.75rem, 5.5vw, 4rem);
+    line-height: 0.9;
+    letter-spacing: .01em;
+    color: var(--cd);
+    margin-bottom: 0.2rem;
+  }
+
+  h1.wave-text .wave-letter {
+    display: inline-block;
+    font-style: normal;
+    will-change: transform;
+  }
+
+  h1.wave-text .l-bronze {
+    color: #b8860b;
+    -webkit-text-fill-color: #b8860b;
+  }
+
+  .subtitle {
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(1rem, 2vw, 1.4rem);
+    color: var(--cd);
+    margin-top: 0.4rem;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+
+  .dr {
+    color: #b8860b !important;
+    -webkit-text-fill-color: #b8860b !important;
+    background: transparent !important;
+    font-style: normal !important;
+  }
+
+  /* ----- Actions en haut à droite + Menu + sans cadre ----- */
+  .header-actions {
+    position: relative;
+    z-index: 80;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.5rem;
+    padding-top: 0.4rem;
+  }
+
+  .plus-btn {
+    background: none;
+    border: none;
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: italic;
+    font-size: 1.05rem;
+    color: var(--cd);
+    cursor: pointer;
+    letter-spacing: 0.02em;
+    display: inline-flex;
+    align-items: center;
+    padding: 0;
+    transition: color 0.35s ease;
+    white-space: nowrap;
+  }
+
+  .plus-btn .plus {
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: normal;
+    font-size: 1.3rem;
+    margin-right: 0.3rem;
+    vertical-align: -0.05em;
+    display: inline-block;
+    transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .plus-btn:hover,
+  .plus-btn:focus {
+    color: var(--ch);
+  }
+
+  .plus-btn[aria-expanded="true"] .plus {
+    transform: rotate(45deg);
+  }
+
+  .plus-menu {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    margin-top: 0.45rem;
+    background: var(--bg);
+    padding: 0.25rem 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.3rem;
+    z-index: 90;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-6px);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+  }
+
+  .plus-menu.is-open {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+  }
+
+  .menu-item-link {
+    display: inline-block;
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: 1.05rem;
+    line-height: 1.4;
+    letter-spacing: 0.02em;
+    color: var(--cd);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color 0.35s ease, opacity 0.8s ease, transform 0.8s ease;
+  }
+
+  .menu-item-link:hover,
+  .menu-item-link:focus {
+    color: var(--ch);
+  }
+
+  .menu-item-link .word {
+    display: inline-flex;
+    align-items: baseline;
+  }
+
+  .menu-item-link .word > span {
+    display: inline-block;
+    will-change: transform;
+  }
+
+  .menu-item-link.is-fading {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .menu-item-link.is-leaving {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-14px);
+  }
+
+  /* ===================== LOGO ===================== */
+  .brand-logo-wrap {
+    position: relative;
+    z-index: 10;
+    margin: 1rem auto 2.5rem;
+    background: transparent;
+    animation: fade-up 1s cubic-bezier(0.4, 0, 0.2, 1) 0.2s both;
+  }
+
+  .brand-logo {
+    display: block;
+    margin: 0 auto;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 600px;
+    object-fit: contain;
+    background: transparent;
+  }
+
+  /* ===================== EVOLUTION & DEFI SECTION ===================== */
+  .evolution-section {
+    position: relative;
+    z-index: 15;
+    animation: fade-up 1s cubic-bezier(0.4, 0, 0.2, 1) 0.3s both;
+  }
+
+  .section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding-bottom: 0.85rem;
+    border-bottom: 1px solid var(--hairline);
+    margin-bottom: 1.75rem;
+  }
+
+  .section-heading {
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(2rem, 4.5vw, 2.85rem);
+    line-height: 1.1;
+    color: var(--cd);
+  }
+
+  .section-status {
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: italic;
+    font-size: 1.2rem;
+    color: var(--f);
+  }
+
+  .section-status span {
+    color: var(--bronze);
+  }
+
+  .sub-block {
+    padding-bottom: 2rem;
+    border-bottom: 1px solid var(--hairline);
+    margin-bottom: 2rem;
+  }
+
+  .sub-title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1.15rem;
+  }
+
+  .sub-title {
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: 1.55rem;
+    color: var(--cd);
+  }
+
+  .sub-note {
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: italic;
+    font-size: 1.08rem;
+    color: var(--f);
+  }
+
+  /* ----- Compteurs globaux ----- */
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.25rem;
+    padding-bottom: 1.35rem;
+    border-bottom: 1px solid var(--hairline);
+    margin-bottom: 1.35rem;
+  }
+
+  .kpi-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .kpi-value {
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: italic;
+    font-size: 2.15rem;
+    line-height: 1;
+    color: var(--cd);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .kpi-value.is-bronze {
+    color: var(--bronze);
+  }
+
+  .kpi-label {
+    font-size: 0.78rem;
+    color: var(--f);
+    letter-spacing: 0.02em;
+  }
+
+  /* ----- Compteurs par espèce / genre ----- */
+  .species-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.85rem 1.5rem;
+  }
+
+  .species-stat-btn {
+    background: none;
+    border: none;
+    border-bottom: 1px solid var(--hairline);
+    padding: 0.45rem 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 0.25s ease, color 0.25s ease;
+  }
+
+  .species-stat-name {
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: italic;
+    font-size: 1.22rem;
+    color: var(--cd);
+    transition: color 0.25s ease;
+  }
+
+  .species-stat-count {
+    font-size: 0.8rem;
+    color: var(--f);
+    font-variant-numeric: tabular-nums;
+    transition: color 0.25s ease;
+  }
+
+  .species-stat-btn:hover .species-stat-name,
+  .species-stat-btn:focus .species-stat-name {
+    color: var(--ch);
+  }
+
+  .species-stat-btn.is-selected {
+    border-bottom-color: var(--bronze);
+  }
+
+  .species-stat-btn.is-selected .species-stat-name {
+    color: var(--bronze);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .species-stat-btn.is-selected .species-stat-count {
+    color: var(--bronze);
+  }
+
+  /* ----- Filtres, recherche & tri ----- */
+  .filter-bar {
+    display: flex;
+    align-items: baseline;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    padding-bottom: 1.1rem;
+    border-bottom: 1px solid var(--hairline);
+    margin-bottom: 1.25rem;
+  }
+
+  .filter-btn {
+    background: none;
+    border: none;
+    padding: 0;
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: italic;
+    font-size: 1.3rem;
+    color: var(--f);
+    cursor: pointer;
+    transition: color 0.3s ease;
+  }
+
+  .filter-btn:hover,
+  .filter-btn:focus,
+  .filter-btn.is-active {
+    color: var(--cd);
+  }
+
+  .filter-btn.is-active {
+    text-decoration: underline;
+    text-underline-offset: 5px;
+    text-decoration-thickness: 1px;
+  }
+
+  .controls-grid {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr 1fr;
+    gap: 1.25rem;
+    align-items: end;
+    margin-bottom: 1.25rem;
+  }
+
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  .field-label {
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: italic;
+    font-size: 1.05rem;
+    color: var(--f);
+  }
+
+  .editorial-input,
+  .editorial-select,
+  .editorial-textarea {
+    width: 100%;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid var(--hairline);
+    padding: 0.45rem 0;
+    font-family: "Inter", sans-serif;
+    font-size: 0.9rem;
+    color: var(--cd);
+    border-radius: 0;
+    transition: border-color 0.25s ease;
+  }
+
+  .editorial-input::placeholder,
+  .editorial-textarea::placeholder {
+    color: var(--f);
+    font-style: italic;
+  }
+
+  .editorial-input:focus,
+  .editorial-select:focus,
+  .editorial-textarea:focus {
+    border-bottom-color: var(--bronze);
+  }
+
+  .editorial-select {
+    cursor: pointer;
+  }
+
+  .editorial-textarea {
+    resize: vertical;
+    min-height: 58px;
+    line-height: 1.55;
+  }
+
+  .active-filter-summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 1rem;
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: italic;
+    font-size: 1.1rem;
+    color: var(--f);
+  }
+
+  .reset-link-btn {
+    background: none;
+    border: none;
+    padding: 0;
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: italic;
+    font-size: 1.08rem;
+    color: var(--cd);
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    transition: color 0.25s ease;
+  }
+
+  .reset-link-btn:hover,
+  .reset-link-btn:focus {
+    color: var(--bronze);
+  }
+
+  /* ----- Graphique Canvas interactif ----- */
+  .chart-mode-bar {
+    display: flex;
+    align-items: baseline;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.9rem;
+  }
+
+  .chart-stage {
+    position: relative;
+    width: 100%;
+    border: 1px solid var(--hairline);
+    background: var(--parchment);
+  }
+
+  .evolution-canvas {
+    display: block;
+    width: 100%;
+    height: 300px;
+    cursor: crosshair;
+  }
+
+  .chart-legend {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    margin-top: 0.75rem;
+    font-size: 0.78rem;
+    color: var(--f);
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .legend-swatch {
+    width: 12px;
+    height: 2px;
+    display: inline-block;
+  }
+
+  .chart-tooltip {
+    position: fixed;
+    pointer-events: none;
+    background: #ffffff;
+    border: 1px solid var(--hairline);
+    box-shadow: 0 10px 26px rgba(45, 74, 43, 0.14);
+    padding: 0.65rem 0.85rem;
+    font-size: 0.8rem;
+    color: var(--cd);
+    z-index: 400;
+    display: none;
+    min-width: 170px;
+  }
+
+  .chart-tooltip.is-visible {
+    display: block;
+  }
+
+  .chart-tooltip-period {
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: italic;
+    font-size: 1.15rem;
+    color: var(--bronze);
+    margin-bottom: 0.25rem;
+  }
+
+  .chart-tooltip-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 0.15rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ----- Défis de culture ----- */
+  .challenges-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .challenge-item {
+    padding-bottom: 1.35rem;
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .challenge-item:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  .challenge-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.3rem;
+  }
+
+  .challenge-title {
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: italic;
+    font-size: 1.55rem;
+    color: var(--cd);
+  }
+
+  .challenge-badge {
+    font-size: 0.78rem;
+    color: var(--f);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .challenge-badge.is-done {
+    color: var(--bronze);
+  }
+
+  .challenge-desc {
+    font-size: 0.88rem;
+    line-height: 1.55;
+    color: var(--cd);
+    margin-bottom: 0.7rem;
+  }
+
+  .challenge-bar-track {
+    width: 100%;
+    height: 3px;
+    background: var(--hairline);
+    margin-bottom: 0.75rem;
+    overflow: hidden;
+  }
+
+  .challenge-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--ch);
+    transition: width 0.35s ease, background-color 0.35s ease;
+  }
+
+  .challenge-item.is-completed .challenge-bar-fill {
+    background: var(--bronze);
+  }
+
+  .challenge-actions {
+    display: flex;
+    align-items: baseline;
+    gap: 1.25rem;
+    flex-wrap: wrap;
+  }
+
+  /* ----- Formulaire ajout rapide spécimen ----- */
+  .quick-form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+    margin-bottom: 1rem;
+  }
+
+  .quick-form-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 0.9rem;
+  }
+
+  .form-feedback {
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: italic;
+    font-size: 1.08rem;
+    color: var(--bronze);
+    min-height: 1.25em;
+  }
+
+  /* ----- Journal des spécimens ----- */
+  .specimen-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.85rem;
+  }
+
+  .specimen-entry {
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .specimen-entry-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.35rem;
+  }
+
+  .specimen-name {
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: italic;
+    font-size: 1.65rem;
+    color: var(--cd);
+  }
+
+  .specimen-entry.is-spotted .specimen-name {
+    color: var(--ch);
+  }
+
+  .specimen-meta {
+    font-size: 0.78rem;
+    color: var(--f);
+    letter-spacing: 0.02em;
+  }
+
+  .specimen-submeta {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    flex-wrap: wrap;
+    font-size: 0.78rem;
+    color: var(--bronze);
+    margin-bottom: 0.65rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .specimen-notes {
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: italic;
+    font-size: 1.22rem;
+    line-height: 1.45;
+    color: var(--cd);
+    margin-bottom: 0.85rem;
+  }
+
+  .specimen-actions {
+    display: flex;
+    align-items: baseline;
+    gap: 1.25rem;
+    flex-wrap: wrap;
+  }
+
+  .action-link {
+    background: none;
+    border: none;
+    padding: 0;
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: italic;
+    font-size: 1.1rem;
+    color: var(--cd);
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    transition: color 0.25s ease;
+  }
+
+  .action-link:hover,
+  .action-link:focus {
+    color: var(--bronze);
+  }
+
+  .action-link.is-active-bronze {
+    color: var(--bronze);
+  }
+
+  .action-link.is-muted {
+    color: var(--f);
+    font-size: 1.02rem;
+  }
+
+  .empty-state {
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: italic;
+    font-size: 1.3rem;
+    color: var(--f);
+    padding: 0.5rem 0;
+  }
+
+  /* ===================== RESPONSIVE ===================== */
+  @media (max-width: 768px) {
+    .brand-logo {
+      display: block;
+      width: 150vw;
+      max-width: none;
+      max-height: none;
+      height: auto;
+      margin-left: calc(50% - 75vw);
+      margin-right: calc(50% - 75vw);
+      object-fit: contain;
+    }
+
+    .kpi-strip {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .species-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .controls-grid,
+    .quick-form-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 640px) {
+    body { padding: 2rem 1.5rem; }
+    .header { margin-bottom: 1.5rem; gap: 1.5rem; }
+    h1.wave-text { font-size: 2.75rem; }
+    .subtitle { font-size: 1.1rem; }
+    .plus-btn { font-size: 1rem; }
+    .species-grid { grid-template-columns: 1fr; }
+    .evolution-canvas { height: 240px; }
+  }
+
+  @keyframes san-pedro-fade-in { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .page-content, .header, .evolution-section, .brand-logo-wrap { animation: none !important; opacity: 1; transform: none; }
+    .plus-menu, .menu-item-link, .filter-btn, .action-link, .challenge-bar-fill { transition: none; }
+    .plus-btn[aria-expanded="true"] .plus { transform: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page-content">
+
+  <header class="header">
+    <div class="brand">
+      <a href="page2.html" class="brand-title-link" aria-label="Retour à Plantouille (page2.html)">
+        <h1 class="wave-text"><span class="wave-letter">P</span><span class="wave-letter">l</span><span class="wave-letter">a</span><span class="wave-letter">n</span><span class="wave-letter">t</span><span class="wave-letter">o</span><span class="wave-letter">u</span><span class="wave-letter">i</span><span class="wave-letter l-bronze">l</span><span class="wave-letter">l</span><span class="wave-letter">e</span></h1>
+      </a>
+      <p class="subtitle">Cabinet du <span class="dr">Dr</span>-Cactus</p>
+    </div>
+
+    <div class="header-actions">
+      <button type="button" class="plus-btn" id="plusToggle" aria-expanded="false" aria-controls="plusMenu">
+        <span class="plus">+</span>Plus
+      </button>
+
+      <nav class="plus-menu" id="plusMenu" aria-label="Menu supplémentaire">
+        <a href="ajouter.html" class="menu-item-link">
+          <span class="word" aria-label="Ajouter plantes">
+            <span>A</span><span>j</span><span>o</span><span>u</span><span>t</span><span>e</span><span>r</span><span>&nbsp;</span><span>p</span><span>l</span><span>a</span><span>n</span><span>t</span><span>e</span><span>s</span>
+          </span>
+        </a>
+        <a href="cactushunter.html" class="menu-item-link">
+          <span class="word" aria-label="Cactus-Hunters">
+            <span>C</span><span>a</span><span>c</span><span>t</span><span>u</span><span>s</span><span>-</span><span>H</span><span>u</span><span>n</span><span>t</span><span>e</span><span>r</span><span>s</span>
+          </span>
+        </a>
+        <a href="galerie.html" class="menu-item-link">
+          <span class="word" aria-label="Galerie">
+            <span>G</span><span>a</span><span>l</span><span>e</span><span>r</span><span>i</span><span>e</span>
+          </span>
+        </a>
+        <a href="shopping.html" class="menu-item-link">
+          <span class="word" aria-label="Shopping">
+            <span>S</span><span>h</span><span>o</span><span>p</span><span>p</span><span>i</span><span>n</span><span>g</span>
+          </span>
+        </a>
+        <a href="livre.html" class="menu-item-link">
+          <span class="word" aria-label="Livre d'or">
+            <span>L</span><span>i</span><span>v</span><span>r</span><span>e</span><span>&nbsp;</span><span>d</span><span>'</span><span>o</span><span>r</span>
+          </span>
+        </a>
+        <a href="mp3.html" class="menu-item-link">
+          <span class="word" aria-label="Lecteur MP3">
+            <span>L</span><span>e</span><span>c</span><span>t</span><span>e</span><span>u</span><span>r</span><span>&nbsp;</span><span>M</span><span>P</span><span>3</span>
+          </span>
+        </a>
+        <a href="tchat.html" class="menu-item-link">
+          <span class="word" aria-label="Tchat">
+            <span>T</span><span>c</span><span>h</span><span>a</span><span>t</span>
+          </span>
+        </a>
+        <a href="tibo.html" class="menu-item-link">
+          <span class="word" aria-label="Tibo Hunter Collection">
+            <span>T</span><span>i</span><span>b</span><span>o</span><span>&nbsp;</span><span>H</span><span>u</span><span>n</span><span>t</span><span>e</span><span>r</span><span>&nbsp;</span><span>C</span><span>o</span><span>l</span><span>l</span><span>e</span><span>c</span><span>t</span><span>i</span><span>o</span><span>n</span>
+          </span>
+        </a>
+        <a href="evolution.html" class="menu-item-link">
+          <span class="word" aria-label="Évolution de la collection">
+            <span>É</span><span>v</span><span>o</span><span>l</span><span>u</span><span>t</span><span>i</span><span>o</span><span>n</span><span>&nbsp;</span><span>d</span><span>e</span><span>&nbsp;</span><span>l</span><span>a</span><span>&nbsp;</span><span>c</span><span>o</span><span>l</span><span>l</span><span>e</span><span>c</span><span>t</span><span>i</span><span>o</span><span>n</span>
+          </span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="brand-logo-wrap">
+    <img src="logo.png" alt="Logo Dr-Cactus" class="brand-logo">
+  </div>
+
+  <main class="evolution-section" aria-label="Évolution de la collection et défis de culture">
+    <div class="section-head">
+      <h2 class="section-heading">Évolution de la collection</h2>
+      <p class="section-status">Spécimens actifs : <span id="headerActiveCount">0</span></p>
+    </div>
+
+    <!-- 1. Compteurs statistiques & compteurs par espèce / genre -->
+    <section class="sub-block" aria-label="Compteurs statistiques par espèce et catégorie">
+      <div class="sub-title-row">
+        <h3 class="sub-title">Compteurs statistiques &amp; genres</h3>
+        <span class="sub-note" id="statsScopeLabel">Périmètre : tous les spécimens</span>
+      </div>
+
+      <div class="kpi-strip">
+        <div class="kpi-item">
+          <span class="kpi-value" id="kpiTotal">0</span>
+          <span class="kpi-label">Spécimens suivis</span>
+        </div>
+        <div class="kpi-item">
+          <span class="kpi-value is-bronze" id="kpiSpotted">0</span>
+          <span class="kpi-label">Repérés / confirmés</span>
+        </div>
+        <div class="kpi-item">
+          <span class="kpi-value" id="kpiVigor">0/10</span>
+          <span class="kpi-label">Vigueur moyenne</span>
+        </div>
+        <div class="kpi-item">
+          <span class="kpi-value is-bronze" id="kpiChallengesDone">0/0</span>
+          <span class="kpi-label">Défis accomplis</span>
+        </div>
+      </div>
+
+      <div class="species-grid" id="speciesBreakdownGrid" role="group" aria-label="Compteurs par espèce ou genre"></div>
+    </section>
+
+    <!-- Filtres catégorie, genre, recherche & tri -->
+    <section class="sub-block" aria-label="Filtres et tri de la collection">
+      <div class="filter-bar" role="tablist" aria-label="Filtrer par catégorie">
+        <button type="button" class="filter-btn is-active" data-category="all">Toutes</button>
+        <button type="button" class="filter-btn" data-category="plantouille">Plantouille</button>
+        <button type="button" class="filter-btn" data-category="non-plantouille">Non Plantouille</button>
+      </div>
+
+      <div class="controls-grid">
+        <div class="field-group">
+          <label class="field-label" for="searchInput">Recherche</label>
+          <input type="search" id="searchInput" class="editorial-input" placeholder="Espèce, genre, substrat ou note…">
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="speciesSelectFilter">Genre / espèce</label>
+          <select id="speciesSelectFilter" class="editorial-select">
+            <option value="ALL">Tous les genres</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="sortSelect">Trier par</label>
+          <select id="sortSelect" class="editorial-select">
+            <option value="vigor-desc">Vigueur (décroissante)</option>
+            <option value="name-asc">Nom (A → Z)</option>
+            <option value="species-asc">Genre / espèce</option>
+            <option value="spotted-first">Repérés en premier</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="active-filter-summary">
+        <span id="filteredSummaryLabel">Affichage complet de la collection</span>
+        <button type="button" class="reset-link-btn" id="resetFiltersBtn">Réinitialiser les filtres</button>
+      </div>
+    </section>
+
+    <!-- 2. Graphique Canvas interactif d'évolution -->
+    <section class="sub-block" aria-label="Graphique d'évolution de la collection">
+      <div class="sub-title-row">
+        <h3 class="sub-title">Courbe d'évolution</h3>
+        <span class="sub-note" id="chartHintLabel">Survolez un jalon pour lire les valeurs</span>
+      </div>
+
+      <div class="chart-mode-bar" role="tablist" aria-label="Mode du graphique">
+        <button type="button" class="filter-btn is-active" id="modeGrowthBtn" data-chart-mode="growth">Effectif &amp; Repérages</button>
+        <button type="button" class="filter-btn" id="modeVigorBtn" data-chart-mode="vigor">Vigueur moyenne</button>
+      </div>
+
+      <div class="chart-stage">
+        <canvas id="evolutionCanvas" class="evolution-canvas" width="760" height="300" aria-label="Graphique d'évolution de la collection"></canvas>
+      </div>
+
+      <div class="chart-legend" id="chartLegend">
+        <span class="legend-item"><span class="legend-swatch" style="background:#2d4a2b;"></span>Effectif total</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:#b8860b;"></span>Repérés / confirmés</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:#4a6b3d;"></span>Vigueur (×10)</span>
+      </div>
+    </section>
+
+    <!-- 4. Défis de culture -->
+    <section class="sub-block" aria-label="Défis de culture">
+      <div class="sub-title-row">
+        <h3 class="sub-title">Défis de culture</h3>
+        <span class="sub-note">Suivi d'objectifs botaniques</span>
+      </div>
+
+      <div class="challenges-list" id="challengesList"></div>
+    </section>
+
+    <!-- 3. Ajout rapide d'un spécimen / observation & Journal -->
+    <section class="sub-block" aria-label="Ajouter un spécimen ou une observation">
+      <div class="sub-title-row">
+        <h3 class="sub-title">Noter un spécimen ou une observation</h3>
+        <span class="sub-note">Sauvegarde locale automatique</span>
+      </div>
+
+      <form id="quickSpecimenForm">
+        <div class="quick-form-grid">
+          <div class="field-group">
+            <label class="field-label" for="newNameInput">Nom du spécimen</label>
+            <input type="text" id="newNameInput" class="editorial-input" maxlength="90" placeholder="Ex. Trichocereus bridgesii">
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="newSpeciesInput">Genre / espèce</label>
+            <input type="text" id="newSpeciesInput" class="editorial-input" maxlength="60" list="speciesSuggestions" placeholder="Ex. Trichocereus">
+            <datalist id="speciesSuggestions">
+              <option value="Echinocactus">
+              <option value="Astrophytum">
+              <option value="Trichocereus">
+              <option value="Gymnocalycium">
+              <option value="Lophophora">
+              <option value="Agave">
+              <option value="Euphorbia">
+            </datalist>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="newCategorySelect">Catégorie</label>
+            <select id="newCategorySelect" class="editorial-select">
+              <option value="plantouille">Plantouille</option>
+              <option value="non-plantouille">Non Plantouille</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="newVigorInput">Vigueur initiale (1 à 10)</label>
+            <input type="number" id="newVigorInput" class="editorial-input" min="1" max="10" value="8">
+          </div>
+
+          <div class="field-group" style="grid-column: 1 / -1;">
+            <label class="field-label" for="newStageInput">Stade de culture</label>
+            <input type="text" id="newStageInput" class="editorial-input" maxlength="80" placeholder="Ex. Reprise printanière · Plein soleil">
+          </div>
+
+          <div class="field-group" style="grid-column: 1 / -1;">
+            <label class="field-label" for="newNotesInput">Notes (substrat, lumière, arrosage)</label>
+            <textarea id="newNotesInput" class="editorial-textarea" rows="2" maxlength="400" placeholder="Ex. Pouzzolane 70 %, arrosage espacé, aréoles fermes…"></textarea>
+          </div>
+        </div>
+
+        <div class="quick-form-footer">
+          <p class="form-feedback" id="quickFormFeedback" aria-live="polite"></p>
+          <button type="submit" class="action-link" id="addSpecimenBtn">Ajouter au journal</button>
+        </div>
+      </form>
+    </section>
+
+    <section aria-label="Journal des spécimens">
+      <div class="sub-title-row">
+        <h3 class="sub-title">Journal des spécimens</h3>
+        <span class="sub-note" id="journalCountLabel">0 entrée</span>
+      </div>
+      <div class="specimen-list" id="specimenList"></div>
+    </section>
+  </main>
+
+</div>
+
+<div class="chart-tooltip" id="chartTooltip" role="tooltip"></div>
+
+<script>
+// ==================== ANIMATION VAGUE TITRE (h1) ====================
+function initWave(el) {
+  var spans = el.querySelectorAll('.wave-letter');
+  if (!spans.length) return;
+  var fontSize = parseFloat(getComputedStyle(el).fontSize) || 18;
+  var AMPLITUDE = fontSize * 0.20;
+  var PERIOD = 2500;
+  var STAGGER = 150;
+  var amplitude = 0, targetAmplitude = 0, phaseStart = null, rafId = null;
+
+  function tick(now) {
+    if (phaseStart === null) phaseStart = now;
+    amplitude += (targetAmplitude - amplitude) * 0.08;
+    if (Math.abs(targetAmplitude - amplitude) < 0.05) amplitude = targetAmplitude;
+    var elapsed = now - phaseStart;
+    for (var i = 0; i < spans.length; i++) {
+      var phase = ((elapsed - i * STAGGER) / PERIOD) * Math.PI * 2;
+      spans[i].style.transform = 'translateY(' + (-Math.sin(phase) * amplitude).toFixed(2) + 'px)';
+    }
+    if (amplitude === 0 && targetAmplitude === 0) {
+      for (var j = 0; j < spans.length; j++) spans[j].style.transform = '';
+      phaseStart = null;
+      rafId = null;
+      return;
+    }
+    rafId = requestAnimationFrame(tick);
+  }
+
+  var host = el.closest('button, a') || el;
+  host.addEventListener('mouseenter', function () { targetAmplitude = AMPLITUDE; if (!rafId) rafId = requestAnimationFrame(tick); });
+  host.addEventListener('mouseleave', function () { targetAmplitude = 0; if (!rafId) rafId = requestAnimationFrame(tick); });
+  host.addEventListener('touchstart', function () { targetAmplitude = AMPLITUDE; if (!rafId) rafId = requestAnimationFrame(tick); }, { passive: true });
+  host.addEventListener('touchend', function () { targetAmplitude = 0; if (!rafId) rafId = requestAnimationFrame(tick); }, { passive: true });
+}
+document.querySelectorAll('.wave-text').forEach(function (el) { initWave(el); });
+
+// ==================== MENU + ET LIENS ====================
+(function () {
+  var plusToggle = document.getElementById('plusToggle');
+  var plusMenu = document.getElementById('plusMenu');
+
+  function setMenuOpen(open) {
+    if (!plusToggle || !plusMenu) return;
+    plusToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    plusMenu.classList.toggle('is-open', open);
+  }
+
+  if (plusToggle && plusMenu) {
+    plusToggle.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var isOpen = plusToggle.getAttribute('aria-expanded') === 'true';
+      setMenuOpen(!isOpen);
+    });
+
+    document.addEventListener('click', function (e) {
+      if (!plusMenu.contains(e.target) && !plusToggle.contains(e.target)) {
+        setMenuOpen(false);
+      }
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') setMenuOpen(false);
+    });
+  }
+
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  var PERIOD = 1600, STAGGER = 110, EASING = 0.12, EPSILON = 0.05;
+  var animItems = document.querySelectorAll('.menu-item-link');
+
+  animItems.forEach(function (item) {
+    var spans = item.querySelectorAll('.word > span');
+    var fontSize = parseFloat(getComputedStyle(item).fontSize) || 17;
+    var maxAmplitude = fontSize * 0.18;
+    var amplitude = 0, targetAmplitude = 0, phaseStart = null, rafId = null;
+
+    function tick(now) {
+      if (phaseStart === null) phaseStart = now;
+      amplitude += (targetAmplitude - amplitude) * EASING;
+      if (Math.abs(targetAmplitude - amplitude) < EPSILON) amplitude = targetAmplitude;
+
+      var elapsed = now - phaseStart;
+      for (var i = 0; i < spans.length; i++) {
+        var phase = ((elapsed - i * STAGGER) / PERIOD) * Math.PI * 2;
+        spans[i].style.transform = 'translateY(' + (-Math.sin(phase) * amplitude).toFixed(2) + 'px)';
+      }
+      if (amplitude === 0 && targetAmplitude === 0) {
+        for (var j = 0; j < spans.length; j++) spans[j].style.transform = '';
+        phaseStart = null;
+        rafId = null;
+        return;
+      }
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function ensureRunning() { if (rafId === null) rafId = requestAnimationFrame(tick); }
+    function start() { targetAmplitude = maxAmplitude; ensureRunning(); }
+    function stop() { targetAmplitude = 0; ensureRunning(); }
+
+    item.addEventListener('mouseenter', start);
+    item.addEventListener('mouseleave', stop);
+    item.addEventListener('focus', start);
+    item.addEventListener('blur', stop);
+    item.addEventListener('touchstart', start, { passive: true });
+    item.addEventListener('touchend', stop, { passive: true });
+  });
+
+  var navigating = false;
+  animItems.forEach(function (item) {
+    item.addEventListener('click', function (e) {
+      if (navigating) { e.preventDefault(); return; }
+      var href = item.getAttribute('href');
+      if (!href || href === '#') return;
+      navigating = true;
+      e.preventDefault();
+
+      animItems.forEach(function (other) {
+        if (other !== item) other.classList.add('is-fading');
+      });
+
+      setTimeout(function () {
+        item.classList.add('is-leaving');
+      }, 450);
+
+      setTimeout(function () {
+        window.location.href = href;
+      }, 1150);
+    });
+  });
+})();
+
+// ==================== ÉVOLUTION DE LA COLLECTION & DÉFIS DE CULTURE ====================
+(function () {
+  var SPECIMENS_KEY = 'plantouille_evolution_specimens_v1';
+  var SPOTTED_KEY = 'plantouille_cactus_hunter_v1';
+  var CHALLENGES_KEY = 'plantouille_culture_challenges_v1';
+
+  var INITIAL_SPECIMENS = [
+    {
+      id: 'ev-1',
+      name: 'Echinocactus grusonii',
+      species: 'Echinocactus',
+      category: 'plantouille',
+      categoryLabel: 'Plantouille',
+      stage: 'Plein soleil · Côtes dorées',
+      vigor: 9,
+      notes: 'Côtes dorées marquées, substrat très drainant à base de pouzzolane et pumice.'
+    },
+    {
+      id: 'ev-2',
+      name: 'Astrophytum myriostigma',
+      species: 'Astrophytum',
+      category: 'plantouille',
+      categoryLabel: 'Plantouille',
+      stage: 'Cinq côtes · Arrosage espacé',
+      vigor: 8,
+      notes: 'Mouchetures blanches fines et nettes, séchage complet entre deux arrosages.'
+    },
+    {
+      id: 'ev-3',
+      name: 'Trichocereus pachanoi',
+      species: 'Trichocereus',
+      category: 'plantouille',
+      categoryLabel: 'Plantouille',
+      stage: 'Croissance active · Serre claire',
+      vigor: 9,
+      notes: 'Reprise vigoureuse au printemps, apports minéraux légers en saison active.'
+    },
+    {
+      id: 'ev-4',
+      name: 'Gymnocalycium mihanovichii',
+      species: 'Gymnocalycium',
+      category: 'plantouille',
+      categoryLabel: 'Plantouille',
+      stage: 'Mi-ombre · Marbrures olive',
+      vigor: 8,
+      notes: 'Marbrures vert olive et bronze bien équilibrées, lumière tamisée aux heures chaudes.'
+    },
+    {
+      id: 'ev-5',
+      name: 'Lophophora williamsii',
+      species: 'Lophophora',
+      category: 'plantouille',
+      categoryLabel: 'Plantouille',
+      stage: 'Repos surveillé · Substrat minéral',
+      vigor: 7,
+      notes: 'Croissance lente et régulière sur mélange fortement minéral et gravier fin.'
+    },
+    {
+      id: 'ev-6',
+      name: 'Agave americana (forme extérieure)',
+      species: 'Agave',
+      category: 'non-plantouille',
+      categoryLabel: 'Non Plantouille',
+      stage: 'Extérieur · Rosette établie',
+      vigor: 8,
+      notes: 'Rosette extérieure marquée, classée hors sélection Plantouille principale.'
+    },
+    {
+      id: 'ev-7',
+      name: 'Euphorbia trigona',
+      species: 'Euphorbia',
+      category: 'non-plantouille',
+      categoryLabel: 'Non Plantouille',
+      stage: 'Port colonnaire · Lumière vive',
+      vigor: 7,
+      notes: 'Port colonnaire distinct, suivi séparé dans le registre Non Plantouille.'
+    }
+  ];
+
+  var INITIAL_CHALLENGES = [
+    {
+      id: 'defi-1',
+      title: 'Repos hivernal sec',
+      description: 'Maintenir les spécimens au sec et au frais sans arrosage excessif pour favoriser la floraison printanière.',
+      current: 3,
+      target: 4,
+      unit: 'semaines'
+    },
+    {
+      id: 'defi-2',
+      title: 'Substrat minéral 80 %',
+      description: 'Rempoter ou vérifier le drainage avec au moins 80 % d’éléments minéraux (pouzzolane, pumice, gravier).',
+      current: 5,
+      target: 5,
+      unit: 'pots'
+    },
+    {
+      id: 'defi-3',
+      title: 'Observation matinale des côtes',
+      description: 'Inspecter l’état épidermique, la fermeté et les aréoles en lumière matinale.',
+      current: 4,
+      target: 7,
+      unit: 'sessions'
+    },
+    {
+      id: 'defi-4',
+      title: 'Bouturage & enracinement sain',
+      description: 'Sécher correctement les coupes à l’ombre ventilée avant mise en substrat drainant.',
+      current: 2,
+      target: 3,
+      unit: 'boutures'
+    },
+    {
+      id: 'defi-5',
+      title: 'Journal de floraison',
+      description: 'Consigner les boutons floraux, ouvertures et durées de floraison de la saison.',
+      current: 1,
+      target: 4,
+      unit: 'relevés'
+    }
+  ];
+
+  var MILESTONES = [
+    { label: 'Mars', total: 3, spotted: 1, vigor: 7.4 },
+    { label: 'Avr',  total: 4, spotted: 2, vigor: 7.8 },
+    { label: 'Mai',  total: 5, spotted: 3, vigor: 8.1 },
+    { label: 'Juin', total: 6, spotted: 4, vigor: 8.3 },
+    { label: 'Juil', total: 7, spotted: 5, vigor: 8.2 },
+    { label: 'Août', total: 7, spotted: 6, vigor: 8.4 }
+  ];
+
+  // Éléments DOM
+  var headerActiveCountEl = document.getElementById('headerActiveCount');
+  var statsScopeLabelEl = document.getElementById('statsScopeLabel');
+  var kpiTotalEl = document.getElementById('kpiTotal');
+  var kpiSpottedEl = document.getElementById('kpiSpotted');
+  var kpiVigorEl = document.getElementById('kpiVigor');
+  var kpiChallengesDoneEl = document.getElementById('kpiChallengesDone');
+  var speciesBreakdownGridEl = document.getElementById('speciesBreakdownGrid');
+
+  var categoryButtons = document.querySelectorAll('.filter-btn[data-category]');
+  var searchInput = document.getElementById('searchInput');
+  var speciesSelectFilter = document.getElementById('speciesSelectFilter');
+  var sortSelect = document.getElementById('sortSelect');
+  var filteredSummaryLabelEl = document.getElementById('filteredSummaryLabel');
+  var resetFiltersBtn = document.getElementById('resetFiltersBtn');
+
+  var modeGrowthBtn = document.getElementById('modeGrowthBtn');
+  var modeVigorBtn = document.getElementById('modeVigorBtn');
+  var chartHintLabelEl = document.getElementById('chartHintLabel');
+  var canvas = document.getElementById('evolutionCanvas');
+  var chartLegendEl = document.getElementById('chartLegend');
+  var tooltipEl = document.getElementById('chartTooltip');
+
+  var challengesListEl = document.getElementById('challengesList');
+  var quickForm = document.getElementById('quickSpecimenForm');
+  var newNameInput = document.getElementById('newNameInput');
+  var newSpeciesInput = document.getElementById('newSpeciesInput');
+  var newCategorySelect = document.getElementById('newCategorySelect');
+  var newVigorInput = document.getElementById('newVigorInput');
+  var newStageInput = document.getElementById('newStageInput');
+  var newNotesInput = document.getElementById('newNotesInput');
+  var quickFormFeedbackEl = document.getElementById('quickFormFeedback');
+
+  var specimenListEl = document.getElementById('specimenList');
+  var journalCountLabelEl = document.getElementById('journalCountLabel');
+
+  // État
+  var specimens = [];
+  var spottedIds = [];
+  var challenges = [];
+  var activeCategory = 'all';
+  var selectedSpecies = 'ALL';
+  var searchQuery = '';
+  var sortMode = 'vigor-desc';
+  var chartMode = 'growth'; // 'growth' | 'vigor'
+  var pointCoords = [];
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function loadSpecimens() {
+    try {
+      var raw = localStorage.getItem(SPECIMENS_KEY);
+      if (raw !== null) {
+        var parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length) return parsed;
+      }
+      localStorage.setItem(SPECIMENS_KEY, JSON.stringify(INITIAL_SPECIMENS));
+      return INITIAL_SPECIMENS.slice();
+    } catch (e) {
+      return INITIAL_SPECIMENS.slice();
+    }
+  }
+
+  function saveSpecimens() {
+    try {
+      localStorage.setItem(SPECIMENS_KEY, JSON.stringify(specimens));
+    } catch (e) {}
+  }
+
+  function loadSpottedIds() {
+    try {
+      var raw = localStorage.getItem(SPOTTED_KEY);
+      if (raw !== null) {
+        var parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) return parsed;
+      }
+      var defaultSpotted = ['ev-1', 'ev-3', 'ev-6'];
+      localStorage.setItem(SPOTTED_KEY, JSON.stringify(defaultSpotted));
+      return defaultSpotted;
+    } catch (e) {
+      return ['ev-1', 'ev-3'];
+    }
+  }
+
+  function saveSpottedIds() {
+    try {
+      localStorage.setItem(SPOTTED_KEY, JSON.stringify(spottedIds));
+    } catch (e) {}
+  }
+
+  function loadChallenges() {
+    try {
+      var raw = localStorage.getItem(CHALLENGES_KEY);
+      if (raw !== null) {
+        var parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length) return parsed;
+      }
+      localStorage.setItem(CHALLENGES_KEY, JSON.stringify(INITIAL_CHALLENGES));
+      return INITIAL_CHALLENGES.slice();
+    } catch (e) {
+      return INITIAL_CHALLENGES.slice();
+    }
+  }
+
+  function saveChallenges() {
+    try {
+      localStorage.setItem(CHALLENGES_KEY, JSON.stringify(challenges));
+    } catch (e) {}
+  }
+
+  function getUniqueSpeciesList() {
+    var map = {};
+    specimens.forEach(function (s) {
+      var sp = (s.species || 'Autre').trim();
+      if (sp) map[sp] = true;
+    });
+    return Object.keys(map).sort(function (a, b) {
+      return a.localeCompare(b, 'fr');
+    });
+  }
+
+  function syncSpeciesSelectOptions() {
+    var list = getUniqueSpeciesList();
+    var current = selectedSpecies;
+    var html = '<option value="ALL">Tous les genres</option>';
+    list.forEach(function (sp) {
+      var sel = sp === current ? ' selected' : '';
+      html += '<option value="' + escapeHtml(sp) + '"' + sel + '>' + escapeHtml(sp) + '</option>';
+    });
+    speciesSelectFilter.innerHTML = html;
+    if (current !== 'ALL' && list.indexOf(current) === -1) {
+      selectedSpecies = 'ALL';
+      speciesSelectFilter.value = 'ALL';
+    }
+  }
+
+  function getFilteredAndSortedSpecimens() {
+    var q = searchQuery.trim().toLowerCase();
+    var filtered = specimens.filter(function (item) {
+      var matchCat = activeCategory === 'all' || item.category === activeCategory;
+      var matchSp = selectedSpecies === 'ALL' || (item.species || '').toLowerCase() === selectedSpecies.toLowerCase();
+      if (!matchCat || !matchSp) return false;
+      if (!q) return true;
+      return (
+        String(item.name || '').toLowerCase().indexOf(q) !== -1 ||
+        String(item.species || '').toLowerCase().indexOf(q) !== -1 ||
+        String(item.stage || '').toLowerCase().indexOf(q) !== -1 ||
+        String(item.notes || '').toLowerCase().indexOf(q) !== -1
+      );
+    });
+
+    filtered.sort(function (a, b) {
+      if (sortMode === 'name-asc') {
+        return String(a.name).localeCompare(String(b.name), 'fr');
+      }
+      if (sortMode === 'species-asc') {
+        var spCmp = String(a.species).localeCompare(String(b.species), 'fr');
+        return spCmp !== 0 ? spCmp : String(a.name).localeCompare(String(b.name), 'fr');
+      }
+      if (sortMode === 'spotted-first') {
+        var aSp = spottedIds.indexOf(a.id) !== -1 ? 1 : 0;
+        var bSp = spottedIds.indexOf(b.id) !== -1 ? 1 : 0;
+        if (bSp !== aSp) return bSp - aSp;
+        return (b.vigor || 0) - (a.vigor || 0);
+      }
+      // vigor-desc par défaut
+      return (b.vigor || 0) - (a.vigor || 0);
+    });
+
+    return filtered;
+  }
+
+  function renderStatsAndSpeciesCounters() {
+    var currentList = getFilteredAndSortedSpecimens();
+    var totalCount = currentList.length;
+    var spottedCount = currentList.filter(function (s) {
+      return spottedIds.indexOf(s.id) !== -1;
+    }).length;
+
+    var avgVigor = 0;
+    if (totalCount > 0) {
+      var sumV = currentList.reduce(function (acc, s) {
+        return acc + (Number(s.vigor) || 0);
+      }, 0);
+      avgVigor = (sumV / totalCount).toFixed(1);
+    }
+
+    var completedChallenges = challenges.filter(function (c) {
+      return (Number(c.current) || 0) >= (Number(c.target) || 1);
+    }).length;
+
+    if (headerActiveCountEl) headerActiveCountEl.textContent = String(specimens.length);
+    if (kpiTotalEl) kpiTotalEl.textContent = String(totalCount);
+    if (kpiSpottedEl) kpiSpottedEl.textContent = String(spottedCount);
+    if (kpiVigorEl) kpiVigorEl.textContent = avgVigor + '/10';
+    if (kpiChallengesDoneEl) kpiChallengesDoneEl.textContent = completedChallenges + '/' + challenges.length;
+
+    var isFiltered = activeCategory !== 'all' || selectedSpecies !== 'ALL' || searchQuery.trim() !== '';
+    if (statsScopeLabelEl) {
+      statsScopeLabelEl.textContent = isFiltered
+        ? 'Périmètre : sélection filtrée (' + totalCount + ' sur ' + specimens.length + ')'
+        : 'Périmètre : ensemble de la collection';
+    }
+
+    // Compteurs par espèce/genre (basés sur la catégorie active pour garder une lecture claire)
+    var categoryPool = specimens.filter(function (s) {
+      return activeCategory === 'all' || s.category === activeCategory;
+    });
+
+    var countsBySpecies = {};
+    categoryPool.forEach(function (s) {
+      var sp = (s.species || 'Autre').trim();
+      countsBySpecies[sp] = (countsBySpecies[sp] || 0) + 1;
+    });
+
+    var speciesKeys = Object.keys(countsBySpecies).sort(function (a, b) {
+      return countsBySpecies[b] - countsBySpecies[a] || a.localeCompare(b, 'fr');
+    });
+
+    if (!speciesKeys.length) {
+      speciesBreakdownGridEl.innerHTML = '<p class="empty-state">Aucun genre dans cette catégorie.</p>';
+      return;
+    }
+
+    speciesBreakdownGridEl.innerHTML = speciesKeys.map(function (sp) {
+      var isSelected = selectedSpecies.toLowerCase() === sp.toLowerCase();
+      var cnt = countsBySpecies[sp];
+      return (
+        '<button type="button" class="species-stat-btn' + (isSelected ? ' is-selected' : '') + '" data-species-pill="' + escapeHtml(sp) + '" aria-pressed="' + (isSelected ? 'true' : 'false') + '">' +
+          '<span class="species-stat-name">' + escapeHtml(sp) + '</span>' +
+          '<span class="species-stat-count">' + cnt + (cnt > 1 ? ' spécimens' : ' spécimen') + '</span>' +
+        '</button>'
+      );
+    }).join('');
+  }
+
+  function updateFilterSummary(visibleCount) {
+    var parts = [];
+    if (activeCategory === 'plantouille') parts.push('Plantouille');
+    if (activeCategory === 'non-plantouille') parts.push('Non Plantouille');
+    if (selectedSpecies !== 'ALL') parts.push('Genre : ' + selectedSpecies);
+    if (searchQuery.trim()) parts.push('Recherche : "' + searchQuery.trim() + '"');
+
+    if (filteredSummaryLabelEl) {
+      filteredSummaryLabelEl.textContent = parts.length
+        ? parts.join(' · ') + ' (' + visibleCount + (visibleCount > 1 ? ' résultats' : ' résultat') + ')'
+        : 'Tous les spécimens (' + visibleCount + (visibleCount > 1 ? ' entrées' : ' entrée') + ')';
+    }
+    if (journalCountLabelEl) {
+      journalCountLabelEl.textContent = visibleCount + (visibleCount > 1 ? ' entrées' : ' entrée');
+    }
+  }
+
+  // ==================== GRAPHIQUE CANVAS INTERACTIF ====================
+  function buildSeriesData() {
+    var currentList = getFilteredAndSortedSpecimens();
+    var liveTotal = currentList.length;
+    var liveSpotted = currentList.filter(function (s) { return spottedIds.indexOf(s.id) !== -1; }).length;
+    var liveVigor = 0;
+    if (liveTotal > 0) {
+      var sum = currentList.reduce(function (acc, s) { return acc + (Number(s.vigor) || 0); }, 0);
+      liveVigor = Number((sum / liveTotal).toFixed(1));
+    }
+
+    var points = MILESTONES.map(function (m) {
+      return {
+        label: m.label,
+        total: m.total,
+        spotted: m.spotted,
+        vigor: m.vigor
+      };
+    });
+
+    points.push({
+      label: 'Actuel',
+      total: liveTotal,
+      spotted: liveSpotted,
+      vigor: liveVigor
+    });
+
+    return points;
+  }
+
+  function drawChart() {
+    if (!canvas) return;
+    var rect = canvas.getBoundingClientRect();
+    var cssWidth = rect.width || 760;
+    var cssHeight = rect.height || 300;
+    var dpr = window.devicePixelRatio || 1;
+
+    canvas.width = Math.round(cssWidth * dpr);
+    canvas.height = Math.round(cssHeight * dpr);
+
+    var ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.save();
+    ctx.scale(dpr, dpr);
+
+    ctx.clearRect(0, 0, cssWidth, cssHeight);
+
+    var padLeft = 42;
+    var padRight = 24;
+    var padTop = 24;
+    var padBottom = 38;
+    var plotW = Math.max(80, cssWidth - padLeft - padRight);
+    var plotH = Math.max(80, cssHeight - padTop - padBottom);
+
+    var series = buildSeriesData();
+    pointCoords = [];
+
+    if (chartMode === 'vigor') {
+      if (chartLegendEl) {
+        chartLegendEl.innerHTML =
+          '<span class="legend-item"><span class="legend-swatch" style="background:#b8860b;"></span>Vigueur moyenne (0 → 10)</span>' +
+          '<span class="legend-item"><span class="legend-swatch" style="background:#2d4a2b;"></span>Repère cible (8.0/10)</span>';
+      }
+
+      var maxVal = 10;
+      ctx.strokeStyle = 'rgba(45, 74, 43, 0.12)';
+      ctx.lineWidth = 1;
+      ctx.font = '11px Inter, sans-serif';
+      ctx.fillStyle = 'rgba(45, 74, 43, 0.55)';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+
+      for (var g = 0; g <= 5; g++) {
+        var valTick = g * 2;
+        var yTick = padTop + plotH - (valTick / maxVal) * plotH;
+        ctx.beginPath();
+        ctx.moveTo(padLeft, yTick);
+        ctx.lineTo(padLeft + plotW, yTick);
+        ctx.stroke();
+        ctx.fillText(String(valTick), padLeft - 8, yTick);
+      }
+
+      // Ligne repère 8.0
+      var targetY = padTop + plotH - (8 / maxVal) * plotH;
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = 'rgba(45, 74, 43, 0.35)';
+      ctx.beginPath();
+      ctx.moveTo(padLeft, targetY);
+      ctx.lineTo(padLeft + plotW, targetY);
+      ctx.stroke();
+      ctx.restore();
+
+      var coordsVigor = series.map(function (pt, idx) {
+        var x = series.length === 1 ? padLeft + plotW / 2 : padLeft + (idx / (series.length - 1)) * plotW;
+        var y = padTop + plotH - (Math.min(maxVal, Math.max(0, pt.vigor)) / maxVal) * plotH;
+        return { x: x, y: y, data: pt };
+      });
+      pointCoords = coordsVigor;
+
+      // Aire sous courbe vigueur
+      ctx.beginPath();
+      coordsVigor.forEach(function (c, i) {
+        if (i === 0) ctx.moveTo(c.x, c.y);
+        else ctx.lineTo(c.x, c.y);
+      });
+      ctx.lineTo(coordsVigor[coordsVigor.length - 1].x, padTop + plotH);
+      ctx.lineTo(coordsVigor[0].x, padTop + plotH);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(184, 134, 11, 0.10)';
+      ctx.fill();
+
+      // Courbe vigueur
+      ctx.beginPath();
+      coordsVigor.forEach(function (c, i) {
+        if (i === 0) ctx.moveTo(c.x, c.y);
+        else ctx.lineTo(c.x, c.y);
+      });
+      ctx.strokeStyle = '#b8860b';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Points & labels abscisse
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      coordsVigor.forEach(function (c) {
+        ctx.fillStyle = 'rgba(45, 74, 43, 0.65)';
+        ctx.fillText(c.data.label, c.x, padTop + plotH + 10);
+
+        ctx.beginPath();
+        ctx.arc(c.x, c.y, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#b8860b';
+        ctx.stroke();
+      });
+    } else {
+      if (chartLegendEl) {
+        chartLegendEl.innerHTML =
+          '<span class="legend-item"><span class="legend-swatch" style="background:#2d4a2b;"></span>Effectif total</span>' +
+          '<span class="legend-item"><span class="legend-swatch" style="background:#b8860b;"></span>Repérés / confirmés</span>' +
+          '<span class="legend-item"><span class="legend-swatch" style="background:#4a6b3d;"></span>Vigueur (×10)</span>';
+      }
+
+      var maxRaw = 10;
+      series.forEach(function (pt) {
+        maxRaw = Math.max(maxRaw, pt.total, pt.spotted, pt.vigor);
+      });
+      var yMax = Math.ceil(maxRaw / 2) * 2;
+      if (yMax < 4) yMax = 4;
+
+      ctx.strokeStyle = 'rgba(45, 74, 43, 0.12)';
+      ctx.lineWidth = 1;
+      ctx.font = '11px Inter, sans-serif';
+      ctx.fillStyle = 'rgba(45, 74, 43, 0.55)';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+
+      var steps = 4;
+      for (var s = 0; s <= steps; s++) {
+        var vTick = Math.round((yMax * s) / steps);
+        var yPos = padTop + plotH - (vTick / yMax) * plotH;
+        ctx.beginPath();
+        ctx.moveTo(padLeft, yPos);
+        ctx.lineTo(padLeft + plotW, yPos);
+        ctx.stroke();
+        ctx.fillText(String(vTick), padLeft - 8, yPos);
+      }
+
+      var coordsTotal = [];
+      var coordsSpotted = [];
+      var coordsVigorScaled = [];
+
+      series.forEach(function (pt, idx) {
+        var x = series.length === 1 ? padLeft + plotW / 2 : padLeft + (idx / (series.length - 1)) * plotW;
+        var yTot = padTop + plotH - (pt.total / yMax) * plotH;
+        var ySp = padTop + plotH - (pt.spotted / yMax) * plotH;
+        var yVig = padTop + plotH - (pt.vigor / yMax) * plotH;
+
+        coordsTotal.push({ x: x, y: yTot, data: pt });
+        coordsSpotted.push({ x: x, y: ySp, data: pt });
+        coordsVigorScaled.push({ x: x, y: yVig, data: pt });
+        pointCoords.push({ x: x, y: yTot, data: pt });
+      });
+
+      // Aire sous courbe Effectif total
+      ctx.beginPath();
+      coordsTotal.forEach(function (c, i) {
+        if (i === 0) ctx.moveTo(c.x, c.y);
+        else ctx.lineTo(c.x, c.y);
+      });
+      ctx.lineTo(coordsTotal[coordsTotal.length - 1].x, padTop + plotH);
+      ctx.lineTo(coordsTotal[0].x, padTop + plotH);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(45, 74, 43, 0.08)';
+      ctx.fill();
+
+      // Courbe Vigueur (pointillés vert moyen)
+      ctx.save();
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      coordsVigorScaled.forEach(function (c, i) {
+        if (i === 0) ctx.moveTo(c.x, c.y);
+        else ctx.lineTo(c.x, c.y);
+      });
+      ctx.strokeStyle = '#4a6b3d';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.restore();
+
+      // Courbe Repérés (bronze)
+      ctx.beginPath();
+      coordsSpotted.forEach(function (c, i) {
+        if (i === 0) ctx.moveTo(c.x, c.y);
+        else ctx.lineTo(c.x, c.y);
+      });
+      ctx.strokeStyle = '#b8860b';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Courbe Effectif total (vert profond)
+      ctx.beginPath();
+      coordsTotal.forEach(function (c, i) {
+        if (i === 0) ctx.moveTo(c.x, c.y);
+        else ctx.lineTo(c.x, c.y);
+      });
+      ctx.strokeStyle = '#2d4a2b';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Labels abscisse & points
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      for (var k = 0; k < series.length; k++) {
+        var ct = coordsTotal[k];
+        var cs = coordsSpotted[k];
+
+        ctx.fillStyle = 'rgba(45, 74, 43, 0.65)';
+        ctx.fillText(ct.data.label, ct.x, padTop + plotH + 10);
+
+        ctx.beginPath();
+        ctx.arc(cs.x, cs.y, 3.8, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.lineWidth = 1.8;
+        ctx.strokeStyle = '#b8860b';
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(ct.x, ct.y, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#2d4a2b';
+        ctx.stroke();
+      }
+    }
+
+    ctx.restore();
+  }
+
+  function handleCanvasPointerMove(e) {
+    if (!pointCoords.length || !canvas || !tooltipEl) return;
+    var rect = canvas.getBoundingClientRect();
+    var mx = e.clientX - rect.left;
+    var my = e.clientY - rect.top;
+
+    var nearest = null;
+    var bestDist = 36;
+    for (var i = 0; i < pointCoords.length; i++) {
+      var p = pointCoords[i];
+      var dx = p.x - mx;
+      var dy = p.y - my;
+      var dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist < bestDist) {
+        bestDist = dist;
+        nearest = p;
+      }
+    }
+
+    if (!nearest) {
+      tooltipEl.classList.remove('is-visible');
+      tooltipEl.style.display = 'none';
+      return;
+    }
+
+    var d = nearest.data;
+    tooltipEl.innerHTML =
+      '<div class="chart-tooltip-period">' + escapeHtml(d.label) + '</div>' +
+      '<div class="chart-tooltip-row"><span>Effectif :</span><strong>' + d.total + '</strong></div>' +
+      '<div class="chart-tooltip-row"><span>Repérés :</span><strong>' + d.spotted + '</strong></div>' +
+      '<div class="chart-tooltip-row"><span>Vigueur :</span><strong>' + Number(d.vigor).toFixed(1) + '/10</strong></div>';
+
+    var left = e.clientX + 14;
+    var top = e.clientY - 24;
+    if (left + 190 > window.innerWidth) left = e.clientX - 188;
+    if (top < 10) top = 10;
+    tooltipEl.style.left = left + 'px';
+    tooltipEl.style.top = top + 'px';
+    tooltipEl.style.display = 'block';
+    tooltipEl.classList.add('is-visible');
+  }
+
+  function hideCanvasTooltip() {
+    if (!tooltipEl) return;
+    tooltipEl.classList.remove('is-visible');
+    tooltipEl.style.display = 'none';
+  }
+
+  // ==================== DÉFIS DE CULTURE ====================
+  function renderChallenges() {
+    if (!challengesListEl) return;
+    if (!challenges.length) {
+      challengesListEl.innerHTML = '<p class="empty-state">Aucun défi de culture configuré.</p>';
+      return;
+    }
+
+    challengesListEl.innerHTML = challenges.map(function (ch) {
+      var target = Math.max(1, Number(ch.target) || 1);
+      var current = Math.max(0, Math.min(target, Number(ch.current) || 0));
+      var pct = Math.round((current / target) * 100);
+      var isDone = current >= target;
+      return (
+        '<article class="challenge-item' + (isDone ? ' is-completed' : '') + '" data-challenge-id="' + escapeHtml(ch.id) + '">' +
+          '<div class="challenge-top">' +
+            '<h4 class="challenge-title">' + escapeHtml(ch.title) + '</h4>' +
+            '<span class="challenge-badge' + (isDone ? ' is-done' : '') + '">' +
+              (isDone ? 'Accompli · ' : '') + current + ' / ' + target + ' ' + escapeHtml(ch.unit || 'étapes') + ' (' + pct + '%)' +
+            '</span>' +
+          '</div>' +
+          '<p class="challenge-desc">' + escapeHtml(ch.description) + '</p>' +
+          '<div class="challenge-bar-track" aria-hidden="true">' +
+            '<div class="challenge-bar-fill" style="width:' + pct + '%;"></div>' +
+          '</div>' +
+          '<div class="challenge-actions">' +
+            '<button type="button" class="action-link" data-step-challenge="' + escapeHtml(ch.id) + '">+1 ' + escapeHtml(ch.unit ? ch.unit.replace(/s$/, '') : 'étape') + '</button>' +
+            '<button type="button" class="action-link is-muted" data-reset-challenge="' + escapeHtml(ch.id) + '">Réinitialiser</button>' +
+          '</div>' +
+        '</article>'
+      );
+    }).join('');
+  }
+
+  // ==================== JOURNAL DES SPÉCIMENS ====================
+  function renderSpecimens() {
+    var list = getFilteredAndSortedSpecimens();
+    updateFilterSummary(list.length);
+
+    if (!list.length) {
+      specimenListEl.innerHTML = '<p class="empty-state">Aucun spécimen ne correspond aux critères sélectionnés.</p>';
+      return;
+    }
+
+    specimenListEl.innerHTML = list.map(function (item) {
+      var isSpotted = spottedIds.indexOf(item.id) !== -1;
+      var vigorNum = Number(item.vigor) || 5;
+      return (
+        '<article class="specimen-entry' + (isSpotted ? ' is-spotted' : '') + '" data-id="' + escapeHtml(item.id) + '">' +
+          '<div class="specimen-entry-top">' +
+            '<h4 class="specimen-name">' + escapeHtml(item.name) + '</h4>' +
+            '<span class="specimen-meta">' + escapeHtml(item.categoryLabel) + ' · ' + escapeHtml(item.species) + '</span>' +
+          '</div>' +
+          '<div class="specimen-submeta">' +
+            '<span>' + escapeHtml(item.stage || 'En culture') + '</span>' +
+            '<span>Vigueur : ' + vigorNum + '/10</span>' +
+          '</div>' +
+          '<p class="specimen-notes">' + escapeHtml(item.notes || '') + '</p>' +
+          '<div class="specimen-actions">' +
+            '<button type="button" class="action-link' + (isSpotted ? ' is-active-bronze' : '') + '" data-toggle-spotted="' + escapeHtml(item.id) + '" aria-pressed="' + (isSpotted ? 'true' : 'false') + '">' +
+              (isSpotted ? 'Repéré' : 'Marquer repéré') +
+            '</button>' +
+            '<button type="button" class="action-link" data-vigor-delta="' + escapeHtml(item.id) + '" data-delta="1">Vigueur +</button>' +
+            '<button type="button" class="action-link is-muted" data-vigor-delta="' + escapeHtml(item.id) + '" data-delta="-1">Vigueur -</button>' +
+            '<button type="button" class="action-link is-muted" data-delete-specimen="' + escapeHtml(item.id) + '">Retirer</button>' +
+          '</div>' +
+        '</article>'
+      );
+    }).join('');
+  }
+
+  function renderAll() {
+    syncSpeciesSelectOptions();
+    renderStatsAndSpeciesCounters();
+    renderChallenges();
+    renderSpecimens();
+    drawChart();
+  }
+
+  // ==================== ÉVÉNEMENTS ====================
+  categoryButtons.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      categoryButtons.forEach(function (b) { b.classList.remove('is-active'); });
+      btn.classList.add('is-active');
+      activeCategory = btn.getAttribute('data-category') || 'all';
+      renderAll();
+    });
+  });
+
+  speciesBreakdownGridEl.addEventListener('click', function (e) {
+    var pill = e.target.closest('[data-species-pill]');
+    if (!pill) return;
+    var sp = pill.getAttribute('data-species-pill');
+    if (!sp) return;
+    if (selectedSpecies.toLowerCase() === sp.toLowerCase()) {
+      selectedSpecies = 'ALL';
+    } else {
+      selectedSpecies = sp;
+    }
+    renderAll();
+  });
+
+  speciesSelectFilter.addEventListener('change', function () {
+    selectedSpecies = speciesSelectFilter.value || 'ALL';
+    renderAll();
+  });
+
+  searchInput.addEventListener('input', function () {
+    searchQuery = searchInput.value;
+    renderAll();
+  });
+
+  sortSelect.addEventListener('change', function () {
+    sortMode = sortSelect.value || 'vigor-desc';
+    renderSpecimens();
+  });
+
+  resetFiltersBtn.addEventListener('click', function () {
+    activeCategory = 'all';
+    selectedSpecies = 'ALL';
+    searchQuery = '';
+    sortMode = 'vigor-desc';
+    searchInput.value = '';
+    speciesSelectFilter.value = 'ALL';
+    sortSelect.value = 'vigor-desc';
+    categoryButtons.forEach(function (b) {
+      b.classList.toggle('is-active', b.getAttribute('data-category') === 'all');
+    });
+    renderAll();
+  });
+
+  // Bascule mode graphique
+  modeGrowthBtn.addEventListener('click', function () {
+    chartMode = 'growth';
+    modeGrowthBtn.classList.add('is-active');
+    modeVigorBtn.classList.remove('is-active');
+    if (chartHintLabelEl) chartHintLabelEl.textContent = 'Effectif total, repérages et vigueur par jalon';
+    drawChart();
+  });
+
+  modeVigorBtn.addEventListener('click', function () {
+    chartMode = 'vigor';
+    modeVigorBtn.classList.add('is-active');
+    modeGrowthBtn.classList.remove('is-active');
+    if (chartHintLabelEl) chartHintLabelEl.textContent = 'Évolution de la vigueur moyenne (échelle 0 à 10)';
+    drawChart();
+  });
+
+  if (canvas) {
+    canvas.addEventListener('mousemove', handleCanvasPointerMove);
+    canvas.addEventListener('mouseleave', hideCanvasTooltip);
+    window.addEventListener('resize', drawChart);
+  }
+
+  // Actions défis de culture
+  challengesListEl.addEventListener('click', function (e) {
+    var stepBtn = e.target.closest('[data-step-challenge]');
+    if (stepBtn) {
+      var chId = stepBtn.getAttribute('data-step-challenge');
+      for (var i = 0; i < challenges.length; i++) {
+        if (challenges[i].id === chId) {
+          var tgt = Math.max(1, Number(challenges[i].target) || 1);
+          var cur = Number(challenges[i].current) || 0;
+          challenges[i].current = cur >= tgt ? 0 : Math.min(tgt, cur + 1);
+          break;
+        }
+      }
+      saveChallenges();
+      renderChallenges();
+      renderStatsAndSpeciesCounters();
+      return;
+    }
+
+    var resetBtn = e.target.closest('[data-reset-challenge]');
+    if (resetBtn) {
+      var rId = resetBtn.getAttribute('data-reset-challenge');
+      for (var j = 0; j < challenges.length; j++) {
+        if (challenges[j].id === rId) {
+          challenges[j].current = 0;
+          break;
+        }
+      }
+      saveChallenges();
+      renderChallenges();
+      renderStatsAndSpeciesCounters();
+    }
+  });
+
+  // Ajout d'un spécimen / observation
+  quickForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var nameVal = (newNameInput.value || '').trim();
+    if (!nameVal) {
+      quickFormFeedbackEl.textContent = 'Veuillez saisir le nom du spécimen.';
+      newNameInput.focus();
+      return;
+    }
+
+    var spRaw = (newSpeciesInput.value || '').trim();
+    var speciesVal = spRaw || nameVal.split(/\s+/)[0] || 'Cactus';
+    var catVal = newCategorySelect.value === 'non-plantouille' ? 'non-plantouille' : 'plantouille';
+    var catLabel = catVal === 'non-plantouille' ? 'Non Plantouille' : 'Plantouille';
+    var vigorVal = Math.max(1, Math.min(10, parseInt(newVigorInput.value, 10) || 8));
+    var stageVal = (newStageInput.value || '').trim() || 'Suivi de culture actif';
+    var notesVal = (newNotesInput.value || '').trim() || 'Observation ajoutée dans l’évolution de la collection.';
+
+    var newEntry = {
+      id: 'ev-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+      name: nameVal,
+      species: speciesVal,
+      category: catVal,
+      categoryLabel: catLabel,
+      stage: stageVal,
+      vigor: vigorVal,
+      notes: notesVal
+    };
+
+    specimens.unshift(newEntry);
+    saveSpecimens();
+
+    newNameInput.value = '';
+    newSpeciesInput.value = '';
+    newStageInput.value = '';
+    newNotesInput.value = '';
+    newVigorInput.value = '8';
+    quickFormFeedbackEl.textContent = 'Spécimen « ' + nameVal + ' » ajouté au journal.';
+    renderAll();
+  });
+
+  // Actions journal des spécimens
+  specimenListEl.addEventListener('click', function (e) {
+    var spotBtn = e.target.closest('[data-toggle-spotted]');
+    if (spotBtn) {
+      var id = spotBtn.getAttribute('data-toggle-spotted');
+      var idx = spottedIds.indexOf(id);
+      if (idx === -1) spottedIds.push(id);
+      else spottedIds.splice(idx, 1);
+      saveSpottedIds();
+      renderAll();
+      return;
+    }
+
+    var vigBtn = e.target.closest('[data-vigor-delta]');
+    if (vigBtn) {
+      var vId = vigBtn.getAttribute('data-vigor-delta');
+      var delta = parseInt(vigBtn.getAttribute('data-delta'), 10) || 0;
+      for (var i = 0; i < specimens.length; i++) {
+        if (specimens[i].id === vId) {
+          var nextVig = Math.max(1, Math.min(10, (Number(specimens[i].vigor) || 5) + delta));
+          specimens[i].vigor = nextVig;
+          break;
+        }
+      }
+      saveSpecimens();
+      renderAll();
+      return;
+    }
+
+    var delBtn = e.target.closest('[data-delete-specimen]');
+    if (delBtn) {
+      var dId = delBtn.getAttribute('data-delete-specimen');
+      specimens = specimens.filter(function (s) { return s.id !== dId; });
+      spottedIds = spottedIds.filter(function (sid) { return sid !== dId; });
+      saveSpecimens();
+      saveSpottedIds();
+      renderAll();
+    }
+  });
+
+  // Initialisation
+  specimens = loadSpecimens();
+  spottedIds = loadSpottedIds();
+  challenges = loadChallenges();
+  renderAll();
+})();
+</script>
+
+</body>
+</html>

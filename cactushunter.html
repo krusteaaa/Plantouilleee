@@ -5,10 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="light">
 <title>Cactus-Hunters — Plantouille</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <style>
+  .leaflet-container { font-family: "Inter", sans-serif; }
+  .leaflet-control-attribution { font-size: 10px !important; background: rgba(255, 255, 255, 0.78) !important; }
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; }
 
@@ -18,8 +21,10 @@
     --ch: #4a6b3d;
     --bg: #ffffff;
     --f: rgba(45, 74, 43, 0.4);
+    --f-light: rgba(45, 74, 43, 0.14);
     --bronze: #b8860b;
     --hairline: rgba(45, 74, 43, 0.16);
+    --parchment: #faf8f2;
   }
 
   *{-webkit-tap-highlight-color:transparent}
@@ -162,15 +167,21 @@
     margin-top: 0.45rem;
     background: var(--bg);
     padding: 0.25rem 0;
-    display: none;
+    display: flex;
     flex-direction: column;
     align-items: flex-end;
     gap: 0.3rem;
     z-index: 90;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-6px);
+    transition: opacity 0.25s ease, transform 0.25s ease;
   }
 
   .plus-menu.is-open {
-    display: flex;
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
   }
 
   .menu-item-link {
@@ -184,7 +195,7 @@
     color: var(--cd);
     text-decoration: none;
     white-space: nowrap;
-    transition: color 0.35s ease;
+    transition: color 0.35s ease, opacity 0.8s ease, transform 0.8s ease;
   }
 
   .menu-item-link:hover,
@@ -200,6 +211,17 @@
   .menu-item-link .word > span {
     display: inline-block;
     will-change: transform;
+  }
+
+  .menu-item-link.is-fading {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .menu-item-link.is-leaving {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-14px);
   }
 
   /* ===================== LOGO ===================== */
@@ -237,7 +259,7 @@
     gap: 1rem;
     padding-bottom: 0.85rem;
     border-bottom: 1px solid var(--hairline);
-    margin-bottom: 1.75rem;
+    margin-bottom: 1.5rem;
   }
 
   .hunter-heading {
@@ -261,28 +283,28 @@
   }
 
   .hunter-rules {
-    padding-bottom: 1.5rem;
+    padding-bottom: 1.4rem;
     border-bottom: 1px solid var(--hairline);
-    margin-bottom: 1.75rem;
+    margin-bottom: 1.5rem;
   }
 
   .hunter-rules-title {
     font-family: "Instrument Serif", Georgia, serif;
     font-style: italic;
     font-weight: 400;
-    font-size: 1.4rem;
+    font-size: 1.35rem;
     color: var(--cd);
-    margin-bottom: 0.55rem;
+    margin-bottom: 0.45rem;
   }
 
   .hunter-rules-list {
     list-style: none;
     display: flex;
     flex-direction: column;
-    gap: 0.35rem;
+    gap: 0.3rem;
     font-family: "Instrument Serif", Georgia, serif;
     font-style: italic;
-    font-size: 1.15rem;
+    font-size: 1.12rem;
     color: var(--cd);
   }
 
@@ -291,9 +313,9 @@
     align-items: baseline;
     gap: 1.5rem;
     flex-wrap: wrap;
-    padding-bottom: 1.25rem;
+    padding-bottom: 1.1rem;
     border-bottom: 1px solid var(--hairline);
-    margin-bottom: 2rem;
+    margin-bottom: 1.5rem;
   }
 
   .filter-btn {
@@ -320,93 +342,347 @@
     text-decoration-thickness: 1px;
   }
 
-  /* ----- Carte interactive ----- */
-  .hunter-map-box {
-    border: 1px solid var(--hairline);
-    padding: 1.25rem;
-    margin-bottom: 2.25rem;
-    background: transparent;
-  }
-
-  .hunter-map-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 1rem;
-    flex-wrap: wrap;
-    margin-bottom: 0.9rem;
-  }
-
-  .hunter-map-title {
-    font-family: "Instrument Serif", Georgia, serif;
-    font-style: italic;
-    font-size: 1.35rem;
-    color: var(--cd);
-  }
-
-  .hunter-map-info {
-    font-family: "Instrument Serif", Georgia, serif;
-    font-style: italic;
-    font-size: 1.1rem;
-    color: var(--bronze);
-  }
-
-  .interactive-map-svg {
-    display: block;
+  /* ----- Carte interactive satellite Leaflet ----- */
+  .map-stage {
+    position: relative;
     width: 100%;
-    height: auto;
-    aspect-ratio: 16 / 9;
+    height: 460px;
+    background: #14221a;
+    overflow: hidden;
+    user-select: none;
+    cursor: grab;
+    margin-bottom: 2.25rem;
     border: 1px solid var(--hairline);
-    background: #f9fbf8;
+    -webkit-mask-image:
+      linear-gradient(to right, transparent 0%, #000 1.8%, #000 98.2%, transparent 100%),
+      linear-gradient(to bottom, transparent 0%, #000 1.8%, #000 98.2%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-image:
+      linear-gradient(to right, transparent 0%, #000 1.8%, #000 98.2%, transparent 100%),
+      linear-gradient(to bottom, transparent 0%, #000 1.8%, #000 98.2%, transparent 100%);
+    mask-composite: intersect;
   }
 
-  .map-spot-node {
+  .map-stage:active {
+    cursor: grabbing;
+  }
+
+  #world-map {
+    width: 100%;
+    height: 100%;
+    display: block;
+    background: #14221a;
+    z-index: 1;
+  }
+
+  .leaflet-tile-pane {
+    transition: filter 0.45s ease;
+    will-change: filter;
+  }
+
+  .map-stage.is-zooming .leaflet-tile-pane {
+    filter: blur(0.6px) brightness(0.96) saturate(0.94);
+  }
+
+  .spot-pin-icon {
+    background: transparent !important;
+    border: none !important;
+  }
+
+  .spot-pin-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--cd);
+    border: 2px solid #ffffff;
+    box-shadow: 0 2px 6px rgba(45, 74, 43, 0.35);
     cursor: pointer;
+    transition: background 0.25s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
   }
 
-  .map-spot-circle {
-    fill: #ffffff;
-    stroke: #2d4a2b;
-    stroke-width: 2.5;
-    transition: fill 0.2s ease, stroke 0.2s ease, r 0.2s ease;
+  .spot-pin-dot.is-hovered,
+  .spot-pin-dot.is-active {
+    background: var(--bronze);
+    transform: scale(1.28);
   }
 
-  .map-spot-node:hover .map-spot-circle {
-    fill: #4a6b3d;
+  .leaflet-top.leaflet-left {
+    top: 1.2rem;
+    left: 1.2rem;
   }
 
-  .map-spot-node.is-selected .map-spot-circle {
-    fill: #b8860b;
-    stroke: #2d4a2b;
-    stroke-width: 2.5;
+  .leaflet-control-zoom {
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
   }
 
-  .map-spot-label {
-    font-family: "Instrument Serif", Georgia, serif;
-    font-style: italic;
-    font-size: 14px;
-    fill: #2d4a2b;
+  .leaflet-control-zoom a {
+    width: 30px !important;
+    height: 30px !important;
+    line-height: 28px !important;
+    background: rgba(255, 255, 255, 0.85) !important;
+    border: 1px solid var(--f-light) !important;
+    border-radius: 0 !important;
+    color: var(--cd) !important;
+    font-family: "Instrument Serif", Georgia, serif !important;
+    font-style: italic !important;
+    font-size: 1.5rem !important;
+    font-weight: 400 !important;
+    text-decoration: none !important;
+    transition: color 0.3s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+  }
+
+  .leaflet-control-zoom a:hover {
+    background: #ffffff !important;
+    color: var(--bronze) !important;
+    transform: scale(1.15) !important;
+  }
+
+  /* Vignette au survol */
+  .hover-preview {
+    position: fixed;
+    width: 232px;
+    background: #ffffff;
+    border: 1px solid var(--f-light);
+    box-shadow: 0 12px 32px rgba(45, 74, 43, 0.14);
     pointer-events: none;
+    z-index: 500;
+    display: none;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(4px) scale(0.97);
+    transition: opacity 0.28s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  .hunter-map-clear {
-    margin-top: 0.75rem;
-    background: none;
-    border: none;
-    padding: 0;
+  .hover-preview.is-visible {
+    display: block;
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  .hover-preview-img-wrap {
+    position: relative;
+    width: 100%;
+    height: 124px;
+    background: var(--parchment);
+    overflow: hidden;
+  }
+
+  .hover-preview-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .hover-preview-body {
+    padding: 0.75rem 0.95rem 0.85rem;
+  }
+
+  .hover-preview-plant {
     font-family: "Instrument Serif", Georgia, serif;
     font-style: italic;
-    font-size: 1.05rem;
+    font-size: 1.25rem;
+    line-height: 1.15;
     color: var(--cd);
-    cursor: pointer;
-    text-decoration: underline;
-    text-underline-offset: 3px;
+    margin-bottom: 0.2rem;
   }
 
-  .hunter-map-clear:hover {
+  .hover-preview-place {
+    font-size: 0.78rem;
+    color: var(--ch);
+    margin-bottom: 0.25rem;
+  }
+
+  .hover-preview-gps {
+    font-size: 0.7rem;
+    letter-spacing: 0.03em;
     color: var(--bronze);
+    font-variant-numeric: tabular-nums;
   }
 
+  /* Grande fiche détaillée après clic + fin du zoom */
+  .detail-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(255, 255, 255, 0.72);
+    backdrop-filter: blur(3px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    z-index: 900;
+    opacity: 0;
+    transition: opacity 0.38s ease;
+  }
+
+  .detail-backdrop.is-open {
+    display: flex;
+    opacity: 1;
+  }
+
+  .detail-card {
+    width: 100%;
+    max-width: 640px;
+    max-height: calc(100vh - 3rem);
+    overflow-y: auto;
+    background: #ffffff;
+    border: 1px solid var(--f-light);
+    box-shadow: 0 24px 60px rgba(45, 74, 43, 0.16);
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+    transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .detail-backdrop.is-open .detail-card {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  .detail-img-wrap {
+    position: relative;
+    width: 100%;
+    height: 300px;
+    background: var(--parchment);
+    overflow: hidden;
+  }
+
+  .detail-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    opacity: 1;
+    transition: opacity 0.32s ease;
+  }
+
+  .detail-img.is-swapping {
+    opacity: 0.15;
+  }
+
+  .detail-close {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.85rem;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: none;
+    background: rgba(255, 255, 255, 0.88);
+    color: var(--cd);
+    font-family: "Instrument Serif", Georgia, serif;
+    font-size: 1.9rem;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: color 0.3s ease, transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .detail-close:hover {
+    color: var(--bronze);
+    transform: rotate(90deg) scale(1.12);
+  }
+
+  .detail-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid var(--f-light);
+    color: var(--cd);
+    width: 34px;
+    height: 34px;
+    font-family: "Instrument Serif", Georgia, serif;
+    font-size: 1.35rem;
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.25s ease, color 0.25s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .detail-nav.has-multi {
+    display: flex;
+  }
+
+  .detail-nav:hover {
+    background: var(--cd);
+    color: #ffffff;
+    transform: translateY(-50%) scale(1.1);
+  }
+
+  .detail-prev { left: 0.7rem; }
+  .detail-next { right: 0.7rem; }
+
+  .detail-counter {
+    position: absolute;
+    bottom: 0.65rem;
+    right: 0.8rem;
+    background: rgba(255, 255, 255, 0.92);
+    padding: 0.18rem 0.55rem;
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: italic;
+    font-size: 0.92rem;
+    color: var(--cd);
+  }
+
+  .detail-body {
+    padding: 1.35rem 1.65rem 1.6rem;
+  }
+
+  .detail-plant {
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: italic;
+    font-size: 2.05rem;
+    line-height: 1.15;
+    color: var(--cd);
+    margin-bottom: 0.35rem;
+  }
+
+  .detail-meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+    padding-bottom: 1rem;
+    margin-bottom: 1.1rem;
+    border-bottom: 1px solid var(--f-light);
+  }
+
+  .detail-place {
+    font-size: 0.88rem;
+    color: var(--ch);
+  }
+
+  .detail-gps {
+    font-size: 0.82rem;
+    letter-spacing: 0.03em;
+    color: var(--bronze);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .detail-story-label {
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: italic;
+    font-size: 1.15rem;
+    color: var(--bronze);
+    margin-bottom: 0.35rem;
+  }
+
+  .detail-story {
+    font-size: 0.92rem;
+    line-height: 1.68;
+    color: var(--cd);
+    white-space: pre-line;
+  }
+
+  /* ----- Liste des spécimens ----- */
   .hunter-list {
     display: flex;
     flex-direction: column;
@@ -449,6 +725,12 @@
     margin-bottom: 0.85rem;
   }
 
+  .hunter-actions-row {
+    display: flex;
+    gap: 1.25rem;
+    flex-wrap: wrap;
+  }
+
   .hunter-action-btn {
     background: none;
     border: none;
@@ -472,7 +754,7 @@
     color: var(--ch);
   }
 
-  .hunter-entry.is-spotted .hunter-action-btn {
+  .hunter-entry.is-spotted .hunter-action-btn[data-toggle-spotted] {
     color: var(--bronze);
   }
 
@@ -495,6 +777,12 @@
       margin-left: calc(50% - 75vw);
       margin-right: calc(50% - 75vw);
       object-fit: contain;
+    }
+    .map-stage {
+      height: 340px;
+    }
+    .detail-img-wrap {
+      height: 220px;
     }
   }
 
@@ -540,7 +828,7 @@
       <nav class="plus-menu" id="plusMenu" aria-label="Menu supplémentaire">
         <a href="ajouter.html" class="menu-item-link">
           <span class="word" aria-label="Ajouter plantes">
-            <span>A</span><span>j</span><span>o</span><span>u</span><span>t</span><span>e</span><span>r</span><span> </span><span>p</span><span>l</span><span>a</span><span>n</span><span>t</span><span>e</span><span>s</span>
+            <span>A</span><span>j</span><span>o</span><span>u</span><span>t</span><span>e</span><span>r</span><span>&nbsp;</span><span>p</span><span>l</span><span>a</span><span>n</span><span>t</span><span>e</span><span>s</span>
           </span>
         </a>
         <a href="cactushunter.html" class="menu-item-link">
@@ -560,12 +848,12 @@
         </a>
         <a href="livre.html" class="menu-item-link">
           <span class="word" aria-label="Livre d'or">
-            <span>L</span><span>i</span><span>v</span><span>r</span><span>e</span><span> </span><span>d</span><span>'</span><span>o</span><span>r</span>
+            <span>L</span><span>i</span><span>v</span><span>r</span><span>e</span><span>&nbsp;</span><span>d</span><span>'</span><span>o</span><span>r</span>
           </span>
         </a>
         <a href="mp3.html" class="menu-item-link">
           <span class="word" aria-label="Lecteur MP3">
-            <span>L</span><span>e</span><span>c</span><span>t</span><span>e</span><span>u</span><span>r</span><span> </span><span>M</span><span>P</span><span>3</span>
+            <span>L</span><span>e</span><span>c</span><span>t</span><span>e</span><span>u</span><span>r</span><span>&nbsp;</span><span>M</span><span>P</span><span>3</span>
           </span>
         </a>
         <a href="tchat.html" class="menu-item-link">
@@ -575,12 +863,12 @@
         </a>
         <a href="tibo.html" class="menu-item-link">
           <span class="word" aria-label="Tibo Hunter Collection">
-            <span>T</span><span>i</span><span>b</span><span>o</span><span> </span><span>H</span><span>u</span><span>n</span><span>t</span><span>e</span><span>r</span><span> </span><span>C</span><span>o</span><span>l</span><span>l</span><span>e</span><span>c</span><span>t</span><span>i</span><span>o</span><span>n</span>
+            <span>T</span><span>i</span><span>b</span><span>o</span><span>&nbsp;</span><span>H</span><span>u</span><span>n</span><span>t</span><span>e</span><span>r</span><span>&nbsp;</span><span>C</span><span>o</span><span>l</span><span>l</span><span>e</span><span>c</span><span>t</span><span>i</span><span>o</span><span>n</span>
           </span>
         </a>
         <a href="evolution.html" class="menu-item-link">
           <span class="word" aria-label="Évolution de la collection">
-            <span>É</span><span>v</span><span>o</span><span>l</span><span>u</span><span>t</span><span>i</span><span>o</span><span>n</span><span> </span><span>d</span><span>e</span><span> </span><span>l</span><span>a</span><span> </span><span>c</span><span>o</span><span>l</span><span>l</span><span>e</span><span>c</span><span>t</span><span>i</span><span>o</span><span>n</span>
+            <span>É</span><span>v</span><span>o</span><span>l</span><span>u</span><span>t</span><span>i</span><span>o</span><span>n</span><span>&nbsp;</span><span>d</span><span>e</span><span>&nbsp;</span><span>l</span><span>a</span><span>&nbsp;</span><span>c</span><span>o</span><span>l</span><span>l</span><span>e</span><span>c</span><span>t</span><span>i</span><span>o</span><span>n</span>
           </span>
         </a>
       </nav>
@@ -601,7 +889,7 @@
       <h3 class="hunter-rules-title">Consignes</h3>
       <ul class="hunter-rules-list">
         <li>Observer les spécimens sur place sans déplacer ni abîmer les plantes ou leurs épines.</li>
-        <li>Filtrer par catégorie (Plantouille ou Non Plantouille) ou cliquer un repère sur la carte.</li>
+        <li>Filtrer par catégorie (Plantouille ou Non Plantouille), survoler ou cliquer un repère sur la carte.</li>
         <li>Valider « Marquer repéré » une fois l’observation confirmée.</li>
       </ul>
     </div>
@@ -612,32 +900,9 @@
       <button type="button" class="filter-btn" data-filter="non-plantouille">Non Plantouille</button>
     </div>
 
-    <div class="hunter-map-box" aria-label="Carte interactive">
-      <div class="hunter-map-top">
-        <span class="hunter-map-title">Carte interactive des observations</span>
-        <span class="hunter-map-info" id="mapSelectionLabel">Tous les repères</span>
-      </div>
-
-      <svg id="interactiveMapSvg" class="interactive-map-svg" viewBox="0 0 800 450" role="group" aria-label="Carte interactive des zones et repères">
-        <rect x="0" y="0" width="800" height="450" fill="#f9fbf8" />
-        <g stroke="#2d4a2b" stroke-opacity="0.08" stroke-width="1">
-          <line x1="160" y1="0" x2="160" y2="450" />
-          <line x1="320" y1="0" x2="320" y2="450" />
-          <line x1="480" y1="0" x2="480" y2="450" />
-          <line x1="640" y1="0" x2="640" y2="450" />
-          <line x1="0" y1="112" x2="800" y2="112" />
-          <line x1="0" y1="225" x2="800" y2="225" />
-          <line x1="0" y1="337" x2="800" y2="337" />
-        </g>
-
-        <path d="M95 75 L235 65 L275 135 L210 195 L130 175 Z" fill="#2d4a2b" fill-opacity="0.07" stroke="#2d4a2b" stroke-opacity="0.22" stroke-width="1" />
-        <path d="M225 210 L295 225 L335 310 L275 410 L235 385 L215 280 Z" fill="#4a6b3d" fill-opacity="0.07" stroke="#2d4a2b" stroke-opacity="0.22" stroke-width="1" />
-        <path d="M430 135 L555 135 L595 225 L555 345 L495 365 L445 255 Z" fill="#b8860b" fill-opacity="0.07" stroke="#2d4a2b" stroke-opacity="0.22" stroke-width="1" />
-
-        <g id="mapPinsLayer"></g>
-      </svg>
-
-      <button type="button" class="hunter-map-clear" id="clearZoneBtn">Réinitialiser la sélection</button>
+    <!-- Carte satellite interactive Leaflet -->
+    <div class="map-stage" id="map-stage">
+      <div id="world-map" role="application" aria-label="Carte satellite interactive des découvertes botaniques"></div>
     </div>
 
     <div class="hunter-list" id="hunterList"></div>
@@ -645,56 +910,77 @@
 
 </div>
 
+<!-- Vignette au survol -->
+<div class="hover-preview" id="hover-preview" role="region" aria-label="Aperçu de la découverte">
+  <div class="hover-preview-img-wrap">
+    <img class="hover-preview-img" id="hover-preview-img" src="" alt="">
+  </div>
+  <div class="hover-preview-body">
+    <div class="hover-preview-plant" id="hover-preview-plant"></div>
+    <div class="hover-preview-place" id="hover-preview-place"></div>
+    <div class="hover-preview-gps" id="hover-preview-gps"></div>
+  </div>
+</div>
+
+<!-- Grande fiche détaillée après clic + zoom -->
+<div class="detail-backdrop" id="detail-backdrop" aria-hidden="true">
+  <div class="detail-card" role="dialog" aria-modal="true" aria-labelledby="detail-plant">
+    <div class="detail-img-wrap">
+      <img class="detail-img" id="detail-img" src="" alt="">
+      <button type="button" class="detail-nav detail-prev" id="detail-prev" aria-label="Photo précédente">‹</button>
+      <button type="button" class="detail-nav detail-next" id="detail-next" aria-label="Photo suivante">›</button>
+      <div class="detail-counter" id="detail-counter">1 / 1</div>
+      <button type="button" class="detail-close" id="detail-close" aria-label="Fermer la fiche"><span>×</span></button>
+    </div>
+    <div class="detail-body">
+      <div class="detail-plant" id="detail-plant"></div>
+      <div class="detail-meta-row">
+        <div class="detail-place" id="detail-place"></div>
+        <div class="detail-gps" id="detail-gps"></div>
+      </div>
+      <div class="detail-story-label">Récit d'expédition</div>
+      <p class="detail-story" id="detail-story"></p>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 // ==================== ANIMATION VAGUE TITRE (h1) ====================
-(function () {
-  var waveEls = document.querySelectorAll('.wave-text');
-  waveEls.forEach(function (el) {
-    var spans = el.querySelectorAll('.wave-letter');
-    if (!spans.length) return;
-    var fontSize = parseFloat(getComputedStyle(el).fontSize) || 18;
-    var AMPLITUDE = fontSize * 0.20;
-    var PERIOD = 2500;
-    var STAGGER = 150;
-    var amplitude = 0, targetAmplitude = 0, phaseStart = null, rafId = null;
+function initWave(el) {
+  var spans = el.querySelectorAll('.wave-letter');
+  if (!spans.length) return;
+  var fontSize = parseFloat(getComputedStyle(el).fontSize) || 18;
+  var AMPLITUDE = fontSize * 0.20;
+  var PERIOD = 2500;
+  var STAGGER = 150;
+  var amplitude = 0, targetAmplitude = 0, phaseStart = null, rafId = null;
 
-    function tick(now) {
-      if (phaseStart === null) phaseStart = now;
-      amplitude += (targetAmplitude - amplitude) * 0.08;
-      if (Math.abs(targetAmplitude - amplitude) < 0.05) amplitude = targetAmplitude;
-      var elapsed = now - phaseStart;
-      for (var i = 0; i < spans.length; i++) {
-        var phase = ((elapsed - i * STAGGER) / PERIOD) * Math.PI * 2;
-        spans[i].style.transform = 'translateY(' + (-Math.sin(phase) * amplitude).toFixed(2) + 'px)';
-      }
-      if (amplitude === 0 && targetAmplitude === 0) {
-        for (var j = 0; j < spans.length; j++) spans[j].style.transform = '';
-        phaseStart = null;
-        rafId = null;
-        return;
-      }
-      rafId = requestAnimationFrame(tick);
+  function tick(now) {
+    if (phaseStart === null) phaseStart = now;
+    amplitude += (targetAmplitude - amplitude) * 0.08;
+    if (Math.abs(targetAmplitude - amplitude) < 0.05) amplitude = targetAmplitude;
+    var elapsed = now - phaseStart;
+    for (var i = 0; i < spans.length; i++) {
+      var phase = ((elapsed - i * STAGGER) / PERIOD) * Math.PI * 2;
+      spans[i].style.transform = 'translateY(' + (-Math.sin(phase) * amplitude).toFixed(2) + 'px)';
     }
+    if (amplitude === 0 && targetAmplitude === 0) {
+      for (var j = 0; j < spans.length; j++) spans[j].style.transform = '';
+      phaseStart = null;
+      rafId = null;
+      return;
+    }
+    rafId = requestAnimationFrame(tick);
+  }
 
-    var host = el.closest('button, a') || el;
-    host.addEventListener('mouseenter', function () {
-      targetAmplitude = AMPLITUDE;
-      if (!rafId) rafId = requestAnimationFrame(tick);
-    });
-    host.addEventListener('mouseleave', function () {
-      targetAmplitude = 0;
-      if (!rafId) rafId = requestAnimationFrame(tick);
-    });
-    host.addEventListener('touchstart', function () {
-      targetAmplitude = AMPLITUDE;
-      if (!rafId) rafId = requestAnimationFrame(tick);
-    }, { passive: true });
-    host.addEventListener('touchend', function () {
-      targetAmplitude = 0;
-      if (!rafId) rafId = requestAnimationFrame(tick);
-    }, { passive: true });
-  });
-})();
+  var host = el.closest('button, a') || el;
+  host.addEventListener('mouseenter', function () { targetAmplitude = AMPLITUDE; if (!rafId) rafId = requestAnimationFrame(tick); });
+  host.addEventListener('mouseleave', function () { targetAmplitude = 0; if (!rafId) rafId = requestAnimationFrame(tick); });
+  host.addEventListener('touchstart', function () { targetAmplitude = AMPLITUDE; if (!rafId) rafId = requestAnimationFrame(tick); }, { passive: true });
+  host.addEventListener('touchend', function () { targetAmplitude = 0; if (!rafId) rafId = requestAnimationFrame(tick); }, { passive: true });
+}
+document.querySelectorAll('.wave-text').forEach(function (el) { initWave(el); });
 
 // ==================== MENU + ET LIENS ====================
 (function () {
@@ -725,21 +1011,25 @@
     });
   }
 
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  var PERIOD = 1600, STAGGER = 110, EASING = 0.12, EPSILON = 0.05;
   var animItems = document.querySelectorAll('.menu-item-link');
+
   animItems.forEach(function (item) {
     var spans = item.querySelectorAll('.word > span');
-    if (!spans.length) return;
     var fontSize = parseFloat(getComputedStyle(item).fontSize) || 17;
     var maxAmplitude = fontSize * 0.18;
     var amplitude = 0, targetAmplitude = 0, phaseStart = null, rafId = null;
 
     function tick(now) {
       if (phaseStart === null) phaseStart = now;
-      amplitude += (targetAmplitude - amplitude) * 0.12;
-      if (Math.abs(targetAmplitude - amplitude) < 0.05) amplitude = targetAmplitude;
+      amplitude += (targetAmplitude - amplitude) * EASING;
+      if (Math.abs(targetAmplitude - amplitude) < EPSILON) amplitude = targetAmplitude;
+
       var elapsed = now - phaseStart;
       for (var i = 0; i < spans.length; i++) {
-        var phase = ((elapsed - i * 110) / 1600) * Math.PI * 2;
+        var phase = ((elapsed - i * STAGGER) / PERIOD) * Math.PI * 2;
         spans[i].style.transform = 'translateY(' + (-Math.sin(phase) * amplitude).toFixed(2) + 'px)';
       }
       if (amplitude === 0 && targetAmplitude === 0) {
@@ -751,46 +1041,75 @@
       rafId = requestAnimationFrame(tick);
     }
 
-    function start() {
-      targetAmplitude = maxAmplitude;
-      if (rafId === null) rafId = requestAnimationFrame(tick);
-    }
-    function stop() {
-      targetAmplitude = 0;
-      if (rafId === null) rafId = requestAnimationFrame(tick);
-    }
+    function ensureRunning() { if (rafId === null) rafId = requestAnimationFrame(tick); }
+    function start() { targetAmplitude = maxAmplitude; ensureRunning(); }
+    function stop() { targetAmplitude = 0; ensureRunning(); }
 
     item.addEventListener('mouseenter', start);
     item.addEventListener('mouseleave', stop);
     item.addEventListener('focus', start);
     item.addEventListener('blur', stop);
+    item.addEventListener('touchstart', start, { passive: true });
+    item.addEventListener('touchend', stop, { passive: true });
+  });
+
+  var navigating = false;
+  animItems.forEach(function (item) {
+    item.addEventListener('click', function (e) {
+      if (navigating) { e.preventDefault(); return; }
+      var href = item.getAttribute('href');
+      if (!href || href === '#') return;
+      navigating = true;
+      e.preventDefault();
+
+      animItems.forEach(function (other) {
+        if (other !== item) other.classList.add('is-fading');
+      });
+
+      setTimeout(function () {
+        item.classList.add('is-leaving');
+      }, 450);
+
+      setTimeout(function () {
+        window.location.href = href;
+      }, 1150);
+    });
   });
 })();
 
-// ==================== CACTUS-HUNTERS + CARTE INTERACTIVE ====================
+// ==================== CACTUS-HUNTERS & CARTE SATELLITE LEAFLET ====================
 (function () {
   var STORAGE_KEY = 'plantouille_cactus_hunter_v1';
+  var FALLBACK_PHOTO = 'https://images.unsplash.com/photo-1459411552884-841db9b3cc2a?auto=format&fit=crop&w=900&q=80';
 
   var specimens = [
     {
       id: 'ch-1',
-      name: 'Echinocactus grusonii',
+      name: 'Carnegiea gigantea',
       category: 'plantouille',
       categoryLabel: 'Plantouille',
-      zone: 'Querétaro, Mexique',
-      x: 175,
-      y: 165,
-      notes: 'Côtes dorées marquées, substrat très drainant à base de pouzzolane.'
+      zone: 'Désert de Sonora, Arizona',
+      lat: 32.2967,
+      lng: -111.1666,
+      photos: [
+        'https://images.unsplash.com/photo-1509316975850-ff9c5deb0cd9?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1463554050456-f2ed7d3fec09?auto=format&fit=crop&w=900&q=80'
+      ],
+      notes: "Observé à l'aube sur un versant rocailleux exposé plein sud. Substrat granitique très drainant."
     },
     {
       id: 'ch-2',
-      name: 'Astrophytum myriostigma',
+      name: 'Echinopsis atacamensis',
       category: 'plantouille',
       categoryLabel: 'Plantouille',
-      zone: 'San Luis Potosí, Mexique',
-      x: 190,
-      y: 135,
-      notes: 'Cinq côtes nettes, mouchetures blanches fines, arrosage espacé.'
+      zone: 'Quebrada de Humahuaca, Argentine',
+      lat: -23.1994,
+      lng: -65.3505,
+      photos: [
+        'https://images.unsplash.com/photo-1518531933037-91b2f5f229cc?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1459411552884-841db9b3cc2a?auto=format&fit=crop&w=900&q=80'
+      ],
+      notes: "Découvert en altitude dans une vallée aride balayée par les vents secs des Andes."
     },
     {
       id: 'ch-3',
@@ -798,49 +1117,77 @@
       category: 'non-plantouille',
       categoryLabel: 'Non Plantouille',
       zone: 'Oaxaca, Mexique',
-      x: 155,
-      y: 195,
-      notes: 'Rosette extérieure marquée, hors sélection Plantouille principale.'
+      lat: 17.0732,
+      lng: -96.7266,
+      photos: [
+        'https://images.unsplash.com/photo-1463554050456-f2ed7d3fec09?auto=format&fit=crop&w=900&q=80'
+      ],
+      notes: "Rosette extérieure marquée, hors sélection Plantouille principale."
     },
     {
       id: 'ch-4',
-      name: 'Gymnocalycium mihanovichii',
-      category: 'plantouille',
-      categoryLabel: 'Plantouille',
-      zone: 'Chaco, Paraguay',
-      x: 275,
-      y: 315,
-      notes: 'Marbrures vert olive et bronze, reprise vigoureuse au printemps.'
-    },
-    {
-      id: 'ch-5',
       name: 'Euphorbia trigona',
       category: 'non-plantouille',
       categoryLabel: 'Non Plantouille',
       zone: 'Namibie',
-      x: 525,
-      y: 300,
-      notes: 'Port colonnaire distinct, classé hors Plantouille.'
+      lat: -22.9576,
+      lng: 18.4904,
+      photos: [
+        'https://images.unsplash.com/photo-1459411552884-841db9b3cc2a?auto=format&fit=crop&w=900&q=80'
+      ],
+      notes: "Port colonnaire distinct, classé hors Plantouille."
     }
   ];
 
   var listEl = document.getElementById('hunterList');
   var countEl = document.getElementById('spottedCount');
   var filterButtons = document.querySelectorAll('.filter-btn');
-  var mapPinsLayer = document.getElementById('mapPinsLayer');
-  var mapLabelEl = document.getElementById('mapSelectionLabel');
-  var clearZoneBtn = document.getElementById('clearZoneBtn');
+  var mapStage = document.getElementById('map-stage');
+
+  var hoverPreview = document.getElementById('hover-preview');
+  var hoverPreviewImg = document.getElementById('hover-preview-img');
+  var hoverPreviewPlant = document.getElementById('hover-preview-plant');
+  var hoverPreviewPlace = document.getElementById('hover-preview-place');
+  var hoverPreviewGps = document.getElementById('hover-preview-gps');
+
+  var detailBackdrop = document.getElementById('detail-backdrop');
+  var detailImg = document.getElementById('detail-img');
+  var detailPlant = document.getElementById('detail-plant');
+  var detailPlace = document.getElementById('detail-place');
+  var detailGps = document.getElementById('detail-gps');
+  var detailStory = document.getElementById('detail-story');
+  var detailCloseBtn = document.getElementById('detail-close');
+  var detailPrevBtn = document.getElementById('detail-prev');
+  var detailNextBtn = document.getElementById('detail-next');
+  var detailCounter = document.getElementById('detail-counter');
 
   var activeFilter = 'all';
-  var selectedSpotId = '';
+  var activeDotEl = null;
+  var detailPhotos = [];
+  var detailPhotoIndex = 0;
+  var isDetailOpen = false;
+  var isZoomingToSpot = false;
+  var previewHideTimer = null;
+  var zoomRafId = null;
+  var zoomFinishTimer = null;
 
   function escapeHtml(str) {
     return String(str)
-      .replace(/&/g, '&')
-      .replace(/</g, '<')
-      .replace(/>/g, '>')
-      .replace(/"/g, '"')
-      .replace(/'/g, ''');
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function formatGPS(lat, lng) {
+    var latDir = lat >= 0 ? 'N' : 'S';
+    var lngDir = lng >= 0 ? 'E' : 'O';
+    return Math.abs(lat).toFixed(4) + '° ' + latDir + ', ' + Math.abs(lng).toFixed(4) + '° ' + lngDir;
+  }
+
+  function getSpotPhotos(spot) {
+    return (spot.photos && spot.photos.length) ? spot.photos : [FALLBACK_PHOTO];
   }
 
   function loadSpotted() {
@@ -869,58 +1216,337 @@
     if (countEl) countEl.textContent = String(spottedIds.length);
   }
 
-  function renderMapPins() {
-    if (!mapPinsLayer) return;
-    var selectedItem = specimens.find(function (s) { return s.id === selectedSpotId; });
-    if (mapLabelEl) {
-      mapLabelEl.textContent = selectedItem
-        ? 'Repère actif : ' + selectedItem.name + ' (' + selectedItem.zone + ')'
-        : 'Tous les repères';
+  // Vignette au survol
+  function setActiveDot(dotEl) {
+    if (activeDotEl && activeDotEl !== dotEl) {
+      activeDotEl.classList.remove('is-active');
+    }
+    activeDotEl = dotEl || null;
+    if (activeDotEl) {
+      activeDotEl.classList.add('is-active');
+    }
+  }
+
+  function clearActiveDot() {
+    if (activeDotEl) {
+      activeDotEl.classList.remove('is-active', 'is-hovered');
+      activeDotEl = null;
+    }
+  }
+
+  function positionHoverPreview(clientX, clientY) {
+    var offset = 18;
+    var left = clientX + offset;
+    var top = clientY - 36;
+    if (left + 244 > window.innerWidth) left = clientX - 250;
+    if (top < 12) top = 12;
+    if (top + 240 > window.innerHeight) top = window.innerHeight - 252;
+    hoverPreview.style.left = left + 'px';
+    hoverPreview.style.top = top + 'px';
+  }
+
+  function showHoverPreview(spot, clientX, clientY, dotEl) {
+    if (isDetailOpen || isZoomingToSpot) return;
+    clearTimeout(previewHideTimer);
+    if (dotEl) setActiveDot(dotEl);
+    var photos = getSpotPhotos(spot);
+    hoverPreviewImg.src = photos[0];
+    hoverPreviewPlant.textContent = spot.name;
+    hoverPreviewPlace.textContent = spot.zone;
+    hoverPreviewGps.textContent = formatGPS(spot.lat, spot.lng);
+    positionHoverPreview(clientX, clientY);
+    hoverPreview.classList.add('is-visible');
+  }
+
+  function hideHoverPreview() {
+    clearTimeout(previewHideTimer);
+    hoverPreview.classList.remove('is-visible');
+    previewHideTimer = setTimeout(function () {
+      if (!hoverPreview.classList.contains('is-visible')) {
+        hoverPreview.style.display = 'none';
+      }
+    }, 300);
+  }
+
+  function showHoverPreviewImmediate(spot, clientX, clientY, dotEl) {
+    if (isDetailOpen || isZoomingToSpot) return;
+    clearTimeout(previewHideTimer);
+    hoverPreview.style.display = 'block';
+    void hoverPreview.offsetWidth;
+    showHoverPreview(spot, clientX, clientY, dotEl);
+  }
+
+  function hideHoverPreviewImmediate() {
+    clearTimeout(previewHideTimer);
+    hoverPreview.classList.remove('is-visible');
+    hoverPreview.style.display = 'none';
+  }
+
+  // Fiche détaillée
+  function renderDetailPhoto(smooth) {
+    if (!detailPhotos.length) return;
+    var nextSrc = detailPhotos[detailPhotoIndex];
+    if (smooth && detailImg.src !== nextSrc) {
+      detailImg.classList.add('is-swapping');
+      setTimeout(function () {
+        detailImg.src = nextSrc;
+        detailImg.onload = function () { detailImg.classList.remove('is-swapping'); };
+        if (detailImg.complete) detailImg.classList.remove('is-swapping');
+      }, 110);
+    } else {
+      detailImg.classList.remove('is-swapping');
+      detailImg.src = nextSrc;
+    }
+    detailCounter.textContent = (detailPhotoIndex + 1) + ' / ' + detailPhotos.length;
+    var multi = detailPhotos.length > 1;
+    detailPrevBtn.classList.toggle('has-multi', multi);
+    detailNextBtn.classList.toggle('has-multi', multi);
+  }
+
+  function openDetailCard(spot, dotEl) {
+    if (!spot || isDetailOpen) return;
+    hideHoverPreviewImmediate();
+    if (dotEl) setActiveDot(dotEl);
+
+    detailPhotos = getSpotPhotos(spot);
+    detailPhotoIndex = 0;
+    renderDetailPhoto(false);
+    detailPlant.textContent = spot.name;
+    detailPlace.textContent = spot.zone;
+    detailGps.textContent = formatGPS(spot.lat, spot.lng);
+    detailStory.textContent = spot.notes;
+
+    detailBackdrop.style.display = 'flex';
+    detailBackdrop.setAttribute('aria-hidden', 'false');
+    void detailBackdrop.offsetWidth;
+    detailBackdrop.classList.add('is-open');
+    isDetailOpen = true;
+  }
+
+  function closeDetailCard() {
+    if (!isDetailOpen) return;
+    isDetailOpen = false;
+    detailBackdrop.classList.remove('is-open');
+    detailBackdrop.setAttribute('aria-hidden', 'true');
+    hideHoverPreviewImmediate();
+    clearActiveDot();
+    setTimeout(function () {
+      if (!isDetailOpen) {
+        detailBackdrop.style.display = 'none';
+      }
+    }, 420);
+  }
+
+  detailCloseBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    closeDetailCard();
+  });
+
+  detailBackdrop.addEventListener('click', function (e) {
+    if (e.target === detailBackdrop) closeDetailCard();
+  });
+
+  detailPrevBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    if (!detailPhotos.length) return;
+    detailPhotoIndex = (detailPhotoIndex - 1 + detailPhotos.length) % detailPhotos.length;
+    renderDetailPhoto(true);
+  });
+
+  detailNextBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    if (!detailPhotos.length) return;
+    detailPhotoIndex = (detailPhotoIndex + 1) % detailPhotos.length;
+    renderDetailPhoto(true);
+  });
+
+  // Initialisation carte satellite Leaflet
+  var map = null;
+  var markersLayer = null;
+
+  if (typeof L !== 'undefined') {
+    map = L.map('world-map', {
+      center: [15, -35],
+      zoom: 2,
+      minZoom: 2,
+      maxZoom: 18,
+      worldCopyJump: true,
+      zoomControl: true,
+      scrollWheelZoom: true
+    });
+
+    L.tileLayer(
+      'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+      {
+        minZoom: 2,
+        maxZoom: 18,
+        maxNativeZoom: 18,
+        noWrap: false,
+        attribution: 'Imagerie © Esri, Maxar, Earthstar Geographics et contributeurs'
+      }
+    ).addTo(map);
+
+    markersLayer = L.layerGroup().addTo(map);
+    window.addEventListener('resize', function () { map.invalidateSize(); });
+  } else {
+    document.getElementById('world-map').innerHTML =
+      '<div style="padding:2rem;color:#ffffff;text-align:center;font-family:Georgia,serif">La carte satellite nécessite une connexion internet pour charger Leaflet.</div>';
+  }
+
+  function clearZoomState() {
+    if (zoomRafId !== null) {
+      cancelAnimationFrame(zoomRafId);
+      zoomRafId = null;
+    }
+    if (zoomFinishTimer !== null) {
+      clearTimeout(zoomFinishTimer);
+      zoomFinishTimer = null;
+    }
+    if (mapStage) mapStage.classList.remove('is-zooming');
+  }
+
+  function easeInOutSine(t) {
+    return -(Math.cos(Math.PI * t) - 1) / 2;
+  }
+
+  function focusSpotThenOpenDetail(spot, dotEl) {
+    if (!map) {
+      openDetailCard(spot, dotEl);
+      return;
+    }
+    clearZoomState();
+    if (isDetailOpen) {
+      isDetailOpen = false;
+      detailBackdrop.classList.remove('is-open');
+      detailBackdrop.style.display = 'none';
+    }
+    hideHoverPreviewImmediate();
+    isZoomingToSpot = true;
+    if (mapStage) mapStage.classList.add('is-zooming');
+    if (dotEl) setActiveDot(dotEl);
+
+    var targetZoom = 14;
+    var targetLatLng = L.latLng(spot.lat, spot.lng);
+    var startZoom = map.getZoom();
+    var startCenter = map.getCenter();
+
+    var finishZoomSequence = function () {
+      clearZoomState();
+      isZoomingToSpot = false;
+      openDetailCard(spot, dotEl);
+    };
+
+    var startPoint = map.project(startCenter, startZoom);
+    var endPoint = map.project(targetLatLng, targetZoom);
+    var startScale = map.getZoomScale(startZoom, 0);
+    var endScale = map.getZoomScale(targetZoom, 0);
+
+    var durationMs = 1800;
+    var t0 = performance.now();
+
+    function tick(now) {
+      var rawT = Math.min(1, (now - t0) / durationMs);
+      var eased = easeInOutSine(rawT);
+
+      var currentScale = startScale + (endScale - startScale) * eased;
+      var currentZoom = map.scaleZoom(currentScale);
+
+      var normStartX = startPoint.x / startScale;
+      var normStartY = startPoint.y / startScale;
+      var normEndX = endPoint.x / endScale;
+      var normEndY = endPoint.y / endScale;
+
+      var interpX = normStartX + (normEndX - normStartX) * eased;
+      var interpY = normStartY + (normEndY - normStartY) * eased;
+
+      var currentCenter = map.unproject(
+        L.point(interpX * currentScale, interpY * currentScale),
+        currentZoom
+      );
+
+      map.setView(currentCenter, currentZoom, { animate: false });
+
+      if (rawT < 1) {
+        zoomRafId = requestAnimationFrame(tick);
+      } else {
+        map.setView(targetLatLng, targetZoom, { animate: false });
+        zoomRafId = null;
+        if (mapStage) mapStage.classList.remove('is-zooming');
+        zoomFinishTimer = setTimeout(finishZoomSequence, 180);
+      }
     }
 
-    var visibleForMap = specimens.filter(function (item) {
-      return activeFilter === 'all' || item.category === activeFilter;
-    });
-
-    mapPinsLayer.innerHTML = visibleForMap.map(function (item) {
-      var isSel = selectedSpotId === item.id;
-      return (
-        '<g class="map-spot-node' + (isSel ? ' is-selected' : '') + '" data-spot-id="' + escapeHtml(item.id) + '" tabindex="0" role="button" aria-label="' + escapeHtml(item.name + ' — ' + item.zone) + '">' +
-          '<circle class="map-spot-circle" cx="' + item.x + '" cy="' + item.y + '" r="' + (isSel ? '9' : '7') + '" />' +
-          '<text class="map-spot-label" x="' + (item.x + 12) + '" y="' + (item.y + 4) + '">' + escapeHtml(item.zone) + '</text>' +
-        '</g>'
-      );
-    }).join('');
-
-    var nodes = mapPinsLayer.querySelectorAll('.map-spot-node');
-    nodes.forEach(function (node) {
-      var spotId = node.getAttribute('data-spot-id');
-      function toggleSpot() {
-        selectedSpotId = selectedSpotId === spotId ? '' : spotId;
-        renderAll();
-      }
-      node.addEventListener('click', toggleSpot);
-      node.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          toggleSpot();
-        }
-      });
-    });
+    zoomRafId = requestAnimationFrame(tick);
   }
 
   function getFilteredSpecimens() {
     return specimens.filter(function (item) {
-      var matchCategory = activeFilter === 'all' || item.category === activeFilter;
-      var matchSpot = !selectedSpotId || item.id === selectedSpotId;
-      return matchCategory && matchSpot;
+      return activeFilter === 'all' || item.category === activeFilter;
+    });
+  }
+
+  function renderMarkers() {
+    if (!map || !markersLayer) return;
+    markersLayer.clearLayers();
+    var visible = getFilteredSpecimens();
+
+    visible.forEach(function (spot) {
+      var icon = L.divIcon({
+        className: 'spot-pin-icon',
+        html: '<div class="spot-pin-dot"></div>',
+        iconSize: [14, 14],
+        iconAnchor: [7, 7]
+      });
+
+      var marker = L.marker([spot.lat, spot.lng], {
+        icon: icon,
+        bubblingMouseEvents: false
+      });
+
+      marker.on('add', function () {
+        var el = marker.getElement();
+        var dot = el ? el.querySelector('.spot-pin-dot') : null;
+        if (!dot) return;
+
+        dot.addEventListener('mouseenter', function (e) {
+          dot.classList.add('is-hovered');
+          if (isDetailOpen || isZoomingToSpot) return;
+          showHoverPreviewImmediate(spot, e.clientX, e.clientY, dot);
+        });
+
+        dot.addEventListener('mousemove', function (e) {
+          if (isDetailOpen || isZoomingToSpot) return;
+          if (!hoverPreview.classList.contains('is-visible')) {
+            showHoverPreviewImmediate(spot, e.clientX, e.clientY, dot);
+          } else {
+            positionHoverPreview(e.clientX, e.clientY);
+          }
+        });
+
+        dot.addEventListener('mouseleave', function () {
+          dot.classList.remove('is-hovered');
+          hideHoverPreview();
+          if (!isDetailOpen && !isZoomingToSpot && activeDotEl === dot) {
+            dot.classList.remove('is-active');
+            activeDotEl = null;
+          }
+        });
+
+        dot.addEventListener('click', function (e) {
+          e.stopPropagation();
+          focusSpotThenOpenDetail(spot, dot);
+        });
+      });
+
+      markersLayer.addLayer(marker);
     });
   }
 
   function renderList() {
+    renderMarkers();
     var filtered = getFilteredSpecimens();
     if (!filtered.length) {
-      listEl.innerHTML = '<p class="empty-hunter">Aucun spécimen pour ce filtre ou ce repère.</p>';
+      listEl.innerHTML = '<p class="empty-hunter">Aucun spécimen pour ce filtre.</p>';
       return;
     }
 
@@ -933,17 +1559,15 @@
             '<span class="hunter-meta">' + escapeHtml(item.categoryLabel) + ' · ' + escapeHtml(item.zone) + '</span>' +
           '</div>' +
           '<p class="hunter-notes">' + escapeHtml(item.notes) + '</p>' +
-          '<button type="button" class="hunter-action-btn" data-id="' + escapeHtml(item.id) + '" aria-pressed="' + (isSpotted ? 'true' : 'false') + '">' +
-            (isSpotted ? 'Repéré' : 'Marquer repéré') +
-          '</button>' +
+          '<div class="hunter-actions-row">' +
+            '<button type="button" class="hunter-action-btn" data-toggle-spotted="' + escapeHtml(item.id) + '" aria-pressed="' + (isSpotted ? 'true' : 'false') + '">' +
+              (isSpotted ? 'Repéré' : 'Marquer repéré') +
+            '</button>' +
+            '<button type="button" class="hunter-action-btn" data-locate-spot="' + escapeHtml(item.id) + '">Localiser sur la carte</button>' +
+          '</div>' +
         '</article>'
       );
     }).join('');
-  }
-
-  function renderAll() {
-    renderMapPins();
-    renderList();
   }
 
   filterButtons.forEach(function (btn) {
@@ -951,40 +1575,47 @@
       filterButtons.forEach(function (b) { b.classList.remove('is-active'); });
       btn.classList.add('is-active');
       activeFilter = btn.getAttribute('data-filter');
-      if (selectedSpotId) {
-        var stillValid = specimens.some(function (s) {
-          return s.id === selectedSpotId && (activeFilter === 'all' || s.category === activeFilter);
-        });
-        if (!stillValid) selectedSpotId = '';
-      }
-      renderAll();
+      renderList();
     });
   });
 
-  if (clearZoneBtn) {
-    clearZoneBtn.addEventListener('click', function () {
-      selectedSpotId = '';
-      renderAll();
-    });
-  }
-
   listEl.addEventListener('click', function (e) {
-    var btn = e.target.closest('.hunter-action-btn');
-    if (!btn) return;
-    var id = btn.getAttribute('data-id');
-    var idx = spottedIds.indexOf(id);
-    if (idx === -1) {
-      spottedIds.push(id);
-    } else {
-      spottedIds.splice(idx, 1);
+    var spotBtn = e.target.closest('[data-toggle-spotted]');
+    if (spotBtn) {
+      var id = spotBtn.getAttribute('data-toggle-spotted');
+      var idx = spottedIds.indexOf(id);
+      if (idx === -1) {
+        spottedIds.push(id);
+      } else {
+        spottedIds.splice(idx, 1);
+      }
+      saveSpotted(spottedIds);
+      updateCount();
+      renderList();
+      return;
     }
-    saveSpotted(spottedIds);
-    updateCount();
-    renderList();
+
+    var locateBtn = e.target.closest('[data-locate-spot]');
+    if (locateBtn) {
+      var locateId = locateBtn.getAttribute('data-locate-spot');
+      var found = specimens.find(function (s) { return s.id === locateId; });
+      if (found) {
+        if (mapStage) mapStage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        focusSpotThenOpenDetail(found, null);
+      }
+    }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeDetailCard();
+    if (isDetailOpen) {
+      if (e.key === 'ArrowLeft') detailPrevBtn.click();
+      if (e.key === 'ArrowRight') detailNextBtn.click();
+    }
   });
 
   updateCount();
-  renderAll();
+  renderList();
 })();
 </script>
 

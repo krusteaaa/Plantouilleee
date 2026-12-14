@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light">
+<title>Tchat — Plantouille</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+
+  :root {
+    color-scheme: light;
+    --cd: #2d4a2b;
+    --ch: #4a6b3d;
+    --bg: #ffffff;
+    --f: rgba(45, 74, 43, 0.4);
+    --bronze: #b8860b;
+    --hairline: rgba(45, 74, 43, 0.16);
+  }
+
+  * { -webkit-tap-highlight-color: transparent; }
+  *:focus, *:focus-visible { outline: none; }
+
+  body {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--cd);
+    min-height: 100vh;
+    padding: 3rem;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+
+  .page-content {
+    max-width: 800px;
+    margin: 0 auto;
+    animation: san-pedro-fade-in 1.4s ease-out both;
+  }
+
+  /* ===================== HEADER ===================== */
+  .header {
+    position: relative;
+    z-index: 60;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 2rem;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+    animation: fade-in 1s ease-out 0.1s both;
+  }
+
+  .brand {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .brand-title-link {
+    text-decoration: none;
+    color: inherit;
+    display: inline-block;
+  }
+
+  h1.wave-text {
+    display: inline-flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: normal;
+    font-weight: 400;
+    font-size: clamp(2.75rem, 5.5vw, 4rem);
+    line-height: 0.9;
+    letter-spacing: .01em;
+    color: var(--cd);
+    margin-bottom: 0.2rem;
+  }
+
+  h1.wave-text .wave-letter {
+    display: inline-block;
+    font-style: normal;
+    will-change: transform;
+  }
+
+  h1.wave-text .l-bronze {
+    color: #b8860b;
+    -webkit-text-fill-color: #b8860b;
+  }
+
+  .subtitle {
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(1rem, 2vw, 1.4rem);
+    color: var(--cd);
+    margin-top: 0.4rem;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+
+  .dr {
+    color: #b8860b !important;
+    -webkit-text-fill-color: #b8860b !important;
+    background: transparent !important;
+    font-style: normal !important;
+  }
+
+  /* ----- Actions en haut à droite + Menu + sans cadre ----- */
+  .header-actions {
+    position: relative;
+    z-index: 80;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.5rem;
+    padding-top: 0.4rem;
+  }
+
+  .plus-btn {
+    background: none;
+    border: none;
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: italic;
+    font-size: 1.05rem;
+    color: var(--cd);
+    cursor: pointer;
+    letter-spacing: 0.02em;
+    display: inline-flex;
+    align-items: center;
+    padding: 0;
+    transition: color 0.35s ease;
+    white-space: nowrap;
+  }
+
+  .plus-btn .plus {
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: normal;
+    font-size: 1.3rem;
+    margin-right: 0.3rem;
+    vertical-align: -0.05em;
+    display: inline-block;
+    transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .plus-btn:hover,
+  .plus-btn:focus {
+    color: var(--ch);
+  }
+
+  .plus-btn[aria-expanded="true"] .plus {
+    transform: rotate(45deg);
+  }
+
+  .plus-menu {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    margin-top: 0.45rem;
+    background: var(--bg);
+    padding: 0.25rem 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.3rem;
+    z-index: 90;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-6px);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+  }
+
+  .plus-menu.is-open {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+  }
+
+  .menu-item-link {
+    display: inline-block;
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: 1.05rem;
+    line-height: 1.4;
+    letter-spacing: 0.02em;
+    color: var(--cd);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color 0.35s ease, opacity 0.8s ease, transform 0.8s ease;
+  }
+
+  .menu-item-link:hover,
+  .menu-item-link:focus {
+    color: var(--ch);
+  }
+
+  .menu-item-link .word {
+    display: inline-flex;
+    align-items: baseline;
+  }
+
+  .menu-item-link .word > span {
+    display: inline-block;
+    will-change: transform;
+  }
+
+  .menu-item-link.is-fading {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .menu-item-link.is-leaving {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-14px);
+  }
+
+  /* ===================== LOGO ===================== */
+  .brand-logo-wrap {
+    position: relative;
+    z-index: 10;
+    margin: 1rem auto 2.5rem;
+    background: transparent;
+    animation: fade-up 1s cubic-bezier(0.4, 0, 0.2, 1) 0.2s both;
+  }
+
+  .brand-logo {
+    display: block;
+    margin: 0 auto;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 600px;
+    object-fit: contain;
+    background: transparent;
+    mix-blend-mode: multiply;
+  }
+
+  /* ===================== TCHAT SECTION ===================== */
+  .tchat-section {
+    position: relative;
+    z-index: 15;
+    animation: fade-up 1s cubic-bezier(0.4, 0, 0.2, 1) 0.3s both;
+  }
+
+  .tchat-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding-bottom: 0.85rem;
+    border-bottom: 1px solid var(--hairline);
+    margin-bottom: 1.5rem;
+  }
+
+  .tchat-heading {
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(2rem, 4.5vw, 2.85rem);
+    line-height: 1.1;
+    color: var(--cd);
+  }
+
+  .tchat-status {
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: italic;
+    font-size: 1.2rem;
+    color: var(--f);
+  }
+
+  .tchat-status span {
+    color: var(--bronze);
+  }
+
+  /* ----- Salons / Canaux ----- */
+  .channel-tabs {
+    display: flex;
+    align-items: baseline;
+    gap: 1.75rem;
+    flex-wrap: wrap;
+    padding-bottom: 1.1rem;
+    border-bottom: 1px solid var(--hairline);
+    margin-bottom: 1.75rem;
+  }
+
+  .channel-btn {
+    background: none;
+    border: none;
+    padding: 0;
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: italic;
+    font-size: 1.35rem;
+    color: var(--f);
+    cursor: pointer;
+    transition: color 0.3s ease;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.35rem;
+  }
+
+  .channel-count {
+    font-family: "Inter", sans-serif;
+    font-style: normal;
+    font-size: 0.75rem;
+    color: var(--f);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .channel-btn:hover,
+  .channel-btn:focus,
+  .channel-btn.is-active {
+    color: var(--cd);
+  }
+
+  .channel-btn.is-active .channel-count {
+    color: var(--bronze);
+  }
+
+  .channel-btn.is-active {
+    text-decoration: underline;
+    text-underline-offset: 5px;
+    text-decoration-thickness: 1px;
+  }
+
+  /* ----- Formulaire d'envoi ----- */
+  .composer-form {
+    padding-bottom: 1.75rem;
+    border-bottom: 1px solid var(--hairline);
+    margin-bottom: 1.75rem;
+  }
+
+  .composer-top-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 1.25rem;
+    align-items: end;
+    margin-bottom: 1rem;
+  }
+
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  .field-label {
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: italic;
+    font-size: 1.05rem;
+    color: var(--f);
+  }
+
+  .editorial-input,
+  .editorial-textarea {
+    width: 100%;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid var(--hairline);
+    padding: 0.45rem 0;
+    font-family: "Inter", sans-serif;
+    font-size: 0.9rem;
+    color: var(--cd);
+    border-radius: 0;
+    transition: border-color 0.25s ease;
+  }
+
+  .editorial-input::placeholder,
+  .editorial-textarea::placeholder {
+    color: var(--f);
+    font-style: italic;
+  }
+
+  .editorial-input:focus,
+  .editorial-textarea:focus {
+    border-bottom-color: var(--bronze);
+  }
+
+  .editorial-textarea {
+    resize: vertical;
+    min-height: 64px;
+    line-height: 1.55;
+  }
+
+  .composer-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-top: 0.9rem;
+  }
+
+  .composer-hint {
+    font-size: 0.76rem;
+    color: var(--f);
+  }
+
+  .composer-buttons {
+    display: flex;
+    align-items: baseline;
+    gap: 1.25rem;
+  }
+
+  .text-action-btn {
+    background: none;
+    border: none;
+    padding: 0;
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: italic;
+    font-size: 1.15rem;
+    color: var(--cd);
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    transition: color 0.25s ease;
+  }
+
+  .text-action-btn:hover,
+  .text-action-btn:focus {
+    color: var(--bronze);
+  }
+
+  .text-action-btn.is-primary {
+    font-size: 1.3rem;
+    color: var(--cd);
+  }
+
+  .text-action-btn.is-primary:hover {
+    color: var(--bronze);
+  }
+
+  .text-action-btn.is-subtle {
+    color: var(--f);
+    font-size: 1.05rem;
+  }
+
+  .text-action-btn.is-subtle:hover {
+    color: var(--bronze);
+  }
+
+  .composer-feedback {
+    margin-top: 0.55rem;
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: italic;
+    font-size: 1.05rem;
+    color: var(--bronze);
+    min-height: 1.2em;
+  }
+
+  /* ----- Fil des messages ----- */
+  .messages-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.25rem;
+  }
+
+  .messages-channel-label {
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: italic;
+    font-size: 1.4rem;
+    color: var(--cd);
+  }
+
+  .messages-list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .message-entry {
+    padding: 1.15rem 0;
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .message-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.45rem;
+  }
+
+  .message-author-wrap {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .message-author {
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: italic;
+    font-size: 1.45rem;
+    color: var(--cd);
+  }
+
+  .message-author.is-cabinet {
+    color: var(--bronze);
+  }
+
+  .message-role {
+    font-size: 0.74rem;
+    color: var(--f);
+  }
+
+  .message-meta-right {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+  }
+
+  .message-time {
+    font-size: 0.76rem;
+    color: var(--f);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .message-delete-btn {
+    background: none;
+    border: none;
+    padding: 0;
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: italic;
+    font-size: 1.02rem;
+    color: var(--f);
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    transition: color 0.25s ease;
+  }
+
+  .message-delete-btn:hover,
+  .message-delete-btn:focus {
+    color: var(--bronze);
+  }
+
+  .message-body {
+    font-size: 0.92rem;
+    line-height: 1.62;
+    color: var(--cd);
+    white-space: pre-line;
+    word-break: break-word;
+  }
+
+  .empty-messages {
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: italic;
+    font-size: 1.3rem;
+    color: var(--f);
+    padding: 1rem 0;
+  }
+
+  /* ===================== RESPONSIVE ===================== */
+  @media (max-width: 768px) {
+    .brand-logo {
+      display: block;
+      width: 150vw;
+      max-width: none;
+      max-height: none;
+      height: auto;
+      margin-left: calc(50% - 75vw);
+      margin-right: calc(50% - 75vw);
+      object-fit: contain;
+    }
+
+    .composer-top-row {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 640px) {
+    body { padding: 2rem 1.5rem; }
+    .header { margin-bottom: 1.5rem; gap: 1.5rem; }
+    h1.wave-text { font-size: 2.75rem; }
+    .subtitle { font-size: 1.1rem; }
+    .plus-btn { font-size: 1rem; }
+  }
+
+  @keyframes san-pedro-fade-in { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .page-content, .header, .tchat-section, .brand-logo-wrap { animation: none !important; opacity: 1; transform: none; }
+    .plus-menu, .menu-item-link, .channel-btn, .text-action-btn, .message-delete-btn { transition: none; }
+    .plus-btn[aria-expanded="true"] .plus { transform: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page-content">
+
+  <header class="header">
+    <div class="brand">
+      <a href="page2.html" class="brand-title-link" aria-label="Retour à Plantouille (page2.html)">
+        <h1 class="wave-text"><span class="wave-letter">P</span><span class="wave-letter">l</span><span class="wave-letter">a</span><span class="wave-letter">n</span><span class="wave-letter">t</span><span class="wave-letter">o</span><span class="wave-letter">u</span><span class="wave-letter">i</span><span class="wave-letter l-bronze">l</span><span class="wave-letter">l</span><span class="wave-letter">e</span></h1>
+      </a>
+      <p class="subtitle">Cabinet du <span class="dr">Dr</span>-Cactus</p>
+    </div>
+
+    <div class="header-actions">
+      <button type="button" class="plus-btn" id="plusToggle" aria-expanded="false" aria-controls="plusMenu">
+        <span class="plus">+</span>Plus
+      </button>
+
+      <nav class="plus-menu" id="plusMenu" aria-label="Menu supplémentaire">
+        <a href="ajouter.html" class="menu-item-link">
+          <span class="word" aria-label="Ajouter plantes">
+            <span>A</span><span>j</span><span>o</span><span>u</span><span>t</span><span>e</span><span>r</span><span>&nbsp;</span><span>p</span><span>l</span><span>a</span><span>n</span><span>t</span><span>e</span><span>s</span>
+          </span>
+        </a>
+        <a href="cactushunter.html" class="menu-item-link">
+          <span class="word" aria-label="Cactus-Hunters">
+            <span>C</span><span>a</span><span>c</span><span>t</span><span>u</span><span>s</span><span>-</span><span>H</span><span>u</span><span>n</span><span>t</span><span>e</span><span>r</span><span>s</span>
+          </span>
+        </a>
+        <a href="galerie.html" class="menu-item-link">
+          <span class="word" aria-label="Galerie">
+            <span>G</span><span>a</span><span>l</span><span>e</span><span>r</span><span>i</span><span>e</span>
+          </span>
+        </a>
+        <a href="shopping.html" class="menu-item-link">
+          <span class="word" aria-label="Shopping">
+            <span>S</span><span>h</span><span>o</span><span>p</span><span>p</span><span>i</span><span>n</span><span>g</span>
+          </span>
+        </a>
+        <a href="livre.html" class="menu-item-link">
+          <span class="word" aria-label="Livre d'or">
+            <span>L</span><span>i</span><span>v</span><span>r</span><span>e</span><span>&nbsp;</span><span>d</span><span>'</span><span>o</span><span>r</span>
+          </span>
+        </a>
+        <a href="mp3.html" class="menu-item-link">
+          <span class="word" aria-label="Lecteur MP3">
+            <span>L</span><span>e</span><span>c</span><span>t</span><span>e</span><span>u</span><span>r</span><span>&nbsp;</span><span>M</span><span>P</span><span>3</span>
+          </span>
+        </a>
+        <a href="tchat.html" class="menu-item-link">
+          <span class="word" aria-label="Tchat">
+            <span>T</span><span>c</span><span>h</span><span>a</span><span>t</span>
+          </span>
+        </a>
+        <a href="tibo.html" class="menu-item-link">
+          <span class="word" aria-label="Tibo Hunter Collection">
+            <span>T</span><span>i</span><span>b</span><span>o</span><span>&nbsp;</span><span>H</span><span>u</span><span>n</span><span>t</span><span>e</span><span>r</span><span>&nbsp;</span><span>C</span><span>o</span><span>l</span><span>l</span><span>e</span><span>c</span><span>t</span><span>i</span><span>o</span><span>n</span>
+          </span>
+        </a>
+        <a href="evolution.html" class="menu-item-link">
+          <span class="word" aria-label="Évolution de la collection">
+            <span>É</span><span>v</span><span>o</span><span>l</span><span>u</span><span>t</span><span>i</span><span>o</span><span>n</span><span>&nbsp;</span><span>d</span><span>e</span><span>&nbsp;</span><span>l</span><span>a</span><span>&nbsp;</span><span>c</span><span>o</span><span>l</span><span>l</span><span>e</span><span>c</span><span>t</span><span>i</span><span>o</span><span>n</span>
+          </span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="brand-logo-wrap">
+    <img src="logo.png" alt="Logo Dr-Cactus" class="brand-logo">
+  </div>
+
+  <main class="tchat-section" aria-label="Tchat Plantouille">
+    <div class="tchat-header">
+      <h2 class="tchat-heading">Tchat</h2>
+      <p class="tchat-status">Messages enregistrés : <span id="totalMessagesCount">0</span></p>
+    </div>
+
+    <div class="channel-tabs" role="tablist" aria-label="Salons de discussion">
+      <button type="button" class="channel-btn is-active" role="tab" aria-selected="true" data-channel="general">
+        Général <span class="channel-count" id="count-general">0</span>
+      </button>
+      <button type="button" class="channel-btn" role="tab" aria-selected="false" data-channel="cactus-hunters">
+        Cactus-Hunters <span class="channel-count" id="count-cactus-hunters">0</span>
+      </button>
+      <button type="button" class="channel-btn" role="tab" aria-selected="false" data-channel="boutures-soins">
+        Boutures &amp; Soins <span class="channel-count" id="count-boutures-soins">0</span>
+      </button>
+    </div>
+
+    <form class="composer-form" id="composerForm">
+      <div class="composer-top-row">
+        <div class="field-group">
+          <label class="field-label" for="authorInput">Pseudo / Signature</label>
+          <input type="text" id="authorInput" class="editorial-input" maxlength="40" placeholder="Ex. Botaniste-04">
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="messageInput">Message</label>
+        <textarea id="messageInput" class="editorial-textarea" rows="2" maxlength="1000" placeholder="Écrire un message dans le salon…"></textarea>
+      </div>
+
+      <div class="composer-actions">
+        <span class="composer-hint">Entrée pour envoyer · Maj + Entrée pour une nouvelle ligne</span>
+        <div class="composer-buttons">
+          <button type="button" class="text-action-btn is-subtle" id="clearChannelBtn">Effacer le salon</button>
+          <button type="submit" class="text-action-btn is-primary" id="sendBtn">Envoyer</button>
+        </div>
+      </div>
+
+      <p class="composer-feedback" id="composerFeedback" aria-live="polite"></p>
+    </form>
+
+    <section aria-label="Messages du salon">
+      <div class="messages-toolbar">
+        <h3 class="messages-channel-label" id="activeChannelTitle">Général</h3>
+      </div>
+      <div class="messages-list" id="messagesList"></div>
+    </section>
+  </main>
+
+</div>
+
+<script>
+// ==================== ANIMATION VAGUE TITRE (h1) ====================
+function initWave(el) {
+  var spans = el.querySelectorAll('.wave-letter');
+  if (!spans.length) return;
+  var fontSize = parseFloat(getComputedStyle(el).fontSize) || 18;
+  var AMPLITUDE = fontSize * 0.20;
+  var PERIOD = 2500;
+  var STAGGER = 150;
+  var amplitude = 0, targetAmplitude = 0, phaseStart = null, rafId = null;
+
+  function tick(now) {
+    if (phaseStart === null) phaseStart = now;
+    amplitude += (targetAmplitude - amplitude) * 0.08;
+    if (Math.abs(targetAmplitude - amplitude) < 0.05) amplitude = targetAmplitude;
+    var elapsed = now - phaseStart;
+    for (var i = 0; i < spans.length; i++) {
+      var phase = ((elapsed - i * STAGGER) / PERIOD) * Math.PI * 2;
+      spans[i].style.transform = 'translateY(' + (-Math.sin(phase) * amplitude).toFixed(2) + 'px)';
+    }
+    if (amplitude === 0 && targetAmplitude === 0) {
+      for (var j = 0; j < spans.length; j++) spans[j].style.transform = '';
+      phaseStart = null;
+      rafId = null;
+      return;
+    }
+    rafId = requestAnimationFrame(tick);
+  }
+
+  var host = el.closest('button, a') || el;
+  host.addEventListener('mouseenter', function () { targetAmplitude = AMPLITUDE; if (!rafId) rafId = requestAnimationFrame(tick); });
+  host.addEventListener('mouseleave', function () { targetAmplitude = 0; if (!rafId) rafId = requestAnimationFrame(tick); });
+  host.addEventListener('touchstart', function () { targetAmplitude = AMPLITUDE; if (!rafId) rafId = requestAnimationFrame(tick); }, { passive: true });
+  host.addEventListener('touchend', function () { targetAmplitude = 0; if (!rafId) rafId = requestAnimationFrame(tick); }, { passive: true });
+}
+document.querySelectorAll('.wave-text').forEach(function (el) { initWave(el); });
+
+// ==================== MENU + ET LIENS ====================
+(function () {
+  var plusToggle = document.getElementById('plusToggle');
+  var plusMenu = document.getElementById('plusMenu');
+
+  function setMenuOpen(open) {
+    if (!plusToggle || !plusMenu) return;
+    plusToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    plusMenu.classList.toggle('is-open', open);
+  }
+
+  if (plusToggle && plusMenu) {
+    plusToggle.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var isOpen = plusToggle.getAttribute('aria-expanded') === 'true';
+      setMenuOpen(!isOpen);
+    });
+
+    document.addEventListener('click', function (e) {
+      if (!plusMenu.contains(e.target) && !plusToggle.contains(e.target)) {
+        setMenuOpen(false);
+      }
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') setMenuOpen(false);
+    });
+  }
+
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  var PERIOD = 1600, STAGGER = 110, EASING = 0.12, EPSILON = 0.05;
+  var animItems = document.querySelectorAll('.menu-item-link');
+
+  animItems.forEach(function (item) {
+    var spans = item.querySelectorAll('.word > span');
+    var fontSize = parseFloat(getComputedStyle(item).fontSize) || 17;
+    var maxAmplitude = fontSize * 0.18;
+    var amplitude = 0, targetAmplitude = 0, phaseStart = null, rafId = null;
+
+    function tick(now) {
+      if (phaseStart === null) phaseStart = now;
+      amplitude += (targetAmplitude - amplitude) * EASING;
+      if (Math.abs(targetAmplitude - amplitude) < EPSILON) amplitude = targetAmplitude;
+
+      var elapsed = now - phaseStart;
+      for (var i = 0; i < spans.length; i++) {
+        var phase = ((elapsed - i * STAGGER) / PERIOD) * Math.PI * 2;
+        spans[i].style.transform = 'translateY(' + (-Math.sin(phase) * amplitude).toFixed(2) + 'px)';
+      }
+      if (amplitude === 0 && targetAmplitude === 0) {
+        for (var j = 0; j < spans.length; j++) spans[j].style.transform = '';
+        phaseStart = null;
+        rafId = null;
+        return;
+      }
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function ensureRunning() { if (rafId === null) rafId = requestAnimationFrame(tick); }
+    function start() { targetAmplitude = maxAmplitude; ensureRunning(); }
+    function stop() { targetAmplitude = 0; ensureRunning(); }
+
+    item.addEventListener('mouseenter', start);
+    item.addEventListener('mouseleave', stop);
+    item.addEventListener('focus', start);
+    item.addEventListener('blur', stop);
+    item.addEventListener('touchstart', start, { passive: true });
+    item.addEventListener('touchend', stop, { passive: true });
+  });
+
+  var navigating = false;
+  animItems.forEach(function (item) {
+    item.addEventListener('click', function (e) {
+      if (navigating) { e.preventDefault(); return; }
+      var href = item.getAttribute('href');
+      if (!href || href === '#') return;
+      navigating = true;
+      e.preventDefault();
+
+      animItems.forEach(function (other) {
+        if (other !== item) other.classList.add('is-fading');
+      });
+
+      setTimeout(function () {
+        item.classList.add('is-leaving');
+      }, 450);
+
+      setTimeout(function () {
+        window.location.href = href;
+      }, 1150);
+    });
+  });
+})();
+
+// ==================== TCHAT PLANTOUILLE ====================
+(function () {
+  var MESSAGES_STORAGE_KEY = 'plantouille_tchat_messages_v1';
+  var PSEUDO_STORAGE_KEY = 'plantouille_tchat_pseudo_v1';
+  var SEEDED_STORAGE_KEY = 'plantouille_tchat_seeded_v1';
+
+  var CHANNEL_LABELS = {
+    'general': 'Général',
+    'cactus-hunters': 'Cactus-Hunters',
+    'boutures-soins': 'Boutures & Soins'
+  };
+
+  var INITIAL_MESSAGES = [
+    {
+      id: 'seed-1',
+      channel: 'general',
+      author: 'Dr-Cactus',
+      role: 'Cabinet',
+      isCabinet: true,
+      text: 'Ouverture du registre de discussion. Indiquez le salon concerné pour vos notes d’observation ou questions techniques.',
+      timestamp: Date.now() - 3600000 * 4
+    },
+    {
+      id: 'seed-2',
+      channel: 'general',
+      author: 'Tibo Hunter',
+      role: 'Observateur',
+      isCabinet: false,
+      text: 'Inventaire des fiches de serre mis à jour ce matin. Les relevés d’exposition sud sont prêts.',
+      timestamp: Date.now() - 3600000 * 2
+    },
+    {
+      id: 'seed-3',
+      channel: 'cactus-hunters',
+      author: 'Dr-Cactus',
+      role: 'Cabinet',
+      isCabinet: true,
+      text: 'Rappel de terrain : aucun prélèvement ni déplacement de spécimen. Notez uniquement la zone et les coordonnées.',
+      timestamp: Date.now() - 3600000 * 3
+    },
+    {
+      id: 'seed-4',
+      channel: 'cactus-hunters',
+      author: 'Camille',
+      role: 'Chasseuse',
+      isCabinet: false,
+      text: 'Repérage confirmé sur le versant sec : aréoles nettes et substrat très caillouteux.',
+      timestamp: Date.now() - 1800000
+    },
+    {
+      id: 'seed-5',
+      channel: 'boutures-soins',
+      author: 'Dr-Cactus',
+      role: 'Cabinet',
+      isCabinet: true,
+      text: 'Après coupe d’une bouture, laissez sécher la plaie à l’ombre ventilée avant de poser sur un substrat sec.',
+      timestamp: Date.now() - 5400000
+    },
+    {
+      id: 'seed-6',
+      channel: 'boutures-soins',
+      author: 'Léo',
+      role: 'Cultivateur',
+      isCabinet: false,
+      text: 'Quel pourcentage de pouzzolane utilisez-vous sur vos jeunes semis en hiver ?',
+      timestamp: Date.now() - 900000
+    }
+  ];
+
+  var channelButtons = document.querySelectorAll('.channel-btn');
+  var composerForm = document.getElementById('composerForm');
+  var authorInput = document.getElementById('authorInput');
+  var messageInput = document.getElementById('messageInput');
+  var clearChannelBtn = document.getElementById('clearChannelBtn');
+  var composerFeedback = document.getElementById('composerFeedback');
+  var activeChannelTitle = document.getElementById('activeChannelTitle');
+  var messagesListEl = document.getElementById('messagesList');
+  var totalMessagesCountEl = document.getElementById('totalMessagesCount');
+
+  var activeChannel = 'general';
+  var messages = [];
+  var replyTimer = null;
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function formatTimestamp(ts) {
+    try {
+      var d = new Date(ts);
+      if (isNaN(d.getTime())) return '';
+      var day = ('0' + d.getDate()).slice(-2);
+      var month = ('0' + (d.getMonth() + 1)).slice(-2);
+      var hours = ('0' + d.getHours()).slice(-2);
+      var mins = ('0' + d.getMinutes()).slice(-2);
+      return day + '/' + month + ' · ' + hours + ':' + mins;
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function loadPseudo() {
+    try {
+      return localStorage.getItem(PSEUDO_STORAGE_KEY) || '';
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function savePseudo(pseudo) {
+    try {
+      localStorage.setItem(PSEUDO_STORAGE_KEY, pseudo);
+    } catch (e) {}
+  }
+
+  function loadMessages() {
+    try {
+      var raw = localStorage.getItem(MESSAGES_STORAGE_KEY);
+      if (raw !== null) {
+        var parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) return parsed;
+      }
+      var hasSeeded = localStorage.getItem(SEEDED_STORAGE_KEY);
+      if (!hasSeeded) {
+        localStorage.setItem(SEEDED_STORAGE_KEY, '1');
+        localStorage.setItem(MESSAGES_STORAGE_KEY, JSON.stringify(INITIAL_MESSAGES));
+        return INITIAL_MESSAGES.slice();
+      }
+      return [];
+    } catch (e) {
+      return INITIAL_MESSAGES.slice();
+    }
+  }
+
+  function saveMessages() {
+    try {
+      localStorage.setItem(MESSAGES_STORAGE_KEY, JSON.stringify(messages));
+    } catch (e) {}
+  }
+
+  function setFeedback(text) {
+    if (!composerFeedback) return;
+    composerFeedback.textContent = text || '';
+  }
+
+  function updateCounts() {
+    if (totalMessagesCountEl) {
+      totalMessagesCountEl.textContent = String(messages.length);
+    }
+    Object.keys(CHANNEL_LABELS).forEach(function (ch) {
+      var el = document.getElementById('count-' + ch);
+      if (!el) return;
+      var c = messages.filter(function (m) { return m.channel === ch; }).length;
+      el.textContent = String(c);
+    });
+  }
+
+  function renderMessages() {
+    updateCounts();
+    if (activeChannelTitle) {
+      activeChannelTitle.textContent = CHANNEL_LABELS[activeChannel] || 'Général';
+    }
+
+    var channelMsgs = messages
+      .filter(function (m) { return m.channel === activeChannel; })
+      .sort(function (a, b) { return (a.timestamp || 0) - (b.timestamp || 0); });
+
+    if (!channelMsgs.length) {
+      messagesListEl.innerHTML = '<p class="empty-messages">Aucun message dans ce salon pour le moment.</p>';
+      return;
+    }
+
+    messagesListEl.innerHTML = channelMsgs.map(function (msg) {
+      var authorClass = msg.isCabinet ? 'message-author is-cabinet' : 'message-author';
+      var roleHtml = msg.role ? '<span class="message-role">· ' + escapeHtml(msg.role) + '</span>' : '';
+      return (
+        '<article class="message-entry" data-msg-id="' + escapeHtml(msg.id) + '">' +
+          '<div class="message-top">' +
+            '<div class="message-author-wrap">' +
+              '<span class="' + authorClass + '">' + escapeHtml(msg.author) + '</span>' +
+              roleHtml +
+            '</div>' +
+            '<div class="message-meta-right">' +
+              '<span class="message-time">' + escapeHtml(formatTimestamp(msg.timestamp)) + '</span>' +
+              '<button type="button" class="message-delete-btn" data-delete-msg="' + escapeHtml(msg.id) + '" aria-label="Supprimer le message de ' + escapeHtml(msg.author) + '">Supprimer</button>' +
+            '</div>' +
+          '</div>' +
+          '<p class="message-body">' + escapeHtml(msg.text) + '</p>' +
+        '</article>'
+      );
+    }).join('');
+  }
+
+  function buildSimulatedReply(channel, userText) {
+    var lower = String(userText || '').toLowerCase();
+    if (channel === 'boutures-soins') {
+      if (lower.indexOf('arros') !== -1 || lower.indexOf('eau') !== -1) {
+        return 'En substrat minéral très drainant, attendez que le mélange soit sec sur plusieurs centimètres avant tout nouvel arrosage.';
+      }
+      if (lower.indexOf('lumière') !== -1 || lower.indexOf('soleil') !== -1) {
+        return 'Habituez progressivement les jeunes plants à l’ensoleillement direct afin d’éviter les brûlures épidermiques.';
+      }
+      return 'Bien noté pour le suivi des boutures : surveillez la fermeté des tissus et la ventilation de la zone.';
+    }
+    if (channel === 'cactus-hunters') {
+      return 'Observation enregistrée pour le secteur Cactus-Hunters. Précisez l’orientation ou l’altitude si vous avez relevé ces données.';
+    }
+    return 'Message pris en compte dans le salon Général. Le Cabinet suit le fil.';
+  }
+
+  function scheduleSimulatedReply(channel, userText) {
+    if (replyTimer) {
+      clearTimeout(replyTimer);
+      replyTimer = null;
+    }
+    replyTimer = setTimeout(function () {
+      var replyAuthor = channel === 'cactus-hunters' ? 'Tibo Hunter' : 'Dr-Cactus';
+      var replyRole = channel === 'cactus-hunters' ? 'Observateur' : 'Cabinet';
+      var replyMsg = {
+        id: 'reply-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        channel: channel,
+        author: replyAuthor,
+        role: replyRole,
+        isCabinet: replyAuthor === 'Dr-Cactus',
+        text: buildSimulatedReply(channel, userText),
+        timestamp: Date.now()
+      };
+      messages.push(replyMsg);
+      saveMessages();
+      if (activeChannel === channel) {
+        renderMessages();
+      } else {
+        updateCounts();
+      }
+    }, 1100);
+  }
+
+  function submitMessage() {
+    var rawAuthor = (authorInput.value || '').trim();
+    var rawText = (messageInput.value || '').trim();
+
+    if (!rawText) {
+      setFeedback('Veuillez saisir un message avant l’envoi.');
+      messageInput.focus();
+      return;
+    }
+
+    var author = rawAuthor || 'Visiteur';
+    if (rawAuthor) {
+      savePseudo(rawAuthor);
+    }
+
+    var newMsg = {
+      id: 'msg-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+      channel: activeChannel,
+      author: author,
+      role: 'Membre',
+      isCabinet: false,
+      text: rawText,
+      timestamp: Date.now()
+    };
+
+    messages.push(newMsg);
+    saveMessages();
+    messageInput.value = '';
+    setFeedback('');
+    renderMessages();
+    scheduleSimulatedReply(activeChannel, rawText);
+  }
+
+  // ----- Sélection des salons -----
+  channelButtons.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var nextChannel = btn.getAttribute('data-channel');
+      if (!nextChannel || !CHANNEL_LABELS[nextChannel]) return;
+      activeChannel = nextChannel;
+
+      channelButtons.forEach(function (b) {
+        var isCurrent = b === btn;
+        b.classList.toggle('is-active', isCurrent);
+        b.setAttribute('aria-selected', isCurrent ? 'true' : 'false');
+      });
+
+      setFeedback('');
+      renderMessages();
+    });
+  });
+
+  // ----- Persistance du pseudo -----
+  authorInput.addEventListener('input', function () {
+    savePseudo(authorInput.value.trim());
+  });
+
+  // ----- Envoi formulaire & raccourci clavier -----
+  composerForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    submitMessage();
+  });
+
+  messageInput.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      submitMessage();
+    }
+  });
+
+  // ----- Effacer le salon actif -----
+  clearChannelBtn.addEventListener('click', function () {
+    var hasInChannel = messages.some(function (m) { return m.channel === activeChannel; });
+    if (!hasInChannel) {
+      setFeedback('Ce salon est déjà vide.');
+      return;
+    }
+    messages = messages.filter(function (m) { return m.channel !== activeChannel; });
+    saveMessages();
+    setFeedback('Messages du salon ' + (CHANNEL_LABELS[activeChannel] || '') + ' effacés.');
+    renderMessages();
+  });
+
+  // ----- Suppression d'un message individuel -----
+  messagesListEl.addEventListener('click', function (e) {
+    var delBtn = e.target.closest('[data-delete-msg]');
+    if (!delBtn) return;
+    var msgId = delBtn.getAttribute('data-delete-msg');
+    if (!msgId) return;
+    messages = messages.filter(function (m) { return m.id !== msgId; });
+    saveMessages();
+    renderMessages();
+  });
+
+  // ----- Initialisation -----
+  var savedPseudo = loadPseudo();
+  if (savedPseudo && authorInput) {
+    authorInput.value = savedPseudo;
+  }
+  messages = loadMessages();
+  renderMessages();
+})();
+</script>
+
+</body>
+</html>

@@ -1,1 +1,1852 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light">
+<title>Cactus-Dash X — Plantouille</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
 
+  :root {
+    color-scheme: light;
+    --cd: #2d4a2b;
+    --ch: #4a6b3d;
+    --bg: #ffffff;
+    --f: rgba(45, 74, 43, 0.4);
+    --bronze: #b8860b;
+    --hairline: rgba(45, 74, 43, 0.16);
+    --parchment: #faf8f2;
+    --muted-green: #f4f7f3;
+  }
+
+  * { -webkit-tap-highlight-color: transparent; }
+  *:focus, *:focus-visible { outline: none; }
+
+  body {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--cd);
+    min-height: 100vh;
+    padding: 3rem;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+
+  .page-content {
+    max-width: 800px;
+    margin: 0 auto;
+    animation: san-pedro-fade-in 1.4s ease-out both;
+  }
+
+  /* ===================== HEADER ===================== */
+  .header {
+    position: relative;
+    z-index: 60;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 2rem;
+    margin-bottom: 1.75rem;
+    flex-wrap: wrap;
+    animation: fade-in 1s ease-out 0.1s both;
+  }
+
+  .brand {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .brand-title-link {
+    text-decoration: none;
+    color: inherit;
+    display: inline-block;
+  }
+
+  h1.wave-text {
+    display: inline-flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: normal;
+    font-weight: 400;
+    font-size: clamp(2.75rem, 5.5vw, 4rem);
+    line-height: 0.92;
+    letter-spacing: 0.01em;
+    color: var(--cd);
+    margin-bottom: 0.25rem;
+  }
+
+  h1.wave-text .wave-letter {
+    display: inline-block;
+    font-style: normal;
+    will-change: transform;
+  }
+
+  /* Lettre 'l' de "Plantouille" en bronze (#b8860b) */
+  h1.wave-text .l-bronze {
+    color: var(--bronze);
+    -webkit-text-fill-color: var(--bronze);
+  }
+
+  .subtitle {
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(1rem, 2vw, 1.35rem);
+    color: var(--cd);
+    margin-top: 0.35rem;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+
+  .dr {
+    color: var(--bronze) !important;
+    -webkit-text-fill-color: var(--bronze) !important;
+    background: transparent !important;
+    font-style: normal !important;
+  }
+
+  /* ----- Actions en haut à droite + Menu + sans cadre ----- */
+  .header-actions {
+    position: relative;
+    z-index: 80;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.5rem;
+    padding-top: 0.4rem;
+  }
+
+  .plus-btn {
+    background: none;
+    border: none;
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: italic;
+    font-size: 1.05rem;
+    color: var(--cd);
+    cursor: pointer;
+    letter-spacing: 0.02em;
+    display: inline-flex;
+    align-items: center;
+    padding: 0;
+    transition: color 0.35s ease;
+    white-space: nowrap;
+  }
+
+  .plus-btn .plus {
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: normal;
+    font-size: 1.3rem;
+    margin-right: 0.3rem;
+    vertical-align: -0.05em;
+    display: inline-block;
+    transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .plus-btn:hover,
+  .plus-btn:focus {
+    color: var(--ch);
+  }
+
+  .plus-btn[aria-expanded="true"] .plus {
+    transform: rotate(45deg);
+  }
+
+  .plus-menu {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    margin-top: 0.45rem;
+    background: var(--bg);
+    padding: 0.25rem 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.3rem;
+    z-index: 90;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-6px);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+  }
+
+  .plus-menu.is-open {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+  }
+
+  .menu-item-link {
+    display: inline-block;
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: 1.05rem;
+    line-height: 1.4;
+    letter-spacing: 0.02em;
+    color: var(--cd);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color 0.35s ease, opacity 0.8s ease, transform 0.8s ease;
+  }
+
+  .menu-item-link:hover,
+  .menu-item-link:focus {
+    color: var(--ch);
+  }
+
+  .menu-item-link .word {
+    display: inline-flex;
+    align-items: baseline;
+  }
+
+  .menu-item-link .word > span {
+    display: inline-block;
+    will-change: transform;
+  }
+
+  .menu-item-link.is-fading {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .menu-item-link.is-leaving {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-14px);
+  }
+
+  /* ===================== LOGO ===================== */
+  .brand-logo-wrap {
+    position: relative;
+    z-index: 10;
+    margin: 0.75rem auto 2rem;
+    background: transparent;
+    animation: fade-up 1s cubic-bezier(0.4, 0, 0.2, 1) 0.2s both;
+  }
+
+  .brand-logo {
+    display: block;
+    margin: 0 auto;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 360px;
+    object-fit: contain;
+    background: transparent;
+  }
+
+  /* ===================== CACTUS-DASH X SECTION ===================== */
+  .dash-section {
+    position: relative;
+    z-index: 15;
+    animation: fade-up 1s cubic-bezier(0.4, 0, 0.2, 1) 0.3s both;
+  }
+
+  .dash-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding-bottom: 0.85rem;
+    border-bottom: 1px solid var(--hairline);
+    margin-bottom: 1.15rem;
+  }
+
+  .dash-heading {
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(2rem, 4.5vw, 2.85rem);
+    line-height: 1.1;
+    color: var(--cd);
+  }
+
+  .dash-telemetry {
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: italic;
+    font-size: 1.12rem;
+    color: var(--f);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dash-telemetry span {
+    color: var(--bronze);
+  }
+
+  /* ----- Top 3 leaderboard au-dessus du cadre du jeu ----- */
+  .top3-panel {
+    padding-bottom: 1.15rem;
+    margin-bottom: 1.15rem;
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .top3-title {
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: 1.45rem;
+    color: var(--cd);
+    margin-bottom: 0.65rem;
+  }
+
+  .top3-grid {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.85rem 1.25rem;
+  }
+
+  .top3-slot {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem;
+    padding-bottom: 0.35rem;
+    border-bottom: 1px solid var(--hairline);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .top3-rank {
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: italic;
+    font-size: 1.2rem;
+    color: var(--bronze);
+    margin-right: 0.35rem;
+  }
+
+  .top3-stat {
+    font-size: 0.78rem;
+    color: var(--f);
+  }
+
+  .top3-pts {
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: italic;
+    font-size: 1.25rem;
+    color: var(--cd);
+    white-space: nowrap;
+  }
+
+  /* ----- Barre de contrôles au-dessus du cadre : Jouer, Plein écran, Son ----- */
+  .game-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.75rem;
+  }
+
+  .toolbar-left {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+  }
+
+  .toolbar-right {
+    display: flex;
+    align-items: center;
+    gap: 1.15rem;
+  }
+
+  .play-action-btn {
+    background: var(--cd);
+    color: var(--bg);
+    border: none;
+    padding: 0.45rem 1.35rem;
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: italic;
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: background-color 0.25s ease;
+    white-space: nowrap;
+  }
+
+  .play-action-btn:hover,
+  .play-action-btn:focus {
+    background: var(--ch);
+  }
+
+  .tool-btn {
+    background: none;
+    border: none;
+    padding: 0.2rem 0;
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: italic;
+    font-size: 1.08rem;
+    color: var(--cd);
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    transition: color 0.25s ease;
+    white-space: nowrap;
+  }
+
+  .tool-btn:hover,
+  .tool-btn:focus {
+    color: var(--bronze);
+  }
+
+  .tool-btn.is-muted {
+    color: var(--f);
+  }
+
+  /* ----- Cadre du jeu Cactus-Dash X ----- */
+  .game-frame {
+    position: relative;
+    width: 100%;
+    border: 1px solid var(--hairline);
+    background: #1b2817;
+    overflow: hidden;
+  }
+
+  .game-frame:fullscreen {
+    width: 100vw;
+    height: 100vh;
+    border: none;
+    background: #152012;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 1rem;
+  }
+
+  .game-frame:-webkit-full-screen {
+    width: 100vw;
+    height: 100vh;
+    border: none;
+    background: #152012;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 1rem;
+  }
+
+  .game-stage {
+    position: relative;
+    width: 100%;
+    height: 440px;
+    touch-action: none;
+  }
+
+  .game-frame:fullscreen .game-stage,
+  .game-frame:-webkit-full-screen .game-stage {
+    flex: 1;
+    height: auto;
+    max-height: 100%;
+  }
+
+  #dashCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    cursor: pointer;
+  }
+
+  .game-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 1.5rem;
+    background: rgba(250, 248, 242, 0.94);
+    gap: 0.65rem;
+  }
+
+  .game-overlay[hidden] {
+    display: none;
+  }
+
+  .overlay-title {
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(1.9rem, 4vw, 2.55rem);
+    line-height: 1.1;
+    color: var(--cd);
+  }
+
+  .overlay-desc {
+    font-size: 0.85rem;
+    line-height: 1.55;
+    color: var(--f);
+    max-width: 560px;
+  }
+
+  .overlay-final-score {
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: italic;
+    font-size: 1.32rem;
+    color: var(--bronze);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .overlay-play-btn {
+    margin-top: 0.3rem;
+    background: var(--cd);
+    color: var(--bg);
+    border: none;
+    padding: 0.55rem 1.65rem;
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: italic;
+    font-size: 1.25rem;
+    cursor: pointer;
+    transition: background-color 0.25s ease;
+  }
+
+  .overlay-play-btn:hover,
+  .overlay-play-btn:focus {
+    background: var(--ch);
+  }
+
+  /* ===================== RESPONSIVE ===================== */
+  @media (max-width: 768px) {
+    .brand-logo {
+      display: block;
+      width: 150vw;
+      max-width: none;
+      max-height: none;
+      height: auto;
+      margin-left: calc(50% - 75vw);
+      margin-right: calc(50% - 75vw);
+      object-fit: contain;
+    }
+
+    .top3-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .game-stage {
+      height: 360px;
+    }
+  }
+
+  @media (max-width: 640px) {
+    body { padding: 2rem 1.5rem; }
+    .header { margin-bottom: 1.5rem; gap: 1.5rem; }
+    h1.wave-text { font-size: 2.75rem; }
+    .subtitle { font-size: 1.1rem; }
+    .plus-btn { font-size: 1rem; }
+  }
+
+  @keyframes san-pedro-fade-in { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .page-content, .header, .dash-section, .brand-logo-wrap { animation: none !important; opacity: 1; transform: none; }
+    .plus-menu, .menu-item-link, .tool-btn, .play-action-btn, .overlay-play-btn { transition: none; }
+    .plus-btn[aria-expanded="true"] .plus { transform: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page-content">
+
+  <header class="header">
+    <div class="brand">
+      <a href="page2.html" class="brand-title-link" aria-label="Retour à Plantouille (page2.html)">
+        <h1 class="wave-text"><span class="wave-letter">P</span><span class="wave-letter">l</span><span class="wave-letter">a</span><span class="wave-letter">n</span><span class="wave-letter">t</span><span class="wave-letter">o</span><span class="wave-letter">u</span><span class="wave-letter">i</span><span class="wave-letter l-bronze">l</span><span class="wave-letter">l</span><span class="wave-letter">e</span></h1>
+      </a>
+      <p class="subtitle">Cabinet du <span class="dr">Dr</span>-Cactus</p>
+    </div>
+
+    <div class="header-actions">
+      <button type="button" class="plus-btn" id="plusToggle" aria-expanded="false" aria-controls="plusMenu">
+        <span class="plus">+</span>Plus
+      </button>
+
+      <nav class="plus-menu" id="plusMenu" aria-label="Menu supplémentaire">
+        <a href="ajouter.html" class="menu-item-link">
+          <span class="word" aria-label="Ajouter plantes">
+            <span>A</span><span>j</span><span>o</span><span>u</span><span>t</span><span>e</span><span>r</span><span>&nbsp;</span><span>p</span><span>l</span><span>a</span><span>n</span><span>t</span><span>e</span><span>s</span>
+          </span>
+        </a>
+        <a href="cactushunter.html" class="menu-item-link">
+          <span class="word" aria-label="Cactus-Hunters">
+            <span>C</span><span>a</span><span>c</span><span>t</span><span>u</span><span>s</span><span>-</span><span>H</span><span>u</span><span>n</span><span>t</span><span>e</span><span>r</span><span>s</span>
+          </span>
+        </a>
+        <a href="galerie.html" class="menu-item-link">
+          <span class="word" aria-label="Galerie">
+            <span>G</span><span>a</span><span>l</span><span>e</span><span>r</span><span>i</span><span>e</span>
+          </span>
+        </a>
+        <a href="shopping.html" class="menu-item-link">
+          <span class="word" aria-label="Shopping">
+            <span>S</span><span>h</span><span>o</span><span>p</span><span>p</span><span>i</span><span>n</span><span>g</span>
+          </span>
+        </a>
+        <a href="livre.html" class="menu-item-link">
+          <span class="word" aria-label="Livre d'or">
+            <span>L</span><span>i</span><span>v</span><span>r</span><span>e</span><span>&nbsp;</span><span>d</span><span>'</span><span>o</span><span>r</span>
+          </span>
+        </a>
+        <a href="mp3.html" class="menu-item-link">
+          <span class="word" aria-label="Lecteur MP3">
+            <span>L</span><span>e</span><span>c</span><span>t</span><span>e</span><span>u</span><span>r</span><span>&nbsp;</span><span>M</span><span>P</span><span>3</span>
+          </span>
+        </a>
+        <a href="tchat.html" class="menu-item-link">
+          <span class="word" aria-label="Tchat">
+            <span>T</span><span>c</span><span>h</span><span>a</span><span>t</span>
+          </span>
+        </a>
+        <a href="tibo.html" class="menu-item-link">
+          <span class="word" aria-label="Tibo Hunter Collection">
+            <span>T</span><span>i</span><span>b</span><span>o</span><span>&nbsp;</span><span>H</span><span>u</span><span>n</span><span>t</span><span>e</span><span>r</span><span>&nbsp;</span><span>C</span><span>o</span><span>l</span><span>l</span><span>e</span><span>c</span><span>t</span><span>i</span><span>o</span><span>n</span>
+          </span>
+        </a>
+        <a href="evolution.html" class="menu-item-link">
+          <span class="word" aria-label="Évolution de la collection">
+            <span>É</span><span>v</span><span>o</span><span>l</span><span>u</span><span>t</span><span>i</span><span>o</span><span>n</span><span>&nbsp;</span><span>d</span><span>e</span><span>&nbsp;</span><span>l</span><span>a</span><span>&nbsp;</span><span>c</span><span>o</span><span>l</span><span>l</span><span>e</span><span>c</span><span>t</span><span>i</span><span>o</span><span>n</span>
+          </span>
+        </a>
+        <a href="hunterx.html" class="menu-item-link">
+          <span class="word" aria-label="Cactus-Hunter X">
+            <span>C</span><span>a</span><span>c</span><span>t</span><span>u</span><span>s</span><span>-</span><span>H</span><span>u</span><span>n</span><span>t</span><span>e</span><span>r</span><span>&nbsp;</span><span>X</span>
+          </span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="brand-logo-wrap">
+    <img src="logo.png" alt="Logo Dr-Cactus" class="brand-logo">
+  </div>
+
+  <main class="dash-section" aria-label="Cactus-Dash X">
+    <div class="dash-head">
+      <h2 class="dash-heading">Cactus-Dash X</h2>
+      <p class="dash-telemetry">Score : <span id="hudScore">0</span> · Progression : <span id="hudProgress">0%</span> · Distance : <span id="hudDistance">0m</span></p>
+    </div>
+
+    <!-- Top 3 leaderboard au-dessus du cadre du jeu -->
+    <section class="top3-panel" aria-label="3 meilleurs scores">
+      <h3 class="top3-title">3 meilleurs scores</h3>
+      <ol class="top3-grid" id="top3List"></ol>
+    </section>
+
+    <!-- Barre de contrôles au-dessus du cadre : Jouer, Plein écran, Son -->
+    <div class="game-toolbar">
+      <div class="toolbar-left">
+        <button type="button" class="play-action-btn" id="playTopBtn">Jouer</button>
+      </div>
+      <div class="toolbar-right">
+        <button type="button" class="tool-btn" id="fullscreenBtn" aria-pressed="false">Plein écran</button>
+        <button type="button" class="tool-btn" id="soundBtn" aria-pressed="false">Son : Activé</button>
+      </div>
+    </div>
+
+    <!-- Cadre du jeu Cactus-Dash X -->
+    <div class="game-frame" id="gameFrame">
+      <div class="game-stage" id="gameStage">
+        <canvas id="dashCanvas"></canvas>
+
+        <div class="game-overlay" id="gameOverlay">
+          <h3 class="overlay-title" id="overlayTitle">Cactus-Dash X</h3>
+          <p class="overlay-desc" id="overlayDesc">Course rythmique en pixel-art au cœur du désert botanique. Appuyez sur Espace, Flèche Haut, W ou cliquez/touchez le cadre pour sauter, effectuer un double saut aérien, rebondir sur les fleurs-ressorts et capter les orbes de pollen dorés. Atterrissez sur les blocs en terre cuite et esquivez pointes d’agave, ronces et colonnes de saguaro.</p>
+          <p class="overlay-final-score" id="overlayFinalScore" hidden></p>
+          <button type="button" class="overlay-play-btn" id="overlayPlayBtn">Jouer</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+</div>
+
+<script>
+// ==================== ANIMATION VAGUE TITRE (h1) ====================
+function initWave(el) {
+  var spans = el.querySelectorAll('.wave-letter');
+  if (!spans.length) return;
+  var fontSize = parseFloat(getComputedStyle(el).fontSize) || 18;
+  var AMPLITUDE = fontSize * 0.20;
+  var PERIOD = 2500;
+  var STAGGER = 150;
+  var amplitude = 0, targetAmplitude = 0, phaseStart = null, rafId = null;
+
+  function tick(now) {
+    if (phaseStart === null) phaseStart = now;
+    amplitude += (targetAmplitude - amplitude) * 0.08;
+    if (Math.abs(targetAmplitude - amplitude) < 0.05) amplitude = targetAmplitude;
+    var elapsed = now - phaseStart;
+    for (var i = 0; i < spans.length; i++) {
+      var phase = ((elapsed - i * STAGGER) / PERIOD) * Math.PI * 2;
+      spans[i].style.transform = 'translateY(' + (-Math.sin(phase) * amplitude).toFixed(2) + 'px)';
+    }
+    if (amplitude === 0 && targetAmplitude === 0) {
+      for (var j = 0; j < spans.length; j++) spans[j].style.transform = '';
+      phaseStart = null;
+      rafId = null;
+      return;
+    }
+    rafId = requestAnimationFrame(tick);
+  }
+
+  var host = el.closest('button, a') || el;
+  host.addEventListener('mouseenter', function () { targetAmplitude = AMPLITUDE; if (!rafId) rafId = requestAnimationFrame(tick); });
+  host.addEventListener('mouseleave', function () { targetAmplitude = 0; if (!rafId) rafId = requestAnimationFrame(tick); });
+  host.addEventListener('touchstart', function () { targetAmplitude = AMPLITUDE; if (!rafId) rafId = requestAnimationFrame(tick); }, { passive: true });
+  host.addEventListener('touchend', function () { targetAmplitude = 0; if (!rafId) rafId = requestAnimationFrame(tick); }, { passive: true });
+}
+document.querySelectorAll('.wave-text').forEach(function (el) { initWave(el); });
+
+// ==================== MENU + ET LIENS ====================
+(function () {
+  var plusToggle = document.getElementById('plusToggle');
+  var plusMenu = document.getElementById('plusMenu');
+
+  function setMenuOpen(open) {
+    if (!plusToggle || !plusMenu) return;
+    plusToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    plusMenu.classList.toggle('is-open', open);
+  }
+
+  if (plusToggle && plusMenu) {
+    plusToggle.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var isOpen = plusToggle.getAttribute('aria-expanded') === 'true';
+      setMenuOpen(!isOpen);
+    });
+
+    document.addEventListener('click', function (e) {
+      if (!plusMenu.contains(e.target) && !plusToggle.contains(e.target)) {
+        setMenuOpen(false);
+      }
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') setMenuOpen(false);
+    });
+  }
+
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  var PERIOD = 1600, STAGGER = 110, EASING = 0.12, EPSILON = 0.05;
+  var animItems = document.querySelectorAll('.menu-item-link');
+
+  animItems.forEach(function (item) {
+    var spans = item.querySelectorAll('.word > span');
+    var fontSize = parseFloat(getComputedStyle(item).fontSize) || 17;
+    var maxAmplitude = fontSize * 0.18;
+    var amplitude = 0, targetAmplitude = 0, phaseStart = null, rafId = null;
+
+    function tick(now) {
+      if (phaseStart === null) phaseStart = now;
+      amplitude += (targetAmplitude - amplitude) * EASING;
+      if (Math.abs(targetAmplitude - amplitude) < EPSILON) amplitude = targetAmplitude;
+
+      var elapsed = now - phaseStart;
+      for (var i = 0; i < spans.length; i++) {
+        var phase = ((elapsed - i * STAGGER) / PERIOD) * Math.PI * 2;
+        spans[i].style.transform = 'translateY(' + (-Math.sin(phase) * amplitude).toFixed(2) + 'px)';
+      }
+      if (amplitude === 0 && targetAmplitude === 0) {
+        for (var j = 0; j < spans.length; j++) spans[j].style.transform = '';
+        phaseStart = null;
+        rafId = null;
+        return;
+      }
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function ensureRunning() { if (rafId === null) rafId = requestAnimationFrame(tick); }
+    function start() { targetAmplitude = maxAmplitude; ensureRunning(); }
+    function stop() { targetAmplitude = 0; ensureRunning(); }
+
+    item.addEventListener('mouseenter', start);
+    item.addEventListener('mouseleave', stop);
+    item.addEventListener('focus', start);
+    item.addEventListener('blur', stop);
+    item.addEventListener('touchstart', start, { passive: true });
+    item.addEventListener('touchend', stop, { passive: true });
+  });
+
+  var navigating = false;
+  animItems.forEach(function (item) {
+    item.addEventListener('click', function (e) {
+      if (navigating) { e.preventDefault(); return; }
+      var href = item.getAttribute('href');
+      if (!href || href === '#') return;
+      navigating = true;
+      e.preventDefault();
+
+      animItems.forEach(function (other) {
+        if (other !== item) other.classList.add('is-fading');
+      });
+
+      setTimeout(function () {
+        item.classList.add('is-leaving');
+      }, 450);
+
+      setTimeout(function () {
+        window.location.href = href;
+      }, 1150);
+    });
+  });
+})();
+
+// ==================== CACTUS-DASH X (GEOMETRY DASH EDITION) ====================
+(function () {
+  var TOP3_KEY = 'plantouille_hunterx_top3_v1';
+  var SOUND_KEY = 'plantouille_hunterx_sound_v1';
+
+  var DEFAULT_TOP3 = [
+    { score: 1450, pct: 84, meters: 320 },
+    { score: 820, pct: 52, meters: 195 },
+    { score: 390, pct: 28, meters: 98 }
+  ];
+
+  // Éléments DOM
+  var hudScoreEl = document.getElementById('hudScore');
+  var hudProgressEl = document.getElementById('hudProgress');
+  var hudDistanceEl = document.getElementById('hudDistance');
+  var top3ListEl = document.getElementById('top3List');
+
+  var playTopBtn = document.getElementById('playTopBtn');
+  var fullscreenBtn = document.getElementById('fullscreenBtn');
+  var soundBtn = document.getElementById('soundBtn');
+
+  var gameFrame = document.getElementById('gameFrame');
+  var gameStage = document.getElementById('gameStage');
+  var canvas = document.getElementById('dashCanvas');
+  var ctx = canvas ? canvas.getContext('2d') : null;
+
+  var overlayEl = document.getElementById('gameOverlay');
+  var overlayTitleEl = document.getElementById('overlayTitle');
+  var overlayDescEl = document.getElementById('overlayDesc');
+  var overlayFinalScoreEl = document.getElementById('overlayFinalScore');
+  var overlayPlayBtn = document.getElementById('overlayPlayBtn');
+
+  // ==================== BANDE SON CHIPTUNE 16-BIT RYTHMIQUE ====================
+  var STEP_MS = 109;
+  var MELODY = [
+    659.25, 0, 783.99, 987.77, 1318.51, 0, 1174.66, 987.77,
+    880.00, 0, 1046.50, 1174.66, 1318.51, 1046.50, 880.00, 783.99,
+    783.99, 0, 987.77, 1174.66, 1567.98, 0, 1318.51, 1174.66,
+    987.77, 880.00, 783.99, 659.25, 783.99, 0, 659.25, 0,
+    659.25, 0, 880.00, 1046.50, 1318.51, 1567.98, 1318.51, 1046.50,
+    987.77, 0, 1174.66, 1318.51, 1479.98, 1318.51, 1174.66, 987.77,
+    880.00, 0, 1046.50, 1318.51, 1174.66, 987.77, 880.00, 783.99,
+    659.25, 783.99, 987.77, 783.99, 659.25, 0, 659.25, 0
+  ];
+
+  var BASS = [
+    164.81, 164.81, 329.63, 164.81, 196.00, 196.00, 392.00, 196.00,
+    220.00, 220.00, 440.00, 220.00, 196.00, 196.00, 392.00, 196.00,
+    196.00, 196.00, 392.00, 196.00, 246.94, 246.94, 493.88, 246.94,
+    164.81, 164.81, 329.63, 164.81, 146.83, 146.83, 293.66, 146.83,
+    164.81, 164.81, 329.63, 164.81, 220.00, 220.00, 440.00, 220.00,
+    246.94, 246.94, 493.88, 246.94, 293.66, 293.66, 587.33, 293.66,
+    220.00, 220.00, 440.00, 220.00, 196.00, 196.00, 392.00, 196.00,
+    164.81, 164.81, 329.63, 164.81, 164.81, 0, 164.81, 0
+  ];
+
+  var ARP = [
+    329.63, 392.00, 493.88, 659.25,
+    349.23, 440.00, 523.25, 698.46,
+    392.00, 493.88, 587.33, 783.99,
+    329.63, 392.00, 493.88, 659.25
+  ];
+
+  var audioCtx = null;
+  var noiseBuffer = null;
+  var soundEnabled = true;
+  var musicTimer = null;
+  var musicStep = 0;
+  var phase = 'idle'; // 'idle' | 'playing' | 'gameover'
+
+  function loadSoundPref() {
+    try {
+      var v = localStorage.getItem(SOUND_KEY);
+      if (v === '0' || v === 'false') return false;
+      return true;
+    } catch (e) {
+      return true;
+    }
+  }
+
+  function saveSoundPref() {
+    try {
+      localStorage.setItem(SOUND_KEY, soundEnabled ? '1' : '0');
+    } catch (e) {}
+  }
+
+  function syncSoundBtn() {
+    if (!soundBtn) return;
+    soundBtn.textContent = soundEnabled ? 'Son : Activé' : 'Son : Coupé';
+    soundBtn.setAttribute('aria-pressed', soundEnabled ? 'false' : 'true');
+    soundBtn.classList.toggle('is-muted', !soundEnabled);
+  }
+
+  function ensureAudio() {
+    if (!soundEnabled) return null;
+    try {
+      var Ctor = window.AudioContext || window.webkitAudioContext;
+      if (!Ctor) return null;
+      if (!audioCtx) audioCtx = new Ctor();
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(function () {});
+      }
+      if (!noiseBuffer && audioCtx) {
+        var len = Math.floor(audioCtx.sampleRate * 0.2);
+        noiseBuffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+        var data = noiseBuffer.getChannelData(0);
+        for (var i = 0; i < len; i++) {
+          data[i] = Math.random() * 2 - 1;
+        }
+      }
+      return audioCtx;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function playNote(freq, dur, type, vol, sweepTo) {
+    if (!soundEnabled || !freq || freq <= 0) return;
+    var ac = ensureAudio();
+    if (!ac) return;
+    try {
+      var now = ac.currentTime;
+      var osc = ac.createOscillator();
+      var gain = ac.createGain();
+      osc.type = type || 'square';
+      osc.frequency.setValueAtTime(freq, now);
+      if (sweepTo && sweepTo > 0) {
+        osc.frequency.exponentialRampToValueAtTime(sweepTo, now + dur);
+      }
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(vol || 0.02, now + 0.005);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(gain);
+      gain.connect(ac.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.02);
+    } catch (e) {}
+  }
+
+  function playPercussion(stepIdx) {
+    if (!soundEnabled) return;
+    var ac = ensureAudio();
+    if (!ac) return;
+    try {
+      var now = ac.currentTime;
+      if (stepIdx % 4 === 0) {
+        var kick = ac.createOscillator();
+        var kg = ac.createGain();
+        kick.type = 'sine';
+        kick.frequency.setValueAtTime(145, now);
+        kick.frequency.exponentialRampToValueAtTime(42, now + 0.08);
+        kg.gain.setValueAtTime(0.045, now);
+        kg.gain.exponentialRampToValueAtTime(0.0001, now + 0.085);
+        kick.connect(kg);
+        kg.connect(ac.destination);
+        kick.start(now);
+        kick.stop(now + 0.09);
+      }
+      if (stepIdx % 8 === 4 && noiseBuffer) {
+        var sn = ac.createBufferSource();
+        sn.buffer = noiseBuffer;
+        var bp = ac.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(1950, now);
+        var sg = ac.createGain();
+        sg.gain.setValueAtTime(0.02, now);
+        sg.gain.exponentialRampToValueAtTime(0.0001, now + 0.06);
+        sn.connect(bp);
+        bp.connect(sg);
+        sg.connect(ac.destination);
+        sn.start(now);
+        sn.stop(now + 0.065);
+      }
+      if (stepIdx % 2 === 0 && noiseBuffer) {
+        var hh = ac.createBufferSource();
+        hh.buffer = noiseBuffer;
+        var hp = ac.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.setValueAtTime(7400, now);
+        var hg = ac.createGain();
+        hg.gain.setValueAtTime(0.009, now);
+        hg.gain.exponentialRampToValueAtTime(0.0001, now + 0.025);
+        hh.connect(hp);
+        hp.connect(hg);
+        hg.connect(ac.destination);
+        hh.start(now);
+        hh.stop(now + 0.03);
+      }
+    } catch (e) {}
+  }
+
+  function stopMusic() {
+    if (musicTimer !== null) {
+      clearTimeout(musicTimer);
+      musicTimer = null;
+    }
+  }
+
+  function tickMusic() {
+    stopMusic();
+    if (!soundEnabled || phase !== 'playing') return;
+
+    var idx = musicStep % MELODY.length;
+    var note = MELODY[idx];
+    var bass = BASS[idx];
+    var arp = ARP[idx % ARP.length];
+    var gate = (STEP_MS / 1000) * 0.85;
+
+    if (note > 0) playNote(note, gate, 'square', 0.015, 0);
+    if (bass > 0) playNote(bass, gate * 1.15, 'triangle', 0.026, 0);
+    if (idx % 2 === 1 && arp > 0) playNote(arp, gate * 0.65, 'triangle', 0.009, 0);
+    playPercussion(idx);
+
+    musicStep++;
+    musicTimer = setTimeout(tickMusic, STEP_MS);
+  }
+
+  function startMusic() {
+    if (!soundEnabled || phase !== 'playing') return;
+    ensureAudio();
+    musicStep = 0;
+    tickMusic();
+  }
+
+  function sfxJump(isAirJump) {
+    if (isAirJump) {
+      playNote(587.33, 0.085, 'square', 0.022, 987.77);
+    } else {
+      playNote(440, 0.09, 'square', 0.024, 783.99);
+    }
+  }
+
+  function sfxSpring() {
+    playNote(523.25, 0.14, 'triangle', 0.03, 1318.51);
+  }
+
+  function sfxPollen() {
+    playNote(987.77, 0.07, 'square', 0.02, 1318.51);
+  }
+
+  function sfxCrash() {
+    stopMusic();
+    playNote(240, 0.16, 'sawtooth', 0.032, 78);
+    setTimeout(function () { playNote(135, 0.24, 'square', 0.028, 52); }, 75);
+  }
+
+  function sfxTop3Fanfare() {
+    var notes = [659.25, 783.99, 987.77, 1318.51, 1567.98];
+    for (var i = 0; i < notes.length; i++) {
+      (function (f, k) {
+        setTimeout(function () { playNote(f, 0.1, 'square', 0.024, 0); }, k * 60);
+      })(notes[i], i);
+    }
+  }
+
+  // ==================== TOP 3 SCORES ====================
+  function loadTop3() {
+    try {
+      var raw = localStorage.getItem(TOP3_KEY);
+      if (raw !== null) {
+        var parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length) {
+          return parsed
+            .filter(function (item) { return item && typeof item.score === 'number' && isFinite(item.score); })
+            .sort(function (a, b) { return b.score - a.score; })
+            .slice(0, 3);
+        }
+      }
+      localStorage.setItem(TOP3_KEY, JSON.stringify(DEFAULT_TOP3));
+      return DEFAULT_TOP3.slice();
+    } catch (e) {
+      return DEFAULT_TOP3.slice();
+    }
+  }
+
+  function saveTop3(list) {
+    try {
+      localStorage.setItem(TOP3_KEY, JSON.stringify(list.slice(0, 3)));
+    } catch (e) {}
+  }
+
+  var top3 = loadTop3();
+
+  function renderTop3() {
+    if (!top3ListEl) return;
+    var html = '';
+    for (var i = 0; i < 3; i++) {
+      var entry = top3[i];
+      var info = entry ? (entry.pct || 0) + '% · ' + (entry.meters || 0) + 'm' : '—';
+      html +=
+        '<li class="top3-slot">' +
+          '<div><span class="top3-rank">#' + (i + 1) + '</span><span class="top3-stat">' + info + '</span></div>' +
+          '<span class="top3-pts">' + (entry ? String(Math.floor(entry.score)) : '0') + ' pts</span>' +
+        '</li>';
+    }
+    top3ListEl.innerHTML = html;
+  }
+
+  function recordScore(pts, pctVal, metersVal) {
+    var clean = Math.max(0, Math.floor(pts || 0));
+    if (clean <= 0) return false;
+    var prevThird = top3.length >= 3 ? top3[2].score : 0;
+    top3.push({
+      score: clean,
+      pct: Math.min(100, Math.max(1, Math.floor(pctVal || 1))),
+      meters: Math.max(1, Math.floor(metersVal || 1))
+    });
+    top3.sort(function (a, b) { return b.score - a.score; });
+    top3 = top3.slice(0, 3);
+    saveTop3(top3);
+    renderTop3();
+    return clean > prevThird;
+  }
+
+  // ==================== PLEIN ÉCRAN & SON ====================
+  function getFsElement() {
+    return document.fullscreenElement || document.webkitFullscreenElement || null;
+  }
+
+  function syncFullscreenBtn() {
+    if (!fullscreenBtn) return;
+    var isFs = getFsElement() === gameFrame;
+    fullscreenBtn.textContent = isFs ? 'Quitter plein écran' : 'Plein écran';
+    fullscreenBtn.setAttribute('aria-pressed', isFs ? 'true' : 'false');
+  }
+
+  function toggleFullscreen() {
+    if (!gameFrame) return;
+    if (getFsElement() !== gameFrame) {
+      var req = gameFrame.requestFullscreen || gameFrame.webkitRequestFullscreen;
+      if (req) req.call(gameFrame).catch(function () {});
+    } else {
+      var exit = document.exitFullscreen || document.webkitExitFullscreen;
+      if (exit) exit.call(document).catch(function () {});
+    }
+  }
+
+  if (fullscreenBtn) fullscreenBtn.addEventListener('click', toggleFullscreen);
+  document.addEventListener('fullscreenchange', function () { syncFullscreenBtn(); resizeCanvas(); });
+  document.addEventListener('webkitfullscreenchange', function () { syncFullscreenBtn(); resizeCanvas(); });
+
+  if (soundBtn) {
+    soundBtn.addEventListener('click', function () {
+      soundEnabled = !soundEnabled;
+      saveSoundPref();
+      syncSoundBtn();
+      if (soundEnabled) {
+        ensureAudio();
+        playNote(659.25, 0.08, 'square', 0.02, 0);
+        if (phase === 'playing') tickMusic();
+      } else {
+        stopMusic();
+      }
+    });
+  }
+
+  // ==================== SPRITES PIXEL-ART CACTUS ====================
+  var PIXEL_COLORS = {
+    'G': '#2d4a2b',
+    'M': '#4f7d3e',
+    'H': '#9ad17e',
+    'B': '#b8860b',
+    'Y': '#f7cf4c',
+    'T': '#b8683a',
+    'D': '#7d4422',
+    'R': '#d9534f'
+  };
+
+  var SPRITE_CACTUS_RUNNER = [
+    '..B..B..',
+    '.GMMMG..',
+    'BMMHHMMB',
+    'MMGGGGMM',
+    'MMG..GMM',
+    'BMM..MMB',
+    '.GMMMG..',
+    '..B..B..'
+  ];
+
+  function drawPixelGrid(grid, cx, cy, px, angle, scaleX, scaleY) {
+    if (!ctx || !grid || !grid.length) return;
+    var rows = grid.length;
+    var cols = grid[0].length;
+    ctx.save();
+    ctx.translate(Math.round(cx), Math.round(cy));
+    if (angle) ctx.rotate(angle);
+    if (scaleX || scaleY) ctx.scale(scaleX || 1, scaleY || 1);
+    var ox = -Math.floor((cols * px) / 2);
+    var oy = -Math.floor((rows * px) / 2);
+    for (var r = 0; r < rows; r++) {
+      var line = grid[r];
+      for (var c = 0; c < line.length; c++) {
+        var ch = line[c];
+        if (ch === '.') continue;
+        ctx.fillStyle = PIXEL_COLORS[ch] || '#2d4a2b';
+        ctx.fillRect(ox + c * px, oy + r * px, px, px);
+      }
+    }
+    ctx.restore();
+  }
+
+  // ==================== MOTEUR CACTUS-DASH X ====================
+  var W = 760;
+  var H = 440;
+  var GROUND_H = 68;
+  var groundY = H - GROUND_H;
+
+  var RUN_LENGTH = 9600;
+  var BASE_SPEED = 315;
+  var GRAVITY = 2150;
+  var JUMP_VEL = -650;
+  var DOUBLE_JUMP_VEL = -575;
+  var SPRING_VEL = -860;
+  var ORB_VEL = -630;
+
+  var score = 0;
+  var distancePx = 0;
+  var scrollSpeed = BASE_SPEED;
+  var nextSpawnX = 620;
+  var jumpHeld = false;
+  var jumpBufferTimer = 0;
+
+  var lastFrameTime = null;
+  var rafId = null;
+
+  var player = {
+    x: 118,
+    y: 0,
+    size: 32,
+    vy: 0,
+    grounded: false,
+    airJumpsLeft: 1,
+    rotation: 0,
+    squashX: 1,
+    squashY: 1,
+    trail: []
+  };
+
+  var entities = [];
+  var particles = [];
+  var bgCacti = [];
+
+  function initBgCacti() {
+    bgCacti = [];
+    for (var i = 0; i < 12; i++) {
+      bgCacti.push({
+        x: i * 95 + Math.floor(Math.random() * 40),
+        h: 34 + Math.floor(Math.random() * 44),
+        arms: Math.random() < 0.75,
+        layer: i % 2 === 0 ? 0.35 : 0.62
+      });
+    }
+  }
+
+  function resizeCanvas() {
+    if (!canvas || !ctx || !gameStage) return;
+    var rect = gameStage.getBoundingClientRect();
+    W = Math.max(300, Math.floor(rect.width));
+    H = Math.max(260, Math.floor(rect.height));
+    GROUND_H = Math.max(54, Math.min(76, Math.round(H * 0.16)));
+    groundY = H - GROUND_H;
+
+    canvas.width = W;
+    canvas.height = H;
+    ctx.imageSmoothingEnabled = false;
+
+    player.x = Math.max(68, Math.min(148, Math.round(W * 0.16)));
+    if (phase === 'idle') {
+      player.y = groundY - player.size;
+      player.vy = 0;
+      player.grounded = true;
+    } else if (player.y > groundY - player.size) {
+      player.y = groundY - player.size;
+      player.vy = 0;
+      player.grounded = true;
+    }
+
+    initBgCacti();
+    renderGame();
+  }
+
+  function syncHud() {
+    var pct = Math.min(100, Math.floor((distancePx / RUN_LENGTH) * 100));
+    var meters = Math.floor(distancePx / 18);
+    if (hudScoreEl) hudScoreEl.textContent = String(Math.floor(score));
+    if (hudProgressEl) hudProgressEl.textContent = pct + '%';
+    if (hudDistanceEl) hudDistanceEl.textContent = meters + 'm';
+  }
+
+  function spawnBurst(x, y, color, count) {
+    for (var i = 0; i < count; i++) {
+      var ang = -Math.PI * Math.random();
+      var spd = 55 + Math.random() * 175;
+      particles.push({
+        x: x,
+        y: y,
+        vx: Math.cos(ang) * spd + (Math.random() - 0.5) * 90,
+        vy: Math.sin(ang) * spd - 40,
+        size: Math.random() < 0.5 ? 5 : 3,
+        color: color,
+        life: 0.28 + Math.random() * 0.25
+      });
+    }
+  }
+
+  function createPatternChunk(startX, diffRatio) {
+    var patternType = Math.floor(Math.random() * 6);
+    var gap = Math.max(210, Math.round(285 - diffRatio * 55));
+
+    if (patternType === 0) {
+      entities.push({ kind: 'agave', x: startX, y: groundY - 30, w: 28, h: 30 });
+      entities.push({ kind: 'spring', x: startX + 165, y: groundY - 14, w: 26, h: 14 });
+      nextSpawnX = startX + 165 + gap;
+    } else if (patternType === 1) {
+      var potW = 84;
+      var potH = 34;
+      entities.push({ kind: 'pot', x: startX, y: groundY - potH, w: potW, h: potH });
+      entities.push({ kind: 'orb', x: startX + potW + 56, y: groundY - 82, w: 20, h: 20, collected: false });
+      entities.push({ kind: 'agave', x: startX + potW + 24, y: groundY - 28, w: 26, h: 28 });
+      nextSpawnX = startX + potW + gap + 60;
+    } else if (patternType === 2) {
+      entities.push({ kind: 'thorns', x: startX, y: groundY - 20, w: 44, h: 20 });
+      entities.push({ kind: 'saguaro', x: startX + 190, y: groundY - 52, w: 26, h: 52 });
+      nextSpawnX = startX + 190 + gap;
+    } else if (patternType === 3) {
+      entities.push({ kind: 'pot', x: startX, y: groundY - 32, w: 68, h: 32 });
+      entities.push({ kind: 'pot', x: startX + 115, y: groundY - 64, w: 76, h: 32 });
+      entities.push({ kind: 'agave', x: startX + 142, y: groundY - 64 - 26, w: 24, h: 26 });
+      nextSpawnX = startX + 191 + gap;
+    } else if (patternType === 4) {
+      entities.push({ kind: 'thorns', x: startX + 30, y: groundY - 22, w: 48, h: 22 });
+      entities.push({ kind: 'orb', x: startX + 54, y: groundY - 78, w: 20, h: 20, collected: false });
+      nextSpawnX = startX + gap + 40;
+    } else {
+      entities.push({ kind: 'spring', x: startX, y: groundY - 14, w: 26, h: 14 });
+      entities.push({ kind: 'pot', x: startX + 120, y: groundY - 96, w: 92, h: 32 });
+      nextSpawnX = startX + 212 + gap;
+    }
+  }
+
+  function performJump() {
+    if (phase !== 'playing') return;
+
+    for (var i = 0; i < entities.length; i++) {
+      var ent = entities[i];
+      if (ent.kind === 'orb' && !ent.collected) {
+        var pcx = player.x + player.size * 0.5;
+        var pcy = player.y + player.size * 0.5;
+        var ocx = ent.x + ent.w * 0.5;
+        var ocy = ent.y + ent.h * 0.5;
+        if (Math.hypot(pcx - ocx, pcy - ocy) <= 44) {
+          ent.collected = true;
+          player.vy = ORB_VEL;
+          player.grounded = false;
+          player.airJumpsLeft = 1;
+          player.squashX = 0.82;
+          player.squashY = 1.22;
+          score += 35;
+          jumpBufferTimer = 0;
+          spawnBurst(ocx, ocy, '#f7cf4c', 12);
+          sfxSpring();
+          syncHud();
+          return;
+        }
+      }
+    }
+
+    if (player.grounded) {
+      player.vy = JUMP_VEL;
+      player.grounded = false;
+      player.airJumpsLeft = 1;
+      player.squashX = 0.8;
+      player.squashY = 1.24;
+      jumpBufferTimer = 0;
+      spawnBurst(player.x + player.size * 0.5, player.y + player.size, '#9ad17e', 7);
+      sfxJump(false);
+    } else if (player.airJumpsLeft > 0) {
+      player.vy = DOUBLE_JUMP_VEL;
+      player.airJumpsLeft--;
+      player.squashX = 0.84;
+      player.squashY = 1.18;
+      jumpBufferTimer = 0;
+      spawnBurst(player.x + player.size * 0.5, player.y + player.size * 0.5, '#f7cf4c', 8);
+      sfxJump(true);
+    }
+  }
+
+  function triggerCrash() {
+    if (phase !== 'playing') return;
+    phase = 'gameover';
+    sfxCrash();
+    spawnBurst(player.x + player.size * 0.5, player.y + player.size * 0.5, '#b8860b', 22);
+    renderGame();
+
+    var finalPts = Math.floor(score);
+    var pct = Math.min(100, Math.floor((distancePx / RUN_LENGTH) * 100));
+    var meters = Math.floor(distancePx / 18);
+    var isRecord = recordScore(finalPts, pct, meters);
+    if (isRecord && soundEnabled) {
+      setTimeout(sfxTop3Fanfare, 320);
+    }
+
+    if (overlayTitleEl) {
+      overlayTitleEl.textContent = isRecord ? 'Nouveau record !' : 'Épine touchée';
+    }
+    if (overlayDescEl) {
+      overlayDescEl.textContent = 'Progression : ' + pct + '% (' + meters + 'm). Appuyez sur Espace, clic ou Rejouer pour repartir immédiatement.';
+    }
+    if (overlayFinalScoreEl) {
+      overlayFinalScoreEl.textContent = 'Score final : ' + finalPts + ' pts';
+      overlayFinalScoreEl.hidden = false;
+    }
+    if (overlayPlayBtn) overlayPlayBtn.textContent = 'Rejouer';
+    if (overlayEl) overlayEl.hidden = false;
+    syncHud();
+  }
+
+  function startRun() {
+    score = 0;
+    distancePx = 0;
+    scrollSpeed = BASE_SPEED;
+    jumpBufferTimer = 0;
+    entities = [];
+    particles = [];
+
+    player.y = groundY - player.size;
+    player.vy = 0;
+    player.grounded = true;
+    player.airJumpsLeft = 1;
+    player.rotation = 0;
+    player.squashX = 1;
+    player.squashY = 1;
+    player.trail = [];
+
+    nextSpawnX = Math.max(460, Math.round(W * 0.72));
+    while (nextSpawnX < W + 900) {
+      createPatternChunk(nextSpawnX, 0);
+    }
+
+    syncHud();
+    phase = 'playing';
+    if (overlayEl) overlayEl.hidden = true;
+    startMusic();
+
+    lastFrameTime = performance.now();
+    if (!rafId) rafId = requestAnimationFrame(loop);
+  }
+
+  function rectsOverlap(ax, ay, aw, ah, bx, by, bw, bh) {
+    return ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by;
+  }
+
+  function updateSimulation(dt) {
+    var diffRatio = Math.min(1, distancePx / RUN_LENGTH);
+    scrollSpeed = BASE_SPEED + diffRatio * 145;
+    var dx = scrollSpeed * dt;
+    distancePx += dx;
+    score += dx * 0.045;
+
+    player.squashX += (1 - player.squashX) * Math.min(1, 14 * dt);
+    player.squashY += (1 - player.squashY) * Math.min(1, 14 * dt);
+
+    player.trail.push({
+      x: player.x + player.size * 0.5,
+      y: player.y + player.size * 0.5,
+      rot: player.rotation,
+      life: 0.14
+    });
+    if (player.trail.length > 6) player.trail.shift();
+    for (var tr = player.trail.length - 1; tr >= 0; tr--) {
+      player.trail[tr].life -= dt;
+      if (player.trail[tr].life <= 0) player.trail.splice(tr, 1);
+    }
+
+    if (jumpBufferTimer > 0) {
+      jumpBufferTimer = Math.max(0, jumpBufferTimer - dt);
+      if (player.grounded) {
+        performJump();
+      }
+    } else if (jumpHeld && player.grounded) {
+      performJump();
+    }
+
+    var prevBottom = player.y + player.size;
+    var wasGrounded = player.grounded;
+    player.vy += GRAVITY * dt;
+    player.y += player.vy * dt;
+    player.grounded = false;
+
+    if (!wasGrounded) {
+      player.rotation += 8.6 * dt;
+    }
+
+    for (var bgIdx = 0; bgIdx < bgCacti.length; bgIdx++) {
+      var bgC = bgCacti[bgIdx];
+      bgC.x -= dx * bgC.layer;
+      if (bgC.x < -50) {
+        bgC.x = W + 30 + Math.random() * 80;
+        bgC.h = 34 + Math.floor(Math.random() * 44);
+      }
+    }
+
+    while (nextSpawnX < distancePx + W + 450) {
+      createPatternChunk(nextSpawnX - distancePx, diffRatio);
+    }
+
+    var hitPad = 5;
+    var px = player.x + hitPad;
+    var py = player.y + hitPad;
+    var pw = player.size - hitPad * 2;
+    var ph = player.size - hitPad * 2;
+
+    for (var i = entities.length - 1; i >= 0; i--) {
+      var ent = entities[i];
+      ent.x -= dx;
+
+      if (ent.x + ent.w < -120) {
+        entities.splice(i, 1);
+        continue;
+      }
+
+      if (ent.kind === 'pot') {
+        var landsOnTop =
+          player.vy >= 0 &&
+          prevBottom <= ent.y + 12 &&
+          player.y + player.size >= ent.y &&
+          player.x + player.size - 6 > ent.x &&
+          player.x + 6 < ent.x + ent.w;
+
+        if (landsOnTop) {
+          player.y = ent.y - player.size;
+          player.vy = 0;
+          player.grounded = true;
+          player.airJumpsLeft = 1;
+          player.rotation = Math.round(player.rotation / (Math.PI * 0.5)) * (Math.PI * 0.5);
+          if (!wasGrounded) {
+            player.squashX = 1.2;
+            player.squashY = 0.82;
+            spawnBurst(player.x + player.size * 0.5, player.y + player.size, '#b8683a', 5);
+          }
+        } else if (rectsOverlap(px, py, pw, ph, ent.x + 3, ent.y + 4, ent.w - 6, ent.h - 4)) {
+          triggerCrash();
+          return;
+        }
+      } else if (ent.kind === 'spring') {
+        if (rectsOverlap(px, py, pw, ph, ent.x + 2, ent.y + 2, ent.w - 4, ent.h - 2)) {
+          player.y = ent.y - player.size;
+          player.vy = SPRING_VEL;
+          player.grounded = false;
+          player.airJumpsLeft = 1;
+          player.squashX = 0.76;
+          player.squashY = 1.28;
+          score += 25;
+          spawnBurst(ent.x + ent.w * 0.5, ent.y, '#f7cf4c', 11);
+          sfxSpring();
+          syncHud();
+        }
+      } else if (ent.kind === 'orb') {
+        if (!ent.collected && rectsOverlap(player.x, player.y, player.size, player.size, ent.x - 4, ent.y - 4, ent.w + 8, ent.h + 8)) {
+          ent.collected = true;
+          player.airJumpsLeft = 1;
+          score += 30;
+          spawnBurst(ent.x + ent.w * 0.5, ent.y + ent.h * 0.5, '#f7cf4c', 9);
+          sfxPollen();
+          syncHud();
+        }
+      } else if (ent.kind === 'agave' || ent.kind === 'thorns' || ent.kind === 'saguaro') {
+        var ox = ent.x + 5;
+        var oy = ent.y + 5;
+        var ow = Math.max(8, ent.w - 10);
+        var oh = Math.max(8, ent.h - 10);
+        if (rectsOverlap(px, py, pw, ph, ox, oy, ow, oh)) {
+          triggerCrash();
+          return;
+        }
+      }
+    }
+
+    if (player.y + player.size >= groundY) {
+      player.y = groundY - player.size;
+      player.vy = 0;
+      player.grounded = true;
+      player.airJumpsLeft = 1;
+      player.rotation = Math.round(player.rotation / (Math.PI * 0.5)) * (Math.PI * 0.5);
+      if (!wasGrounded) {
+        player.squashX = 1.22;
+        player.squashY = 0.8;
+        spawnBurst(player.x + player.size * 0.5, groundY, '#b8860b', 6);
+      }
+    }
+
+    for (var pIdx = particles.length - 1; pIdx >= 0; pIdx--) {
+      var pt = particles[pIdx];
+      pt.x += pt.vx * dt;
+      pt.y += pt.vy * dt;
+      pt.vy += 520 * dt;
+      pt.life -= dt;
+      if (pt.life <= 0) particles.splice(pIdx, 1);
+    }
+
+    syncHud();
+  }
+
+  function drawAgave(ent) {
+    var x = Math.round(ent.x);
+    var y = Math.round(ent.y);
+    var w = Math.round(ent.w);
+    var h = Math.round(ent.h);
+    ctx.fillStyle = '#4f7d3e';
+    ctx.beginPath();
+    ctx.moveTo(x + Math.floor(w * 0.5), y);
+    ctx.lineTo(x + w, y + h);
+    ctx.lineTo(x, y + h);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = '#9ad17e';
+    ctx.fillRect(x + Math.floor(w * 0.5) - 2, y + 6, 4, Math.max(4, h - 10));
+    ctx.fillStyle = '#b8860b';
+    ctx.fillRect(x + Math.floor(w * 0.5) - 2, y, 4, 4);
+  }
+
+  function drawThorns(ent) {
+    var x = Math.round(ent.x);
+    var y = Math.round(ent.y);
+    var w = Math.round(ent.w);
+    var h = Math.round(ent.h);
+    ctx.fillStyle = '#2d4a2b';
+    ctx.fillRect(x, y + 6, w, h - 6);
+    ctx.fillStyle = '#b8860b';
+    for (var sx = x + 4; sx < x + w - 2; sx += 10) {
+      ctx.fillRect(sx, y, 3, 7);
+      ctx.fillRect(sx - 2, y + 4, 7, 3);
+    }
+  }
+
+  function drawSaguaro(ent) {
+    var x = Math.round(ent.x);
+    var y = Math.round(ent.y);
+    var w = Math.round(ent.w);
+    var h = Math.round(ent.h);
+    var trunkW = Math.max(10, Math.round(w * 0.45));
+    var trunkX = x + Math.floor((w - trunkW) * 0.5);
+
+    ctx.fillStyle = '#2d4a2b';
+    ctx.fillRect(trunkX, y, trunkW, h);
+    ctx.fillStyle = '#4f7d3e';
+    ctx.fillRect(trunkX + 2, y + 2, Math.max(3, trunkW - 5), h - 2);
+    ctx.fillStyle = '#2d4a2b';
+    ctx.fillRect(x, y + 12, trunkX - x + 2, 7);
+    ctx.fillRect(x, y + 4, 6, 15);
+    ctx.fillRect(trunkX + trunkW - 2, y + 18, x + w - (trunkX + trunkW) + 2, 7);
+    ctx.fillRect(x + w - 6, y + 10, 6, 15);
+    ctx.fillStyle = '#b8860b';
+    ctx.fillRect(trunkX + Math.floor(trunkW * 0.5) - 2, y - 4, 4, 4);
+  }
+
+  function drawPotPlatform(ent) {
+    var x = Math.round(ent.x);
+    var y = Math.round(ent.y);
+    var w = Math.round(ent.w);
+    var h = Math.round(ent.h);
+    ctx.fillStyle = '#b8683a';
+    ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = '#d48654';
+    ctx.fillRect(x, y, w, 5);
+    ctx.fillStyle = '#7d4422';
+    ctx.fillRect(x, y + h - 5, w, 5);
+    ctx.fillStyle = '#b8860b';
+    ctx.fillRect(x, y + 5, w, 2);
+  }
+
+  function drawSpringFlower(ent) {
+    var x = Math.round(ent.x);
+    var y = Math.round(ent.y);
+    var w = Math.round(ent.w);
+    var h = Math.round(ent.h);
+    ctx.fillStyle = '#d9534f';
+    ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = '#f7cf4c';
+    ctx.fillRect(x + 4, y - 3, w - 8, 5);
+  }
+
+  function drawPollenOrb(ent) {
+    if (ent.collected) return;
+    var cx = Math.round(ent.x + ent.w * 0.5);
+    var cy = Math.round(ent.y + ent.h * 0.5);
+    ctx.fillStyle = 'rgba(247, 207, 76, 0.28)';
+    ctx.fillRect(cx - 12, cy - 12, 24, 24);
+    ctx.fillStyle = '#f7cf4c';
+    ctx.fillRect(cx - 7, cy - 7, 14, 14);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(cx - 3, cy - 3, 6, 6);
+  }
+
+  function renderGame() {
+    if (!ctx) return;
+    ctx.imageSmoothingEnabled = false;
+    ctx.clearRect(0, 0, W, H);
+
+    ctx.fillStyle = '#1b2c1a';
+    ctx.fillRect(0, 0, W, groundY);
+    ctx.fillStyle = '#243a22';
+    ctx.fillRect(0, Math.round(groundY * 0.42), W, Math.round(groundY * 0.58));
+
+    var sunX = Math.round(W * 0.78);
+    var sunY = Math.round(groundY * 0.26);
+    ctx.fillStyle = 'rgba(184, 134, 11, 0.25)';
+    ctx.fillRect(sunX - 32, sunY - 32, 64, 64);
+    ctx.fillStyle = '#b8860b';
+    ctx.fillRect(sunX - 20, sunY - 20, 40, 40);
+    ctx.fillStyle = '#f7cf4c';
+    ctx.fillRect(sunX - 12, sunY - 12, 24, 24);
+
+    for (var b = 0; b < bgCacti.length; b++) {
+      var bgC = bgCacti[b];
+      var bx = Math.round(bgC.x);
+      var by = groundY - bgC.h;
+      ctx.fillStyle = bgC.layer < 0.5 ? '#1f331e' : '#294227';
+      ctx.fillRect(bx, by, 10, bgC.h);
+      if (bgC.arms) {
+        ctx.fillRect(bx - 8, by + 10, 8, 6);
+        ctx.fillRect(bx - 8, by + 4, 5, 12);
+        ctx.fillRect(bx + 10, by + 16, 8, 6);
+        ctx.fillRect(bx + 13, by + 10, 5, 12);
+      }
+    }
+
+    ctx.fillStyle = '#2d4a2b';
+    ctx.fillRect(0, groundY, W, GROUND_H);
+    ctx.fillStyle = '#b8860b';
+    ctx.fillRect(0, groundY, W, 3);
+
+    var tileStep = 32;
+    var offset = Math.floor(distancePx % tileStep);
+    ctx.fillStyle = '#4a6b3d';
+    for (var gx = -offset; gx < W + tileStep; gx += tileStep) {
+      ctx.fillRect(gx, groundY + 10, 14, 6);
+      ctx.fillRect(gx + 16, groundY + 24, 10, 5);
+    }
+
+    for (var i = 0; i < entities.length; i++) {
+      var ent = entities[i];
+      if (ent.kind === 'pot') drawPotPlatform(ent);
+      else if (ent.kind === 'agave') drawAgave(ent);
+      else if (ent.kind === 'thorns') drawThorns(ent);
+      else if (ent.kind === 'saguaro') drawSaguaro(ent);
+      else if (ent.kind === 'spring') drawSpringFlower(ent);
+      else if (ent.kind === 'orb') drawPollenOrb(ent);
+    }
+
+    for (var t = 0; t < player.trail.length; t++) {
+      var tr = player.trail[t];
+      ctx.fillStyle = 'rgba(154, 209, 126, 0.22)';
+      ctx.fillRect(Math.round(tr.x) - 8, Math.round(tr.y) - 8, 16, 16);
+    }
+
+    var pcx = player.x + player.size * 0.5;
+    var pcy = player.y + player.size * 0.5;
+    drawPixelGrid(SPRITE_CACTUS_RUNNER, pcx, pcy, 4, player.rotation, player.squashX, player.squashY);
+
+    for (var p = 0; p < particles.length; p++) {
+      var pt = particles[p];
+      ctx.fillStyle = pt.color;
+      ctx.fillRect(Math.round(pt.x), Math.round(pt.y), pt.size, pt.size);
+    }
+  }
+
+  function loop(now) {
+    if (!lastFrameTime) lastFrameTime = now;
+    var dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+    lastFrameTime = now;
+
+    if (phase === 'playing') {
+      updateSimulation(dt);
+    }
+    renderGame();
+
+    if (phase === 'playing') {
+      rafId = requestAnimationFrame(loop);
+    } else {
+      rafId = null;
+    }
+  }
+
+  // ==================== CONTRÔLES CLAVIER & SOURIS / TACTILE ====================
+  function handleJumpPress() {
+    if (phase === 'playing') {
+      jumpHeld = true;
+      jumpBufferTimer = 0.12;
+      performJump();
+    }
+  }
+
+  function handleJumpRelease() {
+    jumpHeld = false;
+  }
+
+  window.addEventListener('keydown', function (e) {
+    if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+      if (phase === 'playing') {
+        e.preventDefault();
+        if (!e.repeat) handleJumpPress();
+      } else if (phase === 'gameover' && !e.repeat) {
+        e.preventDefault();
+        startRun();
+      }
+    }
+  });
+
+  window.addEventListener('keyup', function (e) {
+    if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+      handleJumpRelease();
+    }
+  });
+
+  if (canvas) {
+    canvas.addEventListener('pointerdown', function (e) {
+      if (phase === 'playing') {
+        e.preventDefault();
+        handleJumpPress();
+      }
+    });
+  }
+
+  window.addEventListener('pointerup', handleJumpRelease);
+  window.addEventListener('pointercancel', handleJumpRelease);
+
+  if (playTopBtn) playTopBtn.addEventListener('click', startRun);
+  if (overlayPlayBtn) overlayPlayBtn.addEventListener('click', startRun);
+
+  window.addEventListener('resize', resizeCanvas);
+  window.addEventListener('pagehide', stopMusic);
+
+  // ==================== INITIALISATION ====================
+  soundEnabled = loadSoundPref();
+  syncSoundBtn();
+  syncFullscreenBtn();
+  renderTop3();
+  syncHud();
+  resizeCanvas();
+})();
+</script>
+
+</body>
+</html>

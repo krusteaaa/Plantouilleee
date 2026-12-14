@@ -1,1 +1,888 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light">
+<title>Borne d'arcade — Cactus-Dash X</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
 
+  :root {
+    color-scheme: light;
+    --cd: #2d4a2b;
+    --ch: #4a6b3d;
+    --bg: #ffffff;
+    --f: rgba(45, 74, 43, 0.4);
+    --bronze: #b8860b;
+    --hairline: rgba(45, 74, 43, 0.16);
+  }
+
+  * { -webkit-tap-highlight-color: transparent; }
+  *:focus, *:focus-visible { outline: none; }
+
+  body {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: #0d120a;
+    color: var(--cd);
+    min-height: 100vh;
+    padding: 2rem 1rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow-x: hidden;
+  }
+
+  /* ===================== BORNE D'ARCADE ANNÉES 90 ===================== */
+  .cabinet {
+    width: 100%;
+    max-width: 760px;
+    background: linear-gradient(180deg, #2a1a0a 0%, #1a0f05 45%, #0e0803 100%);
+    border: 4px solid #4a2a10;
+    border-radius: 18px 18px 8px 8px;
+    box-shadow:
+      0 0 0 3px #0a0502,
+      0 20px 60px rgba(0, 0, 0, 0.8),
+      inset 0 0 80px rgba(0, 0, 0, 0.7);
+    padding: 1.5rem 1.5rem 1.75rem;
+    position: relative;
+  }
+
+  .cabinet::before {
+    content: "";
+    position: absolute;
+    inset: -3px;
+    border-radius: 20px 20px 10px 10px;
+    background: linear-gradient(135deg, rgba(184, 134, 11, 0.35), transparent 40%, transparent 60%, rgba(184, 134, 11, 0.2));
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Marquee néon */
+  .marquee {
+    position: relative;
+    z-index: 1;
+    background: #0a1208;
+    border: 2px solid #1e3319;
+    border-radius: 10px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.25rem;
+    text-align: center;
+    box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.85), 0 0 22px rgba(154, 209, 126, 0.18);
+  }
+
+  .marquee-title {
+    font-family: "Courier New", Courier, monospace;
+    font-weight: 700;
+    font-size: clamp(1.4rem, 4.5vw, 2.2rem);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #f7cf4c;
+    text-shadow:
+      0 0 6px rgba(247, 207, 76, 0.9),
+      0 0 16px rgba(247, 207, 76, 0.6),
+      0 0 28px rgba(184, 134, 11, 0.5);
+    animation: neon-flicker 3.2s infinite alternate;
+  }
+
+  .marquee-sub {
+    font-family: "Courier New", Courier, monospace;
+    font-size: 0.78rem;
+    letter-spacing: 0.18em;
+    color: #9ad17e;
+    margin-top: 0.35rem;
+    text-shadow: 0 0 6px rgba(154, 209, 126, 0.55);
+  }
+
+  @keyframes neon-flicker {
+    0%, 92%, 100% { opacity: 1; }
+    93% { opacity: 0.72; }
+    94% { opacity: 1; }
+    96% { opacity: 0.82; }
+    97% { opacity: 1; }
+  }
+
+  /* Écran CRT */
+  .crt {
+    position: relative;
+    z-index: 1;
+    background: #000;
+    border: 6px solid #1e3319;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow:
+      inset 0 0 60px rgba(0, 0, 0, 0.9),
+      0 0 30px rgba(154, 209, 126, 0.12);
+  }
+
+  .crt::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.22) 0px,
+        rgba(0, 0, 0, 0.22) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+    z-index: 5;
+    mix-blend-mode: multiply;
+  }
+
+  .crt::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.55) 100%);
+    z-index: 4;
+  }
+
+  .hud {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    padding: 0.55rem 0.85rem;
+    background: #0a1208;
+    border-bottom: 2px solid #1e3319;
+    font-family: "Courier New", Courier, monospace;
+    font-size: 0.82rem;
+    letter-spacing: 0.06em;
+    color: #9ad17e;
+    text-shadow: 0 0 5px rgba(154, 209, 126, 0.5);
+    position: relative;
+    z-index: 6;
+  }
+
+  .hud span { color: #f7cf4c; }
+
+  .game-stage {
+    position: relative;
+    width: 100%;
+    height: 440px;
+    touch-action: none;
+  }
+
+  #dashCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    cursor: pointer;
+  }
+
+  .game-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 1.5rem;
+    background: rgba(10, 18, 8, 0.92);
+    gap: 0.65rem;
+    z-index: 7;
+  }
+
+  .game-overlay[hidden] { display: none; }
+
+  .overlay-title {
+    font-family: "Courier New", Courier, monospace;
+    font-weight: 700;
+    font-size: clamp(1.4rem, 4vw, 2rem);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #f7cf4c;
+    text-shadow: 0 0 12px rgba(247, 207, 76, 0.7);
+  }
+
+  .overlay-desc {
+    font-family: "Inter", sans-serif;
+    font-size: 0.82rem;
+    line-height: 1.55;
+    color: #9ad17e;
+    max-width: 540px;
+  }
+
+  .overlay-final-score {
+    font-family: "Courier New", Courier, monospace;
+    font-size: 1.15rem;
+    color: #f7cf4c;
+    letter-spacing: 0.06em;
+  }
+
+  .overlay-play-btn {
+    margin-top: 0.35rem;
+    background: #2d4a2b;
+    color: #ffffff;
+    border: none;
+    padding: 0.6rem 1.8rem;
+    font-family: "Courier New", Courier, monospace;
+    font-weight: 700;
+    font-size: 1.05rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #1e3319;
+    transition: background-color 0.25s ease, transform 0.1s ease;
+  }
+
+  .overlay-play-btn:hover { background: #4a6b3d; }
+  .overlay-play-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #1e3319; }
+
+  /* Panneau de contrôle sous l'écran */
+  .control-deck {
+    position: relative;
+    z-index: 1;
+    margin-top: 1.25rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding: 1rem 1.15rem;
+    background: linear-gradient(180deg, #1a0f05, #120a03);
+    border: 2px solid #4a2a10;
+    border-radius: 10px;
+    box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.7);
+  }
+
+  .deck-left, .deck-right {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    flex-wrap: wrap;
+  }
+
+  .deck-btn {
+    background: #2a1a0a;
+    color: #f7cf4c;
+    border: 2px solid #4a2a10;
+    padding: 0.55rem 1.1rem;
+    font-family: "Courier New", Courier, monospace;
+    font-weight: 700;
+    font-size: 0.85rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 6px;
+    box-shadow: 0 4px 0 #0a0502;
+    transition: background-color 0.2s ease, transform 0.1s ease, color 0.2s ease;
+  }
+
+  .deck-btn:hover { background: #3a2410; color: #ffffff; }
+  .deck-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #0a0502; }
+  .deck-btn.is-muted { color: #6b4a1a; }
+
+  .deck-btn.is-primary {
+    background: #2d4a2b;
+    color: #ffffff;
+    border-color: #1e3319;
+    box-shadow: 0 4px 0 #1e3319;
+  }
+
+  .deck-btn.is-primary:hover { background: #4a6b3d; }
+
+  .joystick-hint {
+    font-family: "Courier New", Courier, monospace;
+    font-size: 0.72rem;
+    color: #9ad17e;
+    letter-spacing: 0.05em;
+    opacity: 0.85;
+  }
+
+  /* Tableau des scores intégré en bas de borne */
+  .arcade-scores-panel {
+    position: relative;
+    z-index: 1;
+    margin-top: 1.25rem;
+    background: #0a1208;
+    border: 2px solid #1e3319;
+    border-radius: 10px;
+    padding: 0.85rem 1rem;
+    box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.85);
+  }
+
+  .arcade-scores-title {
+    font-family: "Courier New", Courier, monospace;
+    font-size: 0.78rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #b8860b;
+    margin-bottom: 0.55rem;
+    text-shadow: 0 0 6px rgba(184, 134, 11, 0.5);
+  }
+
+  .arcade-scores-list {
+    font-family: "Courier New", Courier, monospace;
+    font-size: 0.86rem;
+    line-height: 1.6;
+    color: #9ad17e;
+    text-shadow: 0 0 6px rgba(154, 209, 126, 0.5);
+    letter-spacing: 0.04em;
+    white-space: pre;
+    overflow-x: auto;
+  }
+
+  .arcade-scores-list .is-top { color: #f7cf4c; text-shadow: 0 0 8px rgba(247, 207, 76, 0.75); }
+
+  .back-link {
+    position: relative;
+    z-index: 1;
+    margin-top: 1.25rem;
+    text-align: center;
+  }
+
+  .back-link a {
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: italic;
+    font-size: 1.05rem;
+    color: #9ad17e;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    transition: color 0.25s ease;
+  }
+
+  .back-link a:hover { color: #f7cf4c; }
+
+  /* ===================== RESPONSIVE ===================== */
+  @media (max-width: 640px) {
+    body { padding: 1rem 0.5rem; }
+    .cabinet { padding: 1rem 0.85rem 1.25rem; border-radius: 12px 12px 6px 6px; }
+    .game-stage { height: 340px; }
+    .control-deck { padding: 0.85rem 0.75rem; }
+    .deck-btn { padding: 0.45rem 0.85rem; font-size: 0.75rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .marquee-title { animation: none; }
+    .deck-btn, .overlay-play-btn { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cabinet">
+
+  <!-- Marquee néon -->
+  <div class="marquee">
+    <div class="marquee-title">Cactus-Dash X</div>
+    <div class="marquee-sub">★ ARCADE EDITION ★ INSERT COIN ★</div>
+  </div>
+
+  <!-- Écran CRT -->
+  <div class="crt">
+    <div class="hud">
+      <span>SCORE : <span id="hudScore">0</span></span>
+      <span>PROGRESSION : <span id="hudProgress">0%</span></span>
+      <span>DISTANCE : <span id="hudDistance">0m</span></span>
+    </div>
+
+    <div class="game-stage" id="gameStage">
+      <canvas id="dashCanvas"></canvas>
+
+      <div class="game-overlay" id="gameOverlay">
+        <h3 class="overlay-title" id="overlayTitle">Cactus-Dash X</h3>
+        <p class="overlay-desc" id="overlayDesc">Course rythmique en pixel-art au cœur du désert botanique. Appuyez sur Espace, Flèche Haut, W ou cliquez/touchez le cadre pour sauter, effectuer un double saut aérien, rebondir sur les fleurs-ressorts et capter les orbes de pollen dorés. Atterrissez sur les blocs en terre cuite et esquivez pointes d’agave, ronces et colonnes de saguaro.</p>
+        <p class="overlay-final-score" id="overlayFinalScore" hidden></p>
+        <button type="button" class="overlay-play-btn" id="overlayPlayBtn">▶ Jouer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Panneau de contrôle -->
+  <div class="control-deck">
+    <div class="deck-left">
+      <button type="button" class="deck-btn is-primary" id="playTopBtn">▶ Jouer</button>
+      <button type="button" class="deck-btn" id="fullscreenBtn" aria-pressed="false">Plein écran</button>
+    </div>
+    <div class="deck-right">
+      <button type="button" class="deck-btn" id="soundBtn" aria-pressed="false">Son : Activé</button>
+      <span class="joystick-hint">ESPACE / ↑ / W / CLIC</span>
+    </div>
+  </div>
+
+  <!-- Tableau des scores arcade -->
+  <div class="arcade-scores-panel">
+    <div class="arcade-scores-title">High Scores</div>
+    <div class="arcade-scores-list" id="arcadeScoresList" aria-live="polite"></div>
+  </div>
+
+  <div class="back-link">
+    <a href="hunterx.html">← Retour à Cactus-Dash X</a>
+  </div>
+
+</div>
+
+<script>
+// ==================== CACTUS-DASH X (GEOMETRY DASH EDITION) ====================
+(function () {
+  var TOP3_KEY = 'plantouille_hunterx_top3_v1';
+  var SOUND_KEY = 'plantouille_hunterx_sound_v1';
+
+  var DEFAULT_TOP3 = [
+    { score: 1450, pct: 84, meters: 320 },
+    { score: 820, pct: 52, meters: 195 },
+    { score: 390, pct: 28, meters: 98 }
+  ];
+
+  var hudScoreEl = document.getElementById('hudScore');
+  var hudProgressEl = document.getElementById('hudProgress');
+  var hudDistanceEl = document.getElementById('hudDistance');
+  var arcadeScoresListEl = document.getElementById('arcadeScoresList');
+
+  var playTopBtn = document.getElementById('playTopBtn');
+  var fullscreenBtn = document.getElementById('fullscreenBtn');
+  var soundBtn = document.getElementById('soundBtn');
+
+  var gameStage = document.getElementById('gameStage');
+  var canvas = document.getElementById('dashCanvas');
+  var ctx = canvas ? canvas.getContext('2d') : null;
+
+  var overlayEl = document.getElementById('gameOverlay');
+  var overlayTitleEl = document.getElementById('overlayTitle');
+  var overlayDescEl = document.getElementById('overlayDesc');
+  var overlayFinalScoreEl = document.getElementById('overlayFinalScore');
+  var overlayPlayBtn = document.getElementById('overlayPlayBtn');
+
+  // ==================== BANDE SON CHIPTUNE 16-BIT RYTHMIQUE ====================
+  var STEP_MS = 109;
+  var MELODY = [
+    659.25, 0, 783.99, 987.77, 1318.51, 0, 1174.66, 987.77,
+    880.00, 0, 1046.50, 1174.66, 1318.51, 1046.50, 880.00, 783.99,
+    783.99, 0, 987.77, 1174.66, 1567.98, 0, 1318.51, 1174.66,
+    987.77, 880.00, 783.99, 659.25, 783.99, 0, 659.25, 0,
+    659.25, 0, 880.00, 1046.50, 1318.51, 1567.98, 1318.51, 1046.50,
+    987.77, 0, 1174.66, 1318.51, 1479.98, 1318.51, 1174.66, 987.77,
+    880.00, 0, 1046.50, 1318.51, 1174.66, 987.77, 880.00, 783.99,
+    659.25, 783.99, 987.77, 783.99, 659.25, 0, 659.25, 0
+  ];
+
+  var BASS = [
+    164.81, 164.81, 329.63, 164.81, 196.00, 196.00, 392.00, 196.00,
+    220.00, 220.00, 440.00, 220.00, 196.00, 196.00, 392.00, 196.00,
+    196.00, 196.00, 392.00, 196.00, 246.94, 246.94, 493.88, 246.94,
+    164.81, 164.81, 329.63, 164.81, 146.83, 146.83, 293.66, 146.83,
+    164.81, 164.81, 329.63, 164.81, 220.00, 220.00, 440.00, 220.00,
+    246.94, 246.94, 493.88, 246.94, 293.66, 293.66, 587.33, 293.66,
+    220.00, 220.00, 440.00, 220.00, 196.00, 196.00, 392.00, 196.00,
+    164.81, 164.81, 329.63, 164.81, 164.81, 0, 164.81, 0
+  ];
+
+  var ARP = [
+    329.63, 392.00, 493.88, 659.25,
+    349.23, 440.00, 523.25, 698.46,
+    392.00, 493.88, 587.33, 783.99,
+    329.63, 392.00, 493.88, 659.25
+  ];
+
+  var audioCtx = null;
+  var noiseBuffer = null;
+  var soundEnabled = true;
+  var musicTimer = null;
+  var musicStep = 0;
+  var phase = 'idle'; // 'idle' | 'playing' | 'gameover'
+
+  function loadSoundPref() {
+    try {
+      var v = localStorage.getItem(SOUND_KEY);
+      if (v === '0' || v === 'false') return false;
+      return true;
+    } catch (e) { return true; }
+  }
+
+  function saveSoundPref() {
+    try { localStorage.setItem(SOUND_KEY, soundEnabled ? '1' : '0'); } catch (e) {}
+  }
+
+  function syncSoundBtn() {
+    if (!soundBtn) return;
+    soundBtn.textContent = soundEnabled ? 'Son : Activé' : 'Son : Coupé';
+    soundBtn.setAttribute('aria-pressed', soundEnabled ? 'false' : 'true');
+    soundBtn.classList.toggle('is-muted', !soundEnabled);
+  }
+
+  function ensureAudio() {
+    if (!soundEnabled) return null;
+    try {
+      var Ctor = window.AudioContext || window.webkitAudioContext;
+      if (!Ctor) return null;
+      if (!audioCtx) audioCtx = new Ctor();
+      if (audioCtx.state === 'suspended') { audioCtx.resume().catch(function () {}); }
+      if (!noiseBuffer && audioCtx) {
+        var len = Math.floor(audioCtx.sampleRate * 0.2);
+        noiseBuffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+        var data = noiseBuffer.getChannelData(0);
+        for (var i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+      }
+      return audioCtx;
+    } catch (e) { return null; }
+  }
+
+  function playNote(freq, dur, type, vol, sweepTo) {
+    if (!soundEnabled || !freq || freq <= 0) return;
+    var ac = ensureAudio();
+    if (!ac) return;
+    try {
+      var now = ac.currentTime;
+      var osc = ac.createOscillator();
+      var gain = ac.createGain();
+      osc.type = type || 'square';
+      osc.frequency.setValueAtTime(freq, now);
+      if (sweepTo && sweepTo > 0) osc.frequency.exponentialRampToValueAtTime(sweepTo, now + dur);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(vol || 0.02, now + 0.005);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(gain);
+      gain.connect(ac.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.02);
+    } catch (e) {}
+  }
+
+  function playPercussion(stepIdx) {
+    if (!soundEnabled) return;
+    var ac = ensureAudio();
+    if (!ac) return;
+    try {
+      var now = ac.currentTime;
+      if (stepIdx % 4 === 0) {
+        var kick = ac.createOscillator();
+        var kg = ac.createGain();
+        kick.type = 'sine';
+        kick.frequency.setValueAtTime(145, now);
+        kick.frequency.exponentialRampToValueAtTime(42, now + 0.08);
+        kg.gain.setValueAtTime(0.045, now);
+        kg.gain.exponentialRampToValueAtTime(0.0001, now + 0.085);
+        kick.connect(kg);
+        kg.connect(ac.destination);
+        kick.start(now);
+        kick.stop(now + 0.09);
+      }
+      if (stepIdx % 8 === 4 && noiseBuffer) {
+        var sn = ac.createBufferSource();
+        sn.buffer = noiseBuffer;
+        var bp = ac.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(1950, now);
+        var sg = ac.createGain();
+        sg.gain.setValueAtTime(0.02, now);
+        sg.gain.exponentialRampToValueAtTime(0.0001, now + 0.06);
+        sn.connect(bp);
+        bp.connect(sg);
+        sg.connect(ac.destination);
+        sn.start(now);
+        sn.stop(now + 0.065);
+      }
+      if (stepIdx % 2 === 0 && noiseBuffer) {
+        var hh = ac.createBufferSource();
+        hh.buffer = noiseBuffer;
+        var hp = ac.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.setValueAtTime(7400, now);
+        var hg = ac.createGain();
+        hg.gain.setValueAtTime(0.009, now);
+        hg.gain.exponentialRampToValueAtTime(0.0001, now + 0.025);
+        hh.connect(hp);
+        hp.connect(hg);
+        hg.connect(ac.destination);
+        hh.start(now);
+        hh.stop(now + 0.03);
+      }
+    } catch (e) {}
+  }
+
+  function stopMusic() {
+    if (musicTimer !== null) { clearTimeout(musicTimer); musicTimer = null; }
+  }
+
+  function tickMusic() {
+    stopMusic();
+    if (!soundEnabled || phase !== 'playing') return;
+    var idx = musicStep % MELODY.length;
+    var note = MELODY[idx];
+    var bass = BASS[idx];
+    var arp = ARP[idx % ARP.length];
+    var gate = (STEP_MS / 1000) * 0.85;
+    if (note > 0) playNote(note, gate, 'square', 0.015, 0);
+    if (bass > 0) playNote(bass, gate * 1.15, 'triangle', 0.026, 0);
+    if (idx % 2 === 1 && arp > 0) playNote(arp, gate * 0.65, 'triangle', 0.009, 0);
+    playPercussion(idx);
+    musicStep++;
+    musicTimer = setTimeout(tickMusic, STEP_MS);
+  }
+
+  function startMusic() {
+    if (!soundEnabled || phase !== 'playing') return;
+    ensureAudio();
+    musicStep = 0;
+    tickMusic();
+  }
+
+  function sfxJump(isAirJump) {
+    if (isAirJump) playNote(587.33, 0.085, 'square', 0.022, 987.77);
+    else playNote(440, 0.09, 'square', 0.024, 783.99);
+  }
+
+  function sfxSpring() { playNote(523.25, 0.14, 'triangle', 0.03, 1318.51); }
+  function sfxPollen() { playNote(987.77, 0.07, 'square', 0.02, 1318.51); }
+  function sfxCrash() {
+    stopMusic();
+    playNote(240, 0.16, 'sawtooth', 0.032, 78);
+    setTimeout(function () { playNote(135, 0.24, 'square', 0.028, 52); }, 75);
+  }
+  function sfxTop3Fanfare() {
+    var notes = [659.25, 783.99, 987.77, 1318.51, 1567.98];
+    for (var i = 0; i < notes.length; i++) {
+      (function (f, k) {
+        setTimeout(function () { playNote(f, 0.1, 'square', 0.024, 0); }, k * 60);
+      })(notes[i], i);
+    }
+  }
+
+  // ==================== TOP 3 SCORES ====================
+  function loadTop3() {
+    try {
+      var raw = localStorage.getItem(TOP3_KEY);
+      if (raw !== null) {
+        var parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length) {
+          return parsed
+            .filter(function (item) { return item && typeof item.score === 'number' && isFinite(item.score); })
+            .sort(function (a, b) { return b.score - a.score; })
+            .slice(0, 3);
+        }
+      }
+      localStorage.setItem(TOP3_KEY, JSON.stringify(DEFAULT_TOP3));
+      return DEFAULT_TOP3.slice();
+    } catch (e) { return DEFAULT_TOP3.slice(); }
+  }
+
+  function saveTop3(list) {
+    try { localStorage.setItem(TOP3_KEY, JSON.stringify(list.slice(0, 3))); } catch (e) {}
+  }
+
+  var top3 = loadTop3();
+
+  function renderTop3() {
+    if (!arcadeScoresListEl) return;
+    function pad(str, len) {
+      str = String(str);
+      while (str.length < len) str = ' ' + str;
+      return str;
+    }
+    var html = '<span style="color:#4f7d3e">RANK  SCORE   PCT   DIST</span>\n';
+    for (var i = 0; i < 3; i++) {
+      var entry = top3[i];
+      if (entry) {
+        html += '<span' + (i === 0 ? ' class="is-top"' : '') + '>#' + (i + 1) + '   ' +
+          pad(Math.floor(entry.score), 5) + '   ' +
+          pad((entry.pct || 0) + '%', 4) + '   ' +
+          pad((entry.meters || 0) + 'm', 5) + '</span>\n';
+      } else {
+        html += '<span>#' + (i + 1) + '       0     0%     0m</span>\n';
+      }
+    }
+    arcadeScoresListEl.innerHTML = html;
+  }
+
+  function recordScore(pts, pctVal, metersVal) {
+    var clean = Math.max(0, Math.floor(pts || 0));
+    if (clean <= 0) return false;
+    var prevThird = top3.length >= 3 ? top3[2].score : 0;
+    top3.push({
+      score: clean,
+      pct: Math.min(100, Math.max(1, Math.floor(pctVal || 1))),
+      meters: Math.max(1, Math.floor(metersVal || 1))
+    });
+    top3.sort(function (a, b) { return b.score - a.score; });
+    top3 = top3.slice(0, 3);
+    saveTop3(top3);
+    renderTop3();
+    return clean > prevThird;
+  }
+
+  // ==================== PLEIN ÉCRAN & SON ====================
+  function getFsElement() {
+    return document.fullscreenElement || document.webkitFullscreenElement || null;
+  }
+
+  function syncFullscreenBtn() {
+    if (!fullscreenBtn) return;
+    var isFs = getFsElement() === document.documentElement;
+    fullscreenBtn.textContent = isFs ? 'Quitter plein écran' : 'Plein écran';
+    fullscreenBtn.setAttribute('aria-pressed', isFs ? 'true' : 'false');
+  }
+
+  function toggleFullscreen() {
+    if (getFsElement() !== document.documentElement) {
+      var req = document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen;
+      if (req) req.call(document.documentElement).catch(function () {});
+    } else {
+      var exit = document.exitFullscreen || document.webkitExitFullscreen;
+      if (exit) exit.call(document).catch(function () {});
+    }
+  }
+
+  if (fullscreenBtn) fullscreenBtn.addEventListener('click', toggleFullscreen);
+  document.addEventListener('fullscreenchange', function () { syncFullscreenBtn(); resizeCanvas(); });
+  document.addEventListener('webkitfullscreenchange', function () { syncFullscreenBtn(); resizeCanvas(); });
+
+  if (soundBtn) {
+    soundBtn.addEventListener('click', function () {
+      soundEnabled = !soundEnabled;
+      saveSoundPref();
+      syncSoundBtn();
+      if (soundEnabled) {
+        ensureAudio();
+        playNote(659.25, 0.08, 'square', 0.02, 0);
+        if (phase === 'playing') tickMusic();
+      } else {
+        stopMusic();
+      }
+    });
+  }
+
+  // ==================== SPRITES PIXEL-ART CACTUS ====================
+  var PIXEL_COLORS = {
+    'G': '#2d4a2b', 'M': '#4f7d3e', 'H': '#9ad17e',
+    'B': '#b8860b', 'Y': '#f7cf4c', 'T': '#b8683a',
+    'D': '#7d4422', 'R': '#d9534f'
+  };
+
+  var SPRITE_CACTUS_RUNNER = [
+    '..B..B..',
+    '.GMMMG..',
+    'BMMHHMMB',
+    'MMGGGGMM',
+    'MMG..GMM',
+    'BMM..MMB',
+    '.GMMMG..',
+    '..B..B..'
+  ];
+
+  function drawPixelGrid(grid, cx, cy, px, angle, scaleX, scaleY) {
+    if (!ctx || !grid || !grid.length) return;
+    var rows = grid.length;
+    var cols = grid[0].length;
+    ctx.save();
+    ctx.translate(Math.round(cx), Math.round(cy));
+    if (angle) ctx.rotate(angle);
+    if (scaleX || scaleY) ctx.scale(scaleX || 1, scaleY || 1);
+    var ox = -Math.floor((cols * px) / 2);
+    var oy = -Math.floor((rows * px) / 2);
+    for (var r = 0; r < rows; r++) {
+      var line = grid[r];
+      for (var c = 0; c < line.length; c++) {
+        var ch = line[c];
+        if (ch === '.') continue;
+        ctx.fillStyle = PIXEL_COLORS[ch] || '#2d4a2b';
+        ctx.fillRect(ox + c * px, oy + r * px, px, px);
+      }
+    }
+    ctx.restore();
+  }
+
+  // ==================== MOTEUR CACTUS-DASH X ====================
+  var W = 760;
+  var H = 440;
+  var GROUND_H = 68;
+  var groundY = H - GROUND_H;
+
+  var RUN_LENGTH = 9600;
+  var BASE_SPEED = 315;
+  var GRAVITY = 2150;
+  var JUMP_VEL = -650;
+  var DOUBLE_JUMP_VEL = -575;
+  var SPRING_VEL = -860;
+  var ORB_VEL = -630;
+
+  var score = 0;
+  var distancePx = 0;
+  var scrollSpeed = BASE_SPEED;
+  var nextSpawnX = 620;
+  var jumpHeld = false;
+  var jumpBufferTimer = 0;
+
+  var lastFrameTime = null;
+  var rafId = null;
+
+  var player = {
+    x: 118, y: 0, size: 32, vy: 0,
+    grounded: false, airJumpsLeft: 1,
+    rotation: 0, squashX: 1, squashY: 1, trail: []
+  };
+
+  var entities = [];
+  var particles = [];
+  var bgCacti = [];
+
+  function initBgCacti() {
+    bgCacti = [];
+    for (var i = 0; i < 12; i++) {
+      bgCacti.push({
+        x: i * 95 + Math.floor(Math.random() * 40),
+        h: 34 + Math.floor(Math.random() * 44),
+        arms: Math.random() < 0.75,
+        layer: i % 2 === 0 ? 0.35 : 0.62
+      });
+    }
+  }
+
+  function resizeCanvas() {
+    if (!canvas || !ctx || !gameStage) return;
+    var rect = gameStage.getBoundingClientRect();
+    W = Math.max(300, Math.floor(rect.width));
+    H = Math.max(260, Math.floor(rect.height));
+    GROUND_H = Math.max(54, Math.min(76, Math.round(H * 0.16)));
+    groundY = H - GROUND_H;
+
+    canvas.width = W;
+    canvas.height = H;
+    ctx.imageSmoothingEnabled = false;
+
+    player.x = Math.max(68, Math.min(148, Math.round(W * 0.16)));
+    if (phase === 'idle') {
+      player.y = groundY - player.size;
+      player.vy = 0;
+      player.grounded = true;
+    } else if (player.y > groundY - player.size) {
+      player.y = groundY - player.size;
+      player.vy = 0;
+      player.grounded = true;
+    }
+
+    initBgCacti();
+    renderGame();
+  }
+
+  function syncHud() {
+    var pct = Math.min(100, Math.floor((distancePx / RUN_LENGTH) * 100));
+    var meters = Math.floor(distancePx / 18);
+    if (hudScoreEl) hudScoreEl.textContent = String(Math.floor(score));
+    if (hudProgressEl) hudProgressEl.textContent = pct + '%';
+    if (hudDistanceEl) hudDistanceEl.textContent = meters + 'm';
+  }
+
+  function spawnBurst(x, y, color, count) {
+    for (var i = 0; i < count; i++) {
+      var ang = -Math.PI * Math.random();
+      var spd = 55 + Math.random() * 175;
+      particles.push({
+        x: x, y: y,
+        vx: Math.cos(ang) * spd + (Math.random() - 0.5) * 90,
+        vy: Math.sin(ang) * spd - 40,
+        size: Math.random() < 0.5 ? 5 : 3,
+        color: color,
+        life: 0.28 + Math.random() * 0.25

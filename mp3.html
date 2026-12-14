@@ -20,6 +20,7 @@
     --f: rgba(45, 74, 43, 0.4);
     --bronze: #b8860b;
     --hairline: rgba(45, 74, 43, 0.16);
+    --parchment: #faf8f2;
   }
 
   * { -webkit-tap-highlight-color: transparent; }
@@ -86,6 +87,7 @@
     will-change: transform;
   }
 
+  /* 8ème lettre 'l' de "Plantouille" en bronze */
   h1.wave-text .l-bronze {
     color: #b8860b;
     -webkit-text-fill-color: #b8860b;
@@ -237,17 +239,16 @@
     max-height: 600px;
     object-fit: contain;
     background: transparent;
-    mix-blend-mode: multiply;
   }
 
-  /* ===================== LECTEUR MP3 ===================== */
+  /* ===================== MP3 SECTION ===================== */
   .mp3-section {
     position: relative;
     z-index: 15;
     animation: fade-up 1s cubic-bezier(0.4, 0, 0.2, 1) 0.3s both;
   }
 
-  .mp3-header {
+  .mp3-head {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
@@ -272,233 +273,30 @@
     font-style: italic;
     font-size: 1.2rem;
     color: var(--f);
+    font-variant-numeric: tabular-nums;
   }
 
   .mp3-status span {
     color: var(--bronze);
   }
 
-  /* ----- Platine de lecture (Now Playing) ----- */
-  .now-playing {
+  .sub-block {
     padding-bottom: 1.85rem;
     border-bottom: 1px solid var(--hairline);
-    margin-bottom: 2rem;
+    margin-bottom: 1.85rem;
   }
 
-  .np-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 1rem;
-    flex-wrap: wrap;
-    margin-bottom: 0.35rem;
-  }
-
-  .np-kicker {
-    font-family: "Instrument Serif", Georgia, serif;
-    font-style: italic;
-    font-size: 1.15rem;
-    color: var(--bronze);
-  }
-
-  .np-genre-badge {
-    font-size: 0.78rem;
-    letter-spacing: 0.03em;
-    color: var(--f);
-  }
-
-  .np-title {
+  .sub-title {
     font-family: "Instrument Serif", Georgia, serif;
     font-style: italic;
     font-weight: 400;
-    font-size: clamp(1.65rem, 3.8vw, 2.35rem);
-    line-height: 1.15;
-    color: var(--cd);
-    margin-bottom: 0.25rem;
-    word-break: break-word;
-  }
-
-  .np-artist {
-    font-size: 0.85rem;
-    color: var(--ch);
-    margin-bottom: 1.25rem;
-  }
-
-  /* Barre de progression interactive */
-  .progress-wrap {
-    margin-bottom: 1.25rem;
-  }
-
-  .progress-bar {
-    position: relative;
-    width: 100%;
-    height: 16px;
-    display: flex;
-    align-items: center;
-    cursor: pointer;
-    touch-action: none;
-  }
-
-  .progress-track {
-    position: relative;
-    width: 100%;
-    height: 2px;
-    background: var(--hairline);
-  }
-
-  .progress-fill {
-    position: absolute;
-    left: 0;
-    top: 0;
-    height: 100%;
-    width: 0%;
-    background: var(--bronze);
-    pointer-events: none;
-  }
-
-  .progress-thumb {
-    position: absolute;
-    top: 50%;
-    left: 0%;
-    width: 9px;
-    height: 9px;
-    background: var(--cd);
-    transform: translate(-50%, -50%);
-    transition: background 0.2s ease, transform 0.2s ease;
-    pointer-events: none;
-  }
-
-  .progress-bar:hover .progress-thumb,
-  .progress-bar.is-dragging .progress-thumb {
-    background: var(--bronze);
-    transform: translate(-50%, -50%) scale(1.25);
-  }
-
-  .time-row {
-    display: flex;
-    justify-content: space-between;
-    font-size: 0.76rem;
-    color: var(--f);
-    font-variant-numeric: tabular-nums;
-    margin-top: 0.2rem;
-  }
-
-  /* Contrôles lecture & volume */
-  .controls-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 1.25rem;
-    flex-wrap: wrap;
-  }
-
-  .transport-controls {
-    display: flex;
-    align-items: baseline;
-    gap: 1.35rem;
-    flex-wrap: wrap;
-  }
-
-  .ctrl-btn {
-    background: none;
-    border: none;
-    padding: 0;
-    font-family: "Instrument Serif", Georgia, serif;
-    font-style: italic;
-    font-size: 1.25rem;
-    color: var(--cd);
-    cursor: pointer;
-    transition: color 0.25s ease;
-  }
-
-  .ctrl-btn:hover,
-  .ctrl-btn:focus {
-    color: var(--bronze);
-  }
-
-  .ctrl-btn.is-primary {
     font-size: 1.5rem;
-    text-decoration: underline;
-    text-underline-offset: 4px;
-    text-decoration-thickness: 1px;
-  }
-
-  .ctrl-btn.is-toggled {
-    color: var(--bronze);
-  }
-
-  .volume-controls {
-    display: flex;
-    align-items: center;
-    gap: 0.7rem;
-  }
-
-  .mute-btn {
-    background: none;
-    border: none;
-    padding: 0;
-    font-family: "Instrument Serif", Georgia, serif;
-    font-style: italic;
-    font-size: 1.1rem;
     color: var(--cd);
-    cursor: pointer;
-    transition: color 0.25s ease;
+    margin-bottom: 1.1rem;
   }
 
-  .mute-btn:hover {
-    color: var(--bronze);
-  }
-
-  .mute-btn.is-muted {
-    color: var(--bronze);
-    text-decoration: line-through;
-  }
-
-  .volume-slider {
-    -webkit-appearance: none;
-    appearance: none;
-    width: 96px;
-    height: 2px;
-    background: var(--hairline);
-    cursor: pointer;
-  }
-
-  .volume-slider::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    appearance: none;
-    width: 9px;
-    height: 9px;
-    background: var(--cd);
-    cursor: pointer;
-    border: none;
-  }
-
-  .volume-slider::-moz-range-thumb {
-    width: 9px;
-    height: 9px;
-    background: var(--cd);
-    cursor: pointer;
-    border: none;
-    border-radius: 0;
-  }
-
-  /* ----- Zone d'ajout multi-fichiers ----- */
-  .upload-section {
-    padding-bottom: 1.85rem;
-    border-bottom: 1px solid var(--hairline);
-    margin-bottom: 2rem;
-  }
-
-  .upload-heading {
-    font-family: "Instrument Serif", Georgia, serif;
-    font-style: italic;
-    font-weight: 400;
-    font-size: 1.45rem;
-    color: var(--cd);
-    margin-bottom: 1rem;
-  }
-
-  .upload-meta-grid {
+  /* ----- Formulaire d'import audio & métadonnées ----- */
+  .upload-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 1.25rem;
@@ -547,8 +345,9 @@
   }
 
   .drop-zone {
+    margin-top: 1.1rem;
     border: 1px dashed var(--hairline);
-    padding: 1.35rem 1rem;
+    padding: 1.3rem 1rem;
     text-align: center;
     cursor: pointer;
     transition: border-color 0.25s ease, background-color 0.25s ease;
@@ -579,8 +378,22 @@
     color: var(--f);
   }
 
+  .selected-audio-preview {
+    margin-top: 0.8rem;
+    font-size: 0.8rem;
+    color: var(--ch);
+  }
+
+  .upload-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 1.1rem;
+  }
+
   .upload-feedback {
-    margin-top: 0.65rem;
     font-family: "Instrument Serif", Georgia, serif;
     font-style: italic;
     font-size: 1.08rem;
@@ -588,137 +401,321 @@
     min-height: 1.3em;
   }
 
-  /* ----- Bibliothèque & Filtres ----- */
-  .library-toolbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    gap: 1.25rem;
-    flex-wrap: wrap;
-    padding-bottom: 1.15rem;
-    border-bottom: 1px solid var(--hairline);
-    margin-bottom: 1.5rem;
-  }
-
-  .library-search-wrap {
-    flex: 1 1 240px;
-  }
-
-  .library-filter-wrap {
-    flex: 0 1 220px;
-  }
-
-  .library-count {
-    font-family: "Instrument Serif", Georgia, serif;
-    font-style: italic;
-    font-size: 1.12rem;
-    color: var(--f);
-    white-space: nowrap;
-  }
-
-  .track-list {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .track-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 1rem;
-    padding: 1.05rem 0;
-    border-bottom: 1px solid var(--hairline);
-    cursor: pointer;
-    transition: color 0.25s ease;
-  }
-
-  .track-item:hover .track-title {
-    color: var(--ch);
-  }
-
-  .track-item.is-playing .track-title {
-    color: var(--bronze);
-  }
-
-  .track-item.is-playing .track-index {
-    color: var(--bronze);
-  }
-
-  .track-main {
-    display: flex;
-    align-items: baseline;
-    gap: 0.85rem;
-    min-width: 0;
-    flex: 1;
-  }
-
-  .track-index {
-    font-family: "Instrument Serif", Georgia, serif;
-    font-style: italic;
-    font-size: 1.15rem;
-    color: var(--f);
-    flex-shrink: 0;
-  }
-
-  .track-info {
-    min-width: 0;
-    flex: 1;
-  }
-
-  .track-title {
-    font-family: "Instrument Serif", Georgia, serif;
-    font-style: italic;
-    font-size: 1.45rem;
-    line-height: 1.2;
-    color: var(--cd);
-    word-break: break-word;
-    transition: color 0.25s ease;
-  }
-
-  .track-meta {
-    font-size: 0.78rem;
-    color: var(--f);
-    margin-top: 0.2rem;
-  }
-
-  .track-actions {
-    display: flex;
-    align-items: baseline;
-    gap: 1rem;
-    flex-shrink: 0;
-  }
-
-  .track-duration {
-    font-size: 0.78rem;
-    color: var(--f);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .track-delete-btn {
+  .action-link-btn {
     background: none;
     border: none;
     padding: 0;
     font-family: "Instrument Serif", Georgia, serif;
     font-style: italic;
-    font-size: 1.05rem;
+    font-size: 1.3rem;
+    color: var(--cd);
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    transition: color 0.25s ease;
+  }
+
+  .action-link-btn:hover,
+  .action-link-btn:focus {
+    color: var(--bronze);
+  }
+
+  /* ----- Filtres par genre & recherche ----- */
+  .genre-filter-bar {
+    display: flex;
+    align-items: baseline;
+    gap: 0.65rem 1.2rem;
+    flex-wrap: wrap;
+    padding-bottom: 1.1rem;
+    border-bottom: 1px solid var(--hairline);
+    margin-bottom: 1.25rem;
+  }
+
+  .genre-btn {
+    background: none;
+    border: none;
+    padding: 0;
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: italic;
+    font-size: 1.18rem;
     color: var(--f);
+    cursor: pointer;
+    transition: color 0.25s ease;
+  }
+
+  .genre-btn:hover,
+  .genre-btn:focus,
+  .genre-btn.is-active {
+    color: var(--cd);
+  }
+
+  .genre-btn.is-active {
+    color: var(--bronze);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-thickness: 1px;
+  }
+
+  .search-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1.25rem;
+    flex-wrap: wrap;
+  }
+
+  .search-field {
+    flex: 1 1 260px;
+  }
+
+  .result-label {
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: italic;
+    font-size: 1.12rem;
+    color: var(--f);
+  }
+
+  /* ----- Platine de lecture active ----- */
+  .deck-panel {
+    background: var(--parchment);
+    border: 1px solid var(--hairline);
+    padding: 1.5rem 1.65rem;
+    margin-bottom: 1.85rem;
+  }
+
+  .deck-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.35rem;
+  }
+
+  .deck-title {
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: italic;
+    font-size: 1.85rem;
+    line-height: 1.15;
+    color: var(--cd);
+  }
+
+  .deck-genre {
+    font-size: 0.78rem;
+    color: var(--bronze);
+    letter-spacing: 0.03em;
+  }
+
+  .deck-artist {
+    font-size: 0.86rem;
+    color: var(--f);
+    margin-bottom: 1.25rem;
+  }
+
+  .progress-row {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .time-readout {
+    font-size: 0.76rem;
+    color: var(--f);
+    font-variant-numeric: tabular-nums;
+    min-width: 38px;
+  }
+
+  .time-readout.is-right {
+    text-align: right;
+  }
+
+  .range-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    flex: 1;
+    height: 3px;
+    background: var(--hairline);
+    cursor: pointer;
+  }
+
+  .range-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--cd);
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+  }
+
+  .range-slider::-webkit-slider-thumb:hover {
+    background: var(--bronze);
+    transform: scale(1.15);
+  }
+
+  .range-slider::-moz-range-thumb {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: none;
+    background: var(--cd);
+    cursor: pointer;
+  }
+
+  .deck-controls-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  .transport-group {
+    display: flex;
+    align-items: baseline;
+    gap: 1.2rem;
+    flex-wrap: wrap;
+  }
+
+  .transport-btn {
+    background: none;
+    border: none;
+    padding: 0;
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: italic;
+    font-size: 1.25rem;
+    color: var(--cd);
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    transition: color 0.25s ease;
+  }
+
+  .transport-btn:hover,
+  .transport-btn:focus {
+    color: var(--bronze);
+  }
+
+  .transport-btn.is-primary {
+    font-size: 1.45rem;
+    color: var(--cd);
+  }
+
+  .transport-btn.is-active-state {
+    color: var(--bronze);
+  }
+
+  .volume-group {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  .volume-slider {
+    width: 96px;
+  }
+
+  /* ----- Liste des pistes ----- */
+  .tracklist {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+  }
+
+  .track-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    flex-wrap: wrap;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .track-row:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  .track-main {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    flex: 1 1 320px;
+  }
+
+  .track-title-btn {
+    background: none;
+    border: none;
+    padding: 0;
+    text-align: left;
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: italic;
+    font-size: 1.5rem;
+    line-height: 1.15;
+    color: var(--cd);
+    cursor: pointer;
+    transition: color 0.25s ease;
+  }
+
+  .track-title-btn:hover,
+  .track-title-btn:focus {
+    color: var(--ch);
+  }
+
+  .track-row.is-current .track-title-btn {
+    color: var(--bronze);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .track-meta {
+    font-size: 0.78rem;
+    color: var(--f);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .track-meta .track-genre-span {
+    color: var(--bronze);
+  }
+
+  .track-actions {
+    display: flex;
+    align-items: baseline;
+    gap: 1.15rem;
+  }
+
+  .track-action-link {
+    background: none;
+    border: none;
+    padding: 0;
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: italic;
+    font-size: 1.1rem;
+    color: var(--cd);
     cursor: pointer;
     text-decoration: underline;
     text-underline-offset: 3px;
     transition: color 0.25s ease;
   }
 
-  .track-delete-btn:hover,
-  .track-delete-btn:focus {
+  .track-action-link:hover,
+  .track-action-link:focus {
     color: var(--bronze);
   }
 
-  .empty-library {
+  .track-action-link.is-muted {
+    color: var(--f);
+  }
+
+  .empty-tracks {
     font-family: "Instrument Serif", Georgia, serif;
     font-style: italic;
     font-size: 1.3rem;
     color: var(--f);
-    padding: 1rem 0;
+    padding: 0.5rem 0;
   }
 
   /* ===================== RESPONSIVE ===================== */
@@ -734,7 +731,7 @@
       object-fit: contain;
     }
 
-    .upload-meta-grid {
+    .upload-grid {
       grid-template-columns: 1fr;
     }
   }
@@ -745,7 +742,7 @@
     h1.wave-text { font-size: 2.75rem; }
     .subtitle { font-size: 1.1rem; }
     .plus-btn { font-size: 1rem; }
-    .track-item { flex-wrap: wrap; }
+    .deck-panel { padding: 1.2rem; }
   }
 
   @keyframes san-pedro-fade-in { from { opacity: 0; } to { opacity: 1; } }
@@ -757,7 +754,7 @@
 
   @media (prefers-reduced-motion: reduce) {
     .page-content, .header, .mp3-section, .brand-logo-wrap { animation: none !important; opacity: 1; transform: none; }
-    .plus-menu, .menu-item-link, .ctrl-btn, .track-title, .track-delete-btn { transition: none; }
+    .plus-menu, .menu-item-link, .genre-btn, .transport-btn, .track-action-link, .track-title-btn { transition: none; }
     .plus-btn[aria-expanded="true"] .plus { transform: none; }
   }
 </style>
@@ -825,6 +822,11 @@
             <span>É</span><span>v</span><span>o</span><span>l</span><span>u</span><span>t</span><span>i</span><span>o</span><span>n</span><span>&nbsp;</span><span>d</span><span>e</span><span>&nbsp;</span><span>l</span><span>a</span><span>&nbsp;</span><span>c</span><span>o</span><span>l</span><span>l</span><span>e</span><span>c</span><span>t</span><span>i</span><span>o</span><span>n</span>
           </span>
         </a>
+        <a href="hunterx.html" class="menu-item-link">
+          <span class="word" aria-label="Cactus-Hunter X">
+            <span>C</span><span>a</span><span>c</span><span>t</span><span>u</span><span>s</span><span>-</span><span>H</span><span>u</span><span>n</span><span>t</span><span>e</span><span>r</span><span>&nbsp;</span><span>X</span>
+          </span>
+        </a>
       </nav>
     </div>
   </header>
@@ -833,126 +835,124 @@
     <img src="logo.png" alt="Logo Dr-Cactus" class="brand-logo">
   </div>
 
-  <main class="mp3-section" aria-label="Lecteur MP3">
-    <div class="mp3-header">
+  <main class="mp3-section" aria-label="Lecteur MP3 du Cabinet du Dr-Cactus">
+    <div class="mp3-head">
       <h2 class="mp3-heading">Lecteur MP3</h2>
-      <p class="mp3-status">Archives sonores : <span id="totalTracksCount">0</span></p>
+      <p class="mp3-status">Pistes : <span id="trackCountStatus">0</span></p>
     </div>
 
-    <!-- Platine Now Playing -->
-    <section class="now-playing" aria-label="Lecture en cours">
-      <div class="np-top">
-        <span class="np-kicker" id="npStateLabel">En attente de piste</span>
-        <span class="np-genre-badge" id="npGenreBadge">Tous genres</span>
+    <!-- Platine de lecture active -->
+    <section class="deck-panel" aria-label="Platine de lecture audio">
+      <div class="deck-top">
+        <h3 class="deck-title" id="deckTitle">Aucune piste sélectionnée</h3>
+        <span class="deck-genre" id="deckGenre">—</span>
+      </div>
+      <p class="deck-artist" id="deckArtist">Importez un fichier MP3 ou audio pour démarrer l’écoute.</p>
+
+      <div class="progress-row">
+        <span class="time-readout" id="currentTimeLabel">0:00</span>
+        <input type="range" id="seekBar" class="range-slider" min="0" max="100" step="0.1" value="0" aria-label="Position de lecture">
+        <span class="time-readout is-right" id="durationLabel">0:00</span>
       </div>
 
-      <h3 class="np-title" id="npTitle">Aucune piste sélectionnée</h3>
-      <p class="np-artist" id="npArtist">Cabinet du Dr-Cactus — Importez vos fichiers audio ci-dessous</p>
+      <div class="deck-controls-bar">
+        <div class="transport-group">
+          <button type="button" class="transport-btn" id="prevBtn">Précédent</button>
+          <button type="button" class="transport-btn is-primary" id="playPauseBtn">Lecture</button>
+          <button type="button" class="transport-btn" id="nextBtn">Suivant</button>
+          <button type="button" class="transport-btn" id="shuffleBtn" aria-pressed="false">Aléatoire</button>
+          <button type="button" class="transport-btn" id="repeatBtn">Répéter</button>
+        </div>
 
-      <div class="progress-wrap">
-        <div class="progress-bar" id="progressBar" role="slider" tabindex="0" aria-label="Position de lecture" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-          <div class="progress-track">
-            <div class="progress-fill" id="progressFill"></div>
-            <div class="progress-thumb" id="progressThumb"></div>
+        <div class="volume-group">
+          <button type="button" class="transport-btn" id="muteBtn" aria-pressed="false">Volume</button>
+          <input type="range" id="volumeSlider" class="range-slider volume-slider" min="0" max="1" step="0.01" value="0.85" aria-label="Réglage du volume">
+        </div>
+      </div>
+    </section>
+
+    <!-- Ajout de fichiers audio & métadonnées -->
+    <section class="sub-block" aria-label="Importer des pistes audio">
+      <h3 class="sub-title">Ajouter une piste audio</h3>
+
+      <form id="audioUploadForm">
+        <div class="upload-grid">
+          <div class="field-group">
+            <label class="field-label" for="artistInput">Artiste / expédition (optionnel)</label>
+            <input type="text" id="artistInput" class="editorial-input" maxlength="90" placeholder="Ex. Dr-Cactus · Expédition Andes">
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="genreSelect">Genre musical</label>
+            <select id="genreSelect" class="editorial-select">
+              <option value="Désert & Canyon">Désert &amp; Canyon</option>
+              <option value="Ambient Botanique">Ambient Botanique</option>
+              <option value="Synthé Solaire">Synthé Solaire</option>
+              <option value="Dub & Roots">Dub &amp; Roots</option>
+              <option value="Lo-Fi Serre">Lo-Fi Serre</option>
+              <option value="Électro Organique">Électro Organique</option>
+              <option value="Acoustic & Folk">Acoustic &amp; Folk</option>
+              <option value="Experimental">Experimental</option>
+              <option value="Field Recording">Field Recording</option>
+              <option value="Psyché Désert">Psyché Désert</option>
+              <option value="Downtempo">Downtempo</option>
+              <option value="Autre">Autre</option>
+            </select>
           </div>
         </div>
-        <div class="time-row">
-          <span id="currentTimeLabel">00:00</span>
-          <span id="durationLabel">00:00</span>
+
+        <div class="drop-zone" id="audioDropZone" role="button" tabindex="0" aria-label="Glisser-déposer ou parcourir des fichiers MP3 ou audio">
+          <p class="drop-zone-main">Glisser-déposer des fichiers MP3 / audio ici ou <span>parcourir</span></p>
+          <p class="drop-zone-sub">Formats acceptés : .mp3 et fichiers audio (stockage local persistant via IndexedDB)</p>
+          <input type="file" id="audioFileInput" accept="audio/*,.mp3" multiple hidden>
         </div>
+
+        <p class="selected-audio-preview" id="selectedAudioLabel"></p>
+
+        <div class="upload-footer">
+          <p class="upload-feedback" id="audioFeedback" aria-live="polite"></p>
+          <button type="submit" class="action-link-btn" id="saveTracksBtn">Enregistrer dans la bibliothèque</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Filtres par genre & recherche -->
+    <section class="sub-block" aria-label="Filtrer et rechercher des pistes">
+      <div class="genre-filter-bar" id="genreFilterBar" role="tablist" aria-label="Filtrer par genre musical">
+        <button type="button" class="genre-btn is-active" data-genre="Tous">Tous</button>
+        <button type="button" class="genre-btn" data-genre="Désert & Canyon">Désert &amp; Canyon</button>
+        <button type="button" class="genre-btn" data-genre="Ambient Botanique">Ambient Botanique</button>
+        <button type="button" class="genre-btn" data-genre="Synthé Solaire">Synthé Solaire</button>
+        <button type="button" class="genre-btn" data-genre="Dub & Roots">Dub &amp; Roots</button>
+        <button type="button" class="genre-btn" data-genre="Lo-Fi Serre">Lo-Fi Serre</button>
+        <button type="button" class="genre-btn" data-genre="Électro Organique">Électro Organique</button>
+        <button type="button" class="genre-btn" data-genre="Acoustic & Folk">Acoustic &amp; Folk</button>
+        <button type="button" class="genre-btn" data-genre="Experimental">Experimental</button>
+        <button type="button" class="genre-btn" data-genre="Field Recording">Field Recording</button>
+        <button type="button" class="genre-btn" data-genre="Psyché Désert">Psyché Désert</button>
+        <button type="button" class="genre-btn" data-genre="Downtempo">Downtempo</button>
+        <button type="button" class="genre-btn" data-genre="Autre">Autre</button>
       </div>
 
-      <div class="controls-row">
-        <div class="transport-controls">
-          <button type="button" class="ctrl-btn" id="prevBtn" aria-label="Piste précédente">Précédent</button>
-          <button type="button" class="ctrl-btn is-primary" id="playPauseBtn" aria-label="Lecture ou Pause">Lecture</button>
-          <button type="button" class="ctrl-btn" id="nextBtn" aria-label="Piste suivante">Suivant</button>
-          <button type="button" class="ctrl-btn" id="shuffleBtn" aria-pressed="false">Aléatoire : Non</button>
-          <button type="button" class="ctrl-btn" id="repeatBtn">Répéter : Aucun</button>
+      <div class="search-row">
+        <div class="field-group search-field">
+          <label class="field-label" for="trackSearchInput">Rechercher une piste</label>
+          <input type="search" id="trackSearchInput" class="editorial-input" placeholder="Titre, artiste, expédition ou genre…">
         </div>
-
-        <div class="volume-controls">
-          <button type="button" class="mute-btn" id="muteBtn" aria-pressed="false">Volume</button>
-          <input type="range" class="volume-slider" id="volumeSlider" min="0" max="1" step="0.01" value="0.85" aria-label="Niveau du volume">
-        </div>
+        <p class="result-label" id="visibleTracksLabel">0 piste affichée</p>
       </div>
     </section>
 
-    <!-- Zone d'importation multi-fichiers -->
-    <section class="upload-section" aria-label="Ajouter des pistes audio">
-      <h3 class="upload-heading">Ajouter des enregistrements</h3>
-
-      <div class="upload-meta-grid">
-        <div class="field-group">
-          <label class="field-label" for="artistInput">Artiste / Expédition</label>
-          <input type="text" id="artistInput" class="editorial-input" placeholder="Ex. Dr-Cactus — Sonora">
-        </div>
-
-        <div class="field-group">
-          <label class="field-label" for="genreSelect">Genre musical</label>
-          <select id="genreSelect" class="editorial-select">
-            <option value="Tous genres">Tous genres</option>
-            <option value="Ambient / Désert">Ambient / Désert</option>
-            <option value="Andes / Folk">Andes / Folk</option>
-            <option value="Électronique / Dub">Électronique / Dub</option>
-            <option value="Field Recording">Field Recording</option>
-            <option value="Rock / Psyché">Rock / Psyché</option>
-            <option value="Classique / Acoustique">Classique / Acoustique</option>
-            <option value="Jazz / Soul">Jazz / Soul</option>
-            <option value="Hip-Hop / Lo-Fi">Hip-Hop / Lo-Fi</option>
-            <option value="World / Tribal">World / Tribal</option>
-            <option value="Reggae / Roots">Reggae / Roots</option>
-            <option value="Pop / Chanson">Pop / Chanson</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="drop-zone" id="dropZone" role="button" tabindex="0" aria-label="Choisir ou déposer des fichiers audio">
-        <p class="drop-zone-main">Glisser-déposer vos fichiers ici ou <span>parcourir</span></p>
-        <p class="drop-zone-sub">Formats acceptés : MP3, WAV, OGG, M4A, FLAC — Sélection multiple autorisée</p>
-        <input type="file" id="audioFileInput" accept="audio/*,.mp3,.wav,.ogg,.m4a,.flac" multiple hidden>
-      </div>
-
-      <p class="upload-feedback" id="uploadFeedback" aria-live="polite"></p>
-    </section>
-
-    <!-- Bibliothèque & Recherche -->
-    <section aria-label="Bibliothèque sonore">
-      <div class="library-toolbar">
-        <div class="field-group library-search-wrap">
-          <label class="field-label" for="searchInput">Recherche</label>
-          <input type="search" id="searchInput" class="editorial-input" placeholder="chercher un titre ou artiste…">
-        </div>
-
-        <div class="field-group library-filter-wrap">
-          <label class="field-label" for="genreFilterSelect">Filtrer par genre</label>
-          <select id="genreFilterSelect" class="editorial-select">
-            <option value="ALL">ALL — Tous les genres</option>
-            <option value="Tous genres">Tous genres</option>
-            <option value="Ambient / Désert">Ambient / Désert</option>
-            <option value="Andes / Folk">Andes / Folk</option>
-            <option value="Électronique / Dub">Électronique / Dub</option>
-            <option value="Field Recording">Field Recording</option>
-            <option value="Rock / Psyché">Rock / Psyché</option>
-            <option value="Classique / Acoustique">Classique / Acoustique</option>
-            <option value="Jazz / Soul">Jazz / Soul</option>
-            <option value="Hip-Hop / Lo-Fi">Hip-Hop / Lo-Fi</option>
-            <option value="World / Tribal">World / Tribal</option>
-            <option value="Reggae / Roots">Reggae / Roots</option>
-            <option value="Pop / Chanson">Pop / Chanson</option>
-          </select>
-        </div>
-
-        <p class="library-count" id="filteredCountLabel">0 piste affichée</p>
-      </div>
-
-      <div class="track-list" id="trackList"></div>
+    <!-- Liste des pistes -->
+    <section aria-label="Liste des pistes audio">
+      <h3 class="sub-title">Bibliothèque sonore</h3>
+      <div class="tracklist" id="tracklist"></div>
     </section>
   </main>
 
 </div>
 
-<audio id="audioPlayer" preload="metadata"></audio>
+<audio id="audioElement" preload="metadata"></audio>
 
 <script>
 // ==================== ANIMATION VAGUE TITRE (h1) ====================
@@ -1086,25 +1086,39 @@ document.querySelectorAll('.wave-text').forEach(function (el) { initWave(el); })
   });
 })();
 
-// ==================== LECTEUR MP3 + INDEXEDDB ====================
+// ==================== LECTEUR MP3 PLANTOUILLE (INDEXEDDB + LOCALSTORAGE) ====================
 (function () {
-  var DB_NAME = 'PlantouilleMp3Archive';
+  var DB_NAME = 'plantouille_mp3_db_v1';
   var DB_VERSION = 1;
-  var STORE_NAME = 'tracks';
-  var META_STORAGE_KEY = 'plantouille_mp3_meta_v1';
+  var STORE_NAME = 'audio_tracks';
+  var META_STORAGE_KEY = 'plantouille_mp3_tracks_meta_v1';
 
-  var audio = document.getElementById('audioPlayer');
-  var totalTracksCountEl = document.getElementById('totalTracksCount');
-  var npStateLabel = document.getElementById('npStateLabel');
-  var npGenreBadge = document.getElementById('npGenreBadge');
-  var npTitle = document.getElementById('npTitle');
-  var npArtist = document.getElementById('npArtist');
+  var GENRES = [
+    'Désert & Canyon',
+    'Ambient Botanique',
+    'Synthé Solaire',
+    'Dub & Roots',
+    'Lo-Fi Serre',
+    'Électro Organique',
+    'Acoustic & Folk',
+    'Experimental',
+    'Field Recording',
+    'Psyché Désert',
+    'Downtempo',
+    'Autre'
+  ];
 
-  var progressBar = document.getElementById('progressBar');
-  var progressFill = document.getElementById('progressFill');
-  var progressThumb = document.getElementById('progressThumb');
-  var currentTimeLabel = document.getElementById('currentTimeLabel');
-  var durationLabel = document.getElementById('durationLabel');
+  // Éléments DOM
+  var audioEl = document.getElementById('audioElement');
+  var trackCountStatusEl = document.getElementById('trackCountStatus');
+  var visibleTracksLabelEl = document.getElementById('visibleTracksLabel');
+
+  var deckTitleEl = document.getElementById('deckTitle');
+  var deckGenreEl = document.getElementById('deckGenre');
+  var deckArtistEl = document.getElementById('deckArtist');
+  var currentTimeLabelEl = document.getElementById('currentTimeLabel');
+  var durationLabelEl = document.getElementById('durationLabel');
+  var seekBarEl = document.getElementById('seekBar');
 
   var prevBtn = document.getElementById('prevBtn');
   var playPauseBtn = document.getElementById('playPauseBtn');
@@ -1112,27 +1126,32 @@ document.querySelectorAll('.wave-text').forEach(function (el) { initWave(el); })
   var shuffleBtn = document.getElementById('shuffleBtn');
   var repeatBtn = document.getElementById('repeatBtn');
   var muteBtn = document.getElementById('muteBtn');
-  var volumeSlider = document.getElementById('volumeSlider');
+  var volumeSliderEl = document.getElementById('volumeSlider');
 
+  var audioUploadForm = document.getElementById('audioUploadForm');
   var artistInput = document.getElementById('artistInput');
   var genreSelect = document.getElementById('genreSelect');
-  var dropZone = document.getElementById('dropZone');
+  var audioDropZone = document.getElementById('audioDropZone');
   var audioFileInput = document.getElementById('audioFileInput');
-  var uploadFeedback = document.getElementById('uploadFeedback');
+  var selectedAudioLabelEl = document.getElementById('selectedAudioLabel');
+  var audioFeedbackEl = document.getElementById('audioFeedback');
 
-  var searchInput = document.getElementById('searchInput');
-  var genreFilterSelect = document.getElementById('genreFilterSelect');
-  var filteredCountLabel = document.getElementById('filteredCountLabel');
-  var trackListEl = document.getElementById('trackList');
+  var genreFilterButtons = document.querySelectorAll('.genre-btn[data-genre]');
+  var trackSearchInput = document.getElementById('trackSearchInput');
+  var tracklistEl = document.getElementById('tracklist');
 
+  // État
   var dbInstance = null;
-  var tracks = []; // { id, title, artist, genre, duration, addedAt, blob, objectUrl }
+  var tracks = []; // { id, title, artist, genre, duration, addedAt }
+  var blobUrlMap = {};
+  var pendingAudioFiles = [];
+  var activeGenre = 'Tous';
+  var searchQuery = '';
   var currentTrackId = null;
   var isShuffle = false;
-  var repeatMode = 'none'; // 'none' | 'all' | 'one'
+  var repeatMode = 0; // 0: Répéter (off), 1: Répéter (Tout), 2: Répéter (1)
   var isSeeking = false;
-  var searchQuery = '';
-  var selectedGenreFilter = 'ALL';
+  var lastVolume = 0.85;
 
   function escapeHtml(str) {
     return String(str)
@@ -1143,388 +1162,354 @@ document.querySelectorAll('.wave-text').forEach(function (el) { initWave(el); })
       .replace(/'/g, '&#39;');
   }
 
-  function formatTime(seconds) {
-    if (!isFinite(seconds) || seconds < 0) return '00:00';
-    var total = Math.floor(seconds);
+  function formatDuration(sec) {
+    if (!isFinite(sec) || sec < 0 || isNaN(sec)) return '0:00';
+    var total = Math.floor(sec);
     var mins = Math.floor(total / 60);
     var secs = total % 60;
-    return (mins < 10 ? '0' : '') + mins + ':' + (secs < 10 ? '0' : '') + secs;
+    return mins + ':' + (secs < 10 ? '0' : '') + secs;
   }
 
-  function cleanFileName(filename) {
+  function deriveTitleFromFile(filename) {
     return String(filename || 'Piste sans titre')
       .replace(/\.[^/.]+$/, '')
-      .replace(/[_]+/g, ' ')
+      .replace(/[_-]+/g, ' ')
+      .replace(/\s+/g, ' ')
       .trim() || 'Piste sans titre';
   }
 
-  function syncMetadataSnapshot() {
+  function setFeedback(msg) {
+    if (audioFeedbackEl) audioFeedbackEl.textContent = msg || '';
+  }
+
+  function loadTracksMeta() {
     try {
-      var meta = tracks.map(function (t) {
-        return {
-          id: t.id,
-          title: t.title,
-          artist: t.artist,
-          genre: t.genre,
-          duration: t.duration || 0,
-          addedAt: t.addedAt || 0
-        };
-      });
-      localStorage.setItem(META_STORAGE_KEY, JSON.stringify(meta));
+      var raw = localStorage.getItem(META_STORAGE_KEY);
+      if (raw !== null) {
+        var parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) return parsed;
+      }
+      return [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveTracksMeta() {
+    try {
+      localStorage.setItem(META_STORAGE_KEY, JSON.stringify(tracks));
     } catch (e) {}
   }
 
-  // ----- IndexedDB Helpers -----
-  function openDatabase() {
+  // ----- IndexedDB -----
+  function openAudioDb() {
     return new Promise(function (resolve, reject) {
-      if (!window.indexedDB) {
-        reject(new Error('IndexedDB non supporté'));
+      if (!('indexedDB' in window)) {
+        reject(new Error('IndexedDB non disponible'));
         return;
       }
-      var request = indexedDB.open(DB_NAME, DB_VERSION);
-      request.onupgradeneeded = function (event) {
-        var db = event.target.result;
+      var req = indexedDB.open(DB_NAME, DB_VERSION);
+      req.onupgradeneeded = function (ev) {
+        var db = ev.target.result;
         if (!db.objectStoreNames.contains(STORE_NAME)) {
           db.createObjectStore(STORE_NAME, { keyPath: 'id' });
         }
       };
-      request.onsuccess = function (event) {
-        dbInstance = event.target.result;
+      req.onsuccess = function (ev) {
+        dbInstance = ev.target.result;
         resolve(dbInstance);
       };
-      request.onerror = function (event) {
-        reject(event.target.error || new Error('Erreur ouverture IndexedDB'));
+      req.onerror = function () {
+        reject(req.error || new Error('Erreur ouverture IndexedDB'));
       };
     });
   }
 
-  function dbGetAllTracks() {
+  function putAudioBlob(id, blob) {
     return new Promise(function (resolve, reject) {
       if (!dbInstance) {
-        resolve([]);
+        reject(new Error('Base audio indisponible'));
+        return;
+      }
+      var tx = dbInstance.transaction(STORE_NAME, 'readwrite');
+      var store = tx.objectStore(STORE_NAME);
+      store.put({ id: id, blob: blob });
+      tx.oncomplete = function () { resolve(); };
+      tx.onerror = function () { reject(tx.error || new Error('Erreur écriture audio')); };
+    });
+  }
+
+  function getAudioBlob(id) {
+    return new Promise(function (resolve, reject) {
+      if (!dbInstance) {
+        reject(new Error('Base audio indisponible'));
         return;
       }
       var tx = dbInstance.transaction(STORE_NAME, 'readonly');
       var store = tx.objectStore(STORE_NAME);
-      var req = store.getAll();
+      var req = store.get(id);
       req.onsuccess = function () {
-        resolve(req.result || []);
+        resolve(req.result ? req.result.blob : null);
       };
       req.onerror = function () {
-        reject(req.error);
+        reject(req.error || new Error('Erreur lecture audio'));
       };
     });
   }
 
-  function dbPutTrack(record) {
-    return new Promise(function (resolve, reject) {
-      if (!dbInstance) {
-        resolve();
-        return;
-      }
-      var tx = dbInstance.transaction(STORE_NAME, 'readwrite');
-      var store = tx.objectStore(STORE_NAME);
-      var req = store.put(record);
-      req.onsuccess = function () { resolve(); };
-      req.onerror = function () { reject(req.error); };
-    });
-  }
-
-  function dbDeleteTrack(id) {
-    return new Promise(function (resolve, reject) {
-      if (!dbInstance) {
-        resolve();
-        return;
-      }
-      var tx = dbInstance.transaction(STORE_NAME, 'readwrite');
-      var store = tx.objectStore(STORE_NAME);
-      var req = store.delete(id);
-      req.onsuccess = function () { resolve(); };
-      req.onerror = function () { reject(req.error); };
-    });
-  }
-
-  function probeAudioDuration(objectUrl) {
+  function deleteAudioBlob(id) {
     return new Promise(function (resolve) {
-      var tempAudio = document.createElement('audio');
-      tempAudio.preload = 'metadata';
-      var settled = false;
-      function done(val) {
-        if (settled) return;
-        settled = true;
-        tempAudio.removeAttribute('src');
-        tempAudio.load();
-        resolve(val);
+      if (!dbInstance) { resolve(); return; }
+      try {
+        var tx = dbInstance.transaction(STORE_NAME, 'readwrite');
+        var store = tx.objectStore(STORE_NAME);
+        store.delete(id);
+        tx.oncomplete = function () { resolve(); };
+        tx.onerror = function () { resolve(); };
+      } catch (e) {
+        resolve();
       }
-      tempAudio.onloadedmetadata = function () {
-        done(isFinite(tempAudio.duration) ? tempAudio.duration : 0);
-      };
-      tempAudio.onerror = function () {
-        done(0);
-      };
-      setTimeout(function () { done(0); }, 4000);
-      tempAudio.src = objectUrl;
     });
   }
 
+  function getOrCreateBlobUrl(id) {
+    if (blobUrlMap[id]) return Promise.resolve(blobUrlMap[id]);
+    return getAudioBlob(id).then(function (blob) {
+      if (!blob) return null;
+      var url = URL.createObjectURL(blob);
+      blobUrlMap[id] = url;
+      return url;
+    });
+  }
+
+  function revokeBlobUrl(id) {
+    if (blobUrlMap[id]) {
+      try { URL.revokeObjectURL(blobUrlMap[id]); } catch (e) {}
+      delete blobUrlMap[id];
+    }
+  }
+
+  function probeAudioDuration(file) {
+    return new Promise(function (resolve) {
+      try {
+        var tempUrl = URL.createObjectURL(file);
+        var tempAudio = new Audio();
+        tempAudio.preload = 'metadata';
+        var done = false;
+        function finish(val) {
+          if (done) return;
+          done = true;
+          try { URL.revokeObjectURL(tempUrl); } catch (e) {}
+          resolve(val || 0);
+        }
+        tempAudio.addEventListener('loadedmetadata', function () {
+          finish(isFinite(tempAudio.duration) ? tempAudio.duration : 0);
+        });
+        tempAudio.addEventListener('error', function () { finish(0); });
+        setTimeout(function () { finish(0); }, 1500);
+        tempAudio.src = tempUrl;
+      } catch (e) {
+        resolve(0);
+      }
+    });
+  }
+
+  // ----- Filtrage & recherche -----
   function getFilteredTracks() {
     var q = searchQuery.trim().toLowerCase();
     return tracks.filter(function (t) {
-      var matchesGenre = selectedGenreFilter === 'ALL' || t.genre === selectedGenreFilter;
+      var matchesGenre = activeGenre === 'Tous' || t.genre === activeGenre;
       if (!matchesGenre) return false;
       if (!q) return true;
       return (
-        t.title.toLowerCase().indexOf(q) !== -1 ||
-        t.artist.toLowerCase().indexOf(q) !== -1 ||
-        t.genre.toLowerCase().indexOf(q) !== -1
+        String(t.title || '').toLowerCase().indexOf(q) !== -1 ||
+        String(t.artist || '').toLowerCase().indexOf(q) !== -1 ||
+        String(t.genre || '').toLowerCase().indexOf(q) !== -1
       );
     });
   }
 
-  function getCurrentTrack() {
-    if (!currentTrackId) return null;
+  function findTrackById(id) {
     for (var i = 0; i < tracks.length; i++) {
-      if (tracks[i].id === currentTrackId) return tracks[i];
+      if (tracks[i].id === id) return tracks[i];
     }
     return null;
   }
 
-  function updateNowPlayingUi() {
-    var current = getCurrentTrack();
-    if (!current) {
-      npStateLabel.textContent = 'En attente de piste';
-      npGenreBadge.textContent = 'Tous genres';
-      npTitle.textContent = 'Aucune piste sélectionnée';
-      npArtist.textContent = 'Cabinet du Dr-Cactus — Importez vos fichiers audio ci-dessous';
-      playPauseBtn.textContent = 'Lecture';
-      progressFill.style.width = '0%';
-      progressThumb.style.left = '0%';
-      currentTimeLabel.textContent = '00:00';
-      durationLabel.textContent = '00:00';
-      progressBar.setAttribute('aria-valuenow', '0');
-      return;
-    }
-
-    npStateLabel.textContent = audio.paused ? 'En pause' : 'Lecture en cours';
-    npGenreBadge.textContent = current.genre;
-    npTitle.textContent = current.title;
-    npArtist.textContent = current.artist;
-    playPauseBtn.textContent = audio.paused ? 'Lecture' : 'Pause';
-    if (current.duration > 0) {
-      durationLabel.textContent = formatTime(current.duration);
+  function updateRepeatLabel() {
+    if (!repeatBtn) return;
+    if (repeatMode === 0) {
+      repeatBtn.textContent = 'Répéter';
+      repeatBtn.classList.remove('is-active-state');
+    } else if (repeatMode === 1) {
+      repeatBtn.textContent = 'Répéter (Tout)';
+      repeatBtn.classList.add('is-active-state');
+    } else {
+      repeatBtn.textContent = 'Répéter (1)';
+      repeatBtn.classList.add('is-active-state');
     }
   }
 
-  function renderLibrary() {
-    totalTracksCountEl.textContent = String(tracks.length);
-    var visible = getFilteredTracks();
-    filteredCountLabel.textContent = visible.length + (visible.length > 1 ? ' pistes affichées' : ' piste affichée');
+  function updateDeckInfo() {
+    if (trackCountStatusEl) trackCountStatusEl.textContent = String(tracks.length);
+
+    var current = findTrackById(currentTrackId);
+    if (!current) {
+      deckTitleEl.textContent = tracks.length ? 'Sélectionnez une piste' : 'Aucune piste sélectionnée';
+      deckGenreEl.textContent = '—';
+      deckArtistEl.textContent = tracks.length
+        ? 'Cliquez sur Lecture ou choisissez une piste dans la bibliothèque.'
+        : 'Importez un fichier MP3 ou audio pour démarrer l’écoute.';
+      playPauseBtn.textContent = 'Lecture';
+      return;
+    }
+
+    deckTitleEl.textContent = current.title;
+    deckGenreEl.textContent = current.genre || 'Autre';
+    deckArtistEl.textContent = current.artist || 'Cabinet du Dr-Cactus';
+
+    var isPlaying = !audioEl.paused && !audioEl.ended && Boolean(audioEl.src);
+    playPauseBtn.textContent = isPlaying ? 'Pause' : 'Lecture';
+  }
+
+  function renderTracklist() {
+    var filtered = getFilteredTracks();
+    if (visibleTracksLabelEl) {
+      visibleTracksLabelEl.textContent = filtered.length + (filtered.length > 1 ? ' pistes affichées' : ' piste affichée');
+    }
 
     if (!tracks.length) {
-      trackListEl.innerHTML = '<p class="empty-library">Aucune archive audio enregistrée pour le moment.</p>';
+      tracklistEl.innerHTML = '<p class="empty-tracks">Aucune piste enregistrée dans la bibliothèque pour le moment.</p>';
       return;
     }
 
-    if (!visible.length) {
-      trackListEl.innerHTML = '<p class="empty-library">Aucune piste ne correspond à cette recherche ou ce genre.</p>';
+    if (!filtered.length) {
+      tracklistEl.innerHTML = '<p class="empty-tracks">Aucune piste ne correspond au genre ou à la recherche sélectionnée.</p>';
       return;
     }
 
-    trackListEl.innerHTML = visible.map(function (track, idx) {
-      var isCurrent = track.id === currentTrackId;
-      var num = idx + 1;
-      var numStr = (num < 10 ? '0' : '') + num;
+    tracklistEl.innerHTML = filtered.map(function (t) {
+      var isCurrent = t.id === currentTrackId;
+      var isThisPlaying = isCurrent && !audioEl.paused && !audioEl.ended;
+      var durText = formatDuration(t.duration);
+      var artistText = t.artist ? t.artist : 'Artiste non précisé';
       return (
-        '<article class="track-item' + (isCurrent ? ' is-playing' : '') + '" data-track-id="' + escapeHtml(track.id) + '" role="button" tabindex="0" aria-label="Lire ' + escapeHtml(track.title) + '">' +
+        '<article class="track-row' + (isCurrent ? ' is-current' : '') + '" data-track-id="' + escapeHtml(t.id) + '">' +
           '<div class="track-main">' +
-            '<span class="track-index">' + numStr + '.</span>' +
-            '<div class="track-info">' +
-              '<div class="track-title">' + escapeHtml(track.title) + '</div>' +
-              '<div class="track-meta">' + escapeHtml(track.artist) + ' · ' + escapeHtml(track.genre) + '</div>' +
-            '</div>' +
+            '<button type="button" class="track-title-btn" data-play-track="' + escapeHtml(t.id) + '">' + escapeHtml(t.title) + '</button>' +
+            '<p class="track-meta">' +
+              escapeHtml(artistText) +
+              ' · <span class="track-genre-span">' + escapeHtml(t.genre || 'Autre') + '</span>' +
+              ' · ' + escapeHtml(durText) +
+            '</p>' +
           '</div>' +
           '<div class="track-actions">' +
-            '<span class="track-duration">' + formatTime(track.duration) + '</span>' +
-            '<button type="button" class="track-delete-btn" data-delete-id="' + escapeHtml(track.id) + '" aria-label="Supprimer ' + escapeHtml(track.title) + '">Supprimer</button>' +
+            '<button type="button" class="track-action-link" data-play-track="' + escapeHtml(t.id) + '">' + (isThisPlaying ? 'Pause' : 'Écouter') + '</button>' +
+            '<button type="button" class="track-action-link is-muted" data-delete-track="' + escapeHtml(t.id) + '">Supprimer</button>' +
           '</div>' +
         '</article>'
       );
     }).join('');
   }
 
-  function loadAndPlayTrack(trackId, autoPlay) {
-    var target = null;
-    for (var i = 0; i < tracks.length; i++) {
-      if (tracks[i].id === trackId) {
-        target = tracks[i];
-        break;
-      }
-    }
+  // ----- Lecture audio -----
+  function playTrackById(trackId, restartIfSame) {
+    var target = findTrackById(trackId);
     if (!target) return;
 
-    var isSameTrack = currentTrackId === target.id && audio.src === target.objectUrl;
-    currentTrackId = target.id;
-
-    if (!isSameTrack) {
-      audio.src = target.objectUrl;
-      audio.load();
-    }
-
-    updateNowPlayingUi();
-    renderLibrary();
-
-    if (autoPlay) {
-      var playPromise = audio.play();
-      if (playPromise && typeof playPromise.catch === 'function') {
-        playPromise.catch(function () {
-          updateNowPlayingUi();
-        });
+    var sameTrack = currentTrackId === trackId;
+    if (sameTrack && !restartIfSame && audioEl.src) {
+      if (audioEl.paused) {
+        audioEl.play().catch(function () {});
+      } else {
+        audioEl.pause();
       }
-    }
-  }
-
-  function playNextTrack(fromEnded) {
-    var pool = getFilteredTracks();
-    if (!pool.length) pool = tracks;
-    if (!pool.length) return;
-
-    if (fromEnded && repeatMode === 'one') {
-      audio.currentTime = 0;
-      audio.play().catch(function () {});
+      updateDeckInfo();
+      renderTracklist();
       return;
     }
 
-    if (isShuffle) {
-      if (pool.length === 1) {
-        loadAndPlayTrack(pool[0].id, true);
+    currentTrackId = trackId;
+    updateDeckInfo();
+    renderTracklist();
+
+    getOrCreateBlobUrl(trackId).then(function (url) {
+      if (!url) {
+        setFeedback('Fichier audio introuvable dans le stockage local.');
         return;
       }
-      var candidates = pool.filter(function (t) { return t.id !== currentTrackId; });
-      var chosen = candidates[Math.floor(Math.random() * candidates.length)];
-      loadAndPlayTrack(chosen.id, true);
+      if (currentTrackId !== trackId) return;
+      audioEl.src = url;
+      audioEl.currentTime = 0;
+      audioEl.play().then(function () {
+        updateDeckInfo();
+        renderTracklist();
+      }).catch(function () {
+        updateDeckInfo();
+        renderTracklist();
+      });
+    });
+  }
+
+  function getNavigationPool() {
+    var filtered = getFilteredTracks();
+    return filtered.length ? filtered : tracks;
+  }
+
+  function playAdjacent(direction) {
+    var pool = getNavigationPool();
+    if (!pool.length) return;
+
+    if (isShuffle && pool.length > 1) {
+      var randIdx = Math.floor(Math.random() * pool.length);
+      var candidate = pool[randIdx];
+      if (candidate.id === currentTrackId) {
+        candidate = pool[(randIdx + 1) % pool.length];
+      }
+      playTrackById(candidate.id, true);
       return;
     }
 
     var idx = -1;
     for (var i = 0; i < pool.length; i++) {
-      if (pool[i].id === currentTrackId) {
-        idx = i;
-        break;
-      }
+      if (pool[i].id === currentTrackId) { idx = i; break; }
     }
 
     if (idx === -1) {
-      loadAndPlayTrack(pool[0].id, true);
+      playTrackById(pool[0].id, true);
       return;
     }
 
-    if (idx + 1 < pool.length) {
-      loadAndPlayTrack(pool[idx + 1].id, true);
-    } else if (repeatMode === 'all' || !fromEnded) {
-      loadAndPlayTrack(pool[0].id, true);
-    } else {
-      audio.pause();
-      audio.currentTime = 0;
-      updateNowPlayingUi();
-    }
+    var nextIdx = idx + direction;
+    if (nextIdx < 0) nextIdx = pool.length - 1;
+    if (nextIdx >= pool.length) nextIdx = 0;
+    playTrackById(pool[nextIdx].id, true);
   }
 
-  function playPrevTrack() {
-    var pool = getFilteredTracks();
-    if (!pool.length) pool = tracks;
-    if (!pool.length) return;
-
-    if (audio.currentTime > 3) {
-      audio.currentTime = 0;
-      return;
-    }
-
-    var idx = -1;
-    for (var i = 0; i < pool.length; i++) {
-      if (pool[i].id === currentTrackId) {
-        idx = i;
-        break;
-      }
-    }
-
-    if (idx <= 0) {
-      loadAndPlayTrack(pool[pool.length - 1].id, true);
-    } else {
-      loadAndPlayTrack(pool[idx - 1].id, true);
-    }
+  // ----- Sélection & import de fichiers -----
+  function isValidAudioFile(file) {
+    if (!file) return false;
+    if (file.type && file.type.indexOf('audio/') === 0) return true;
+    return /\.(mp3|wav|ogg|m4a|aac|flac|webm)$/i.test(file.name || '');
   }
 
-  // ----- Importation fichiers audio -----
-  function handleFilesUpload(fileList) {
+  function setPendingFiles(fileList) {
     if (!fileList || !fileList.length) return;
-    var files = Array.prototype.slice.call(fileList).filter(function (f) {
-      return (f.type && f.type.indexOf('audio/') === 0) || /\.(mp3|wav|ogg|m4a|flac|aac|opus)$/i.test(f.name);
-    });
-
-    if (!files.length) {
-      uploadFeedback.textContent = 'Aucun fichier audio valide détecté.';
+    var valid = Array.prototype.slice.call(fileList).filter(isValidAudioFile);
+    if (!valid.length) {
+      setFeedback('Veuillez sélectionner un fichier MP3 ou audio valide.');
       return;
     }
-
-    var artistVal = (artistInput.value || '').trim() || 'Cabinet du Dr-Cactus';
-    var genreVal = genreSelect.value || 'Tous genres';
-    uploadFeedback.textContent = 'Importation de ' + files.length + (files.length > 1 ? ' fichiers en cours…' : ' fichier en cours…');
-
-    var addedCount = 0;
-    var firstAddedId = null;
-
-    var chain = Promise.resolve();
-    files.forEach(function (file, idx) {
-      chain = chain.then(function () {
-        var id = 'mp3-' + Date.now() + '-' + idx + '-' + Math.random().toString(36).slice(2, 7);
-        var objectUrl = URL.createObjectURL(file);
-        return probeAudioDuration(objectUrl).then(function (dur) {
-          var record = {
-            id: id,
-            title: cleanFileName(file.name),
-            artist: artistVal,
-            genre: genreVal,
-            duration: dur,
-            addedAt: Date.now() + idx,
-            blob: file
-          };
-          return dbPutTrack(record).then(function () {
-            tracks.push({
-              id: record.id,
-              title: record.title,
-              artist: record.artist,
-              genre: record.genre,
-              duration: record.duration,
-              addedAt: record.addedAt,
-              blob: record.blob,
-              objectUrl: objectUrl
-            });
-            addedCount++;
-            if (!firstAddedId) firstAddedId = record.id;
-          });
-        });
-      });
-    });
-
-    chain.then(function () {
-      syncMetadataSnapshot();
-      renderLibrary();
-      uploadFeedback.textContent = addedCount + (addedCount > 1 ? ' pistes ajoutées à la bibliothèque.' : ' piste ajoutée à la bibliothèque.');
-      if (!currentTrackId && firstAddedId) {
-        loadAndPlayTrack(firstAddedId, false);
-      }
-      audioFileInput.value = '';
-    }).catch(function () {
-      uploadFeedback.textContent = 'Erreur lors de la sauvegarde dans le navigateur.';
-    });
+    pendingAudioFiles = valid;
+    setFeedback('');
+    selectedAudioLabelEl.textContent = valid.length + (valid.length > 1 ? ' pistes prêtes : ' : ' piste prête : ') + valid.map(function (f) { return f.name; }).join(', ');
   }
 
-  // Drag & Drop et clic
-  dropZone.addEventListener('click', function () {
+  audioDropZone.addEventListener('click', function () {
     audioFileInput.click();
   });
 
-  dropZone.addEventListener('keydown', function (e) {
+  audioDropZone.addEventListener('keydown', function (e) {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
       audioFileInput.click();
@@ -1532,303 +1517,308 @@ document.querySelectorAll('.wave-text').forEach(function (el) { initWave(el); })
   });
 
   audioFileInput.addEventListener('change', function (e) {
-    handleFilesUpload(e.target.files);
+    setPendingFiles(e.target.files);
   });
 
-  ['dragenter', 'dragover'].forEach(function (evtName) {
-    dropZone.addEventListener(evtName, function (e) {
+  ['dragenter', 'dragover'].forEach(function (evt) {
+    audioDropZone.addEventListener(evt, function (e) {
       e.preventDefault();
       e.stopPropagation();
-      dropZone.classList.add('is-dragover');
+      audioDropZone.classList.add('is-dragover');
     });
   });
 
-  ['dragleave', 'drop'].forEach(function (evtName) {
-    dropZone.addEventListener(evtName, function (e) {
+  ['dragleave', 'drop'].forEach(function (evt) {
+    audioDropZone.addEventListener(evt, function (e) {
       e.preventDefault();
       e.stopPropagation();
-      dropZone.classList.remove('is-dragover');
+      audioDropZone.classList.remove('is-dragover');
     });
   });
 
-  dropZone.addEventListener('drop', function (e) {
+  audioDropZone.addEventListener('drop', function (e) {
     if (e.dataTransfer && e.dataTransfer.files) {
-      handleFilesUpload(e.dataTransfer.files);
+      setPendingFiles(e.dataTransfer.files);
     }
   });
 
-  // ----- Contrôles audio & barre de progression -----
-  playPauseBtn.addEventListener('click', function () {
-    if (!tracks.length) return;
-    if (!currentTrackId) {
-      var pool = getFilteredTracks();
-      var first = pool.length ? pool[0] : tracks[0];
-      loadAndPlayTrack(first.id, true);
+  audioUploadForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!pendingAudioFiles.length) {
+      setFeedback('Choisissez ou déposez au moins un fichier MP3 avant d’enregistrer.');
       return;
     }
-    if (audio.paused) {
-      audio.play().catch(function () {});
-    } else {
-      audio.pause();
-    }
-    updateNowPlayingUi();
+
+    var artistVal = (artistInput.value || '').trim();
+    var genreVal = genreSelect.value || 'Autre';
+    if (GENRES.indexOf(genreVal) === -1) genreVal = 'Autre';
+
+    setFeedback('Enregistrement des pistes audio…');
+
+    var chain = Promise.resolve();
+    var addedCount = 0;
+
+    pendingAudioFiles.forEach(function (file, idx) {
+      chain = chain.then(function () {
+        var trackId = 'mp3-' + Date.now() + '-' + idx + '-' + Math.random().toString(36).slice(2, 6);
+        return Promise.all([
+          putAudioBlob(trackId, file),
+          probeAudioDuration(file)
+        ]).then(function (res) {
+          var dur = res[1] || 0;
+          tracks.unshift({
+            id: trackId,
+            title: deriveTitleFromFile(file.name),
+            artist: artistVal,
+            genre: genreVal,
+            duration: dur,
+            addedAt: Date.now()
+          });
+          addedCount++;
+        });
+      });
+    });
+
+    chain.then(function () {
+      saveTracksMeta();
+      pendingAudioFiles = [];
+      audioFileInput.value = '';
+      selectedAudioLabelEl.textContent = '';
+      setFeedback(addedCount + (addedCount > 1 ? ' pistes ajoutées à la bibliothèque.' : ' piste ajoutée à la bibliothèque.'));
+      if (!currentTrackId && tracks.length) {
+        currentTrackId = tracks[0].id;
+      }
+      updateDeckInfo();
+      renderTracklist();
+    }).catch(function () {
+      setFeedback('Impossible d’enregistrer le fichier audio dans le navigateur.');
+    });
   });
 
-  prevBtn.addEventListener('click', playPrevTrack);
-  nextBtn.addEventListener('click', function () { playNextTrack(false); });
+  // ----- Filtres genre & recherche -----
+  genreFilterButtons.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      genreFilterButtons.forEach(function (b) { b.classList.remove('is-active'); });
+      btn.classList.add('is-active');
+      activeGenre = btn.getAttribute('data-genre') || 'Tous';
+      renderTracklist();
+    });
+  });
+
+  trackSearchInput.addEventListener('input', function () {
+    searchQuery = trackSearchInput.value;
+    renderTracklist();
+  });
+
+  // ----- Contrôles platine -----
+  playPauseBtn.addEventListener('click', function () {
+    if (!tracks.length) {
+      setFeedback('Ajoutez d’abord une piste MP3.');
+      return;
+    }
+    if (!currentTrackId) {
+      var list = getFilteredTracks();
+      var first = list.length ? list[0] : tracks[0];
+      playTrackById(first.id, false);
+      return;
+    }
+    if (!audioEl.src) {
+      playTrackById(currentTrackId, false);
+      return;
+    }
+    if (audioEl.paused) {
+      audioEl.play().catch(function () {});
+    } else {
+      audioEl.pause();
+    }
+    updateDeckInfo();
+    renderTracklist();
+  });
+
+  prevBtn.addEventListener('click', function () {
+    if (!tracks.length) return;
+    if (audioEl.currentTime > 3) {
+      audioEl.currentTime = 0;
+      return;
+    }
+    playAdjacent(-1);
+  });
+
+  nextBtn.addEventListener('click', function () {
+    if (!tracks.length) return;
+    playAdjacent(1);
+  });
 
   shuffleBtn.addEventListener('click', function () {
     isShuffle = !isShuffle;
     shuffleBtn.setAttribute('aria-pressed', isShuffle ? 'true' : 'false');
-    shuffleBtn.classList.toggle('is-toggled', isShuffle);
-    shuffleBtn.textContent = isShuffle ? 'Aléatoire : Oui' : 'Aléatoire : Non';
+    shuffleBtn.classList.toggle('is-active-state', isShuffle);
   });
 
   repeatBtn.addEventListener('click', function () {
-    if (repeatMode === 'none') {
-      repeatMode = 'all';
-      repeatBtn.textContent = 'Répéter : Tout';
-      repeatBtn.classList.add('is-toggled');
-    } else if (repeatMode === 'all') {
-      repeatMode = 'one';
-      repeatBtn.textContent = 'Répéter : 1';
-      repeatBtn.classList.add('is-toggled');
-    } else {
-      repeatMode = 'none';
-      repeatBtn.textContent = 'Répéter : Aucun';
-      repeatBtn.classList.remove('is-toggled');
-    }
+    repeatMode = (repeatMode + 1) % 3;
+    updateRepeatLabel();
   });
 
-  // Volume & Mute
-  audio.volume = parseFloat(volumeSlider.value) || 0.85;
-
-  volumeSlider.addEventListener('input', function () {
-    var v = parseFloat(volumeSlider.value);
-    audio.volume = v;
-    if (v > 0 && audio.muted) {
-      audio.muted = false;
-    }
-    muteBtn.classList.toggle('is-muted', audio.muted || v === 0);
-    muteBtn.setAttribute('aria-pressed', (audio.muted || v === 0) ? 'true' : 'false');
+  volumeSliderEl.addEventListener('input', function () {
+    var v = parseFloat(volumeSliderEl.value);
+    if (isNaN(v)) v = 0.85;
+    audioEl.volume = v;
+    audioEl.muted = v === 0;
+    if (v > 0) lastVolume = v;
+    muteBtn.textContent = audioEl.muted || v === 0 ? 'Muet' : 'Volume';
+    muteBtn.classList.toggle('is-active-state', audioEl.muted || v === 0);
   });
 
   muteBtn.addEventListener('click', function () {
-    audio.muted = !audio.muted;
-    muteBtn.classList.toggle('is-muted', audio.muted);
-    muteBtn.setAttribute('aria-pressed', audio.muted ? 'true' : 'false');
-  });
-
-  // Seek interactif (souris + tactile)
-  function seekFromClientX(clientX) {
-    if (!isFinite(audio.duration) || audio.duration <= 0) return;
-    var rect = progressBar.getBoundingClientRect();
-    if (!rect.width) return;
-    var ratio = (clientX - rect.left) / rect.width;
-    if (ratio < 0) ratio = 0;
-    if (ratio > 1) ratio = 1;
-    audio.currentTime = ratio * audio.duration;
-    var pct = (ratio * 100).toFixed(2) + '%';
-    progressFill.style.width = pct;
-    progressThumb.style.left = pct;
-    currentTimeLabel.textContent = formatTime(audio.currentTime);
-    progressBar.setAttribute('aria-valuenow', String(Math.round(ratio * 100)));
-  }
-
-  progressBar.addEventListener('mousedown', function (e) {
-    isSeeking = true;
-    progressBar.classList.add('is-dragging');
-    seekFromClientX(e.clientX);
-  });
-
-  window.addEventListener('mousemove', function (e) {
-    if (!isSeeking) return;
-    seekFromClientX(e.clientX);
-  });
-
-  window.addEventListener('mouseup', function () {
-    if (!isSeeking) return;
-    isSeeking = false;
-    progressBar.classList.remove('is-dragging');
-  });
-
-  progressBar.addEventListener('touchstart', function (e) {
-    if (!e.touches || !e.touches.length) return;
-    isSeeking = true;
-    progressBar.classList.add('is-dragging');
-    seekFromClientX(e.touches[0].clientX);
-  }, { passive: true });
-
-  window.addEventListener('touchmove', function (e) {
-    if (!isSeeking || !e.touches || !e.touches.length) return;
-    seekFromClientX(e.touches[0].clientX);
-  }, { passive: true });
-
-  window.addEventListener('touchend', function () {
-    if (!isSeeking) return;
-    isSeeking = false;
-    progressBar.classList.remove('is-dragging');
-  });
-
-  progressBar.addEventListener('keydown', function (e) {
-    if (!isFinite(audio.duration) || audio.duration <= 0) return;
-    if (e.key === 'ArrowRight') {
-      e.preventDefault();
-      audio.currentTime = Math.min(audio.duration, audio.currentTime + 5);
-    } else if (e.key === 'ArrowLeft') {
-      e.preventDefault();
-      audio.currentTime = Math.max(0, audio.currentTime - 5);
+    if (audioEl.muted || audioEl.volume === 0) {
+      audioEl.muted = false;
+      audioEl.volume = lastVolume > 0 ? lastVolume : 0.85;
+      volumeSliderEl.value = String(audioEl.volume);
+      muteBtn.textContent = 'Volume';
+      muteBtn.classList.remove('is-active-state');
+      muteBtn.setAttribute('aria-pressed', 'false');
+    } else {
+      lastVolume = audioEl.volume > 0 ? audioEl.volume : 0.85;
+      audioEl.muted = true;
+      muteBtn.textContent = 'Muet';
+      muteBtn.classList.add('is-active-state');
+      muteBtn.setAttribute('aria-pressed', 'true');
     }
   });
 
-  // Événements HTMLAudioElement
-  audio.addEventListener('play', updateNowPlayingUi);
-  audio.addEventListener('pause', updateNowPlayingUi);
+  seekBarEl.addEventListener('input', function () {
+    isSeeking = true;
+    var dur = isFinite(audioEl.duration) && audioEl.duration > 0 ? audioEl.duration : 0;
+    var pct = parseFloat(seekBarEl.value) || 0;
+    if (dur > 0) {
+      currentTimeLabelEl.textContent = formatDuration((pct / 100) * dur);
+    }
+  });
 
-  audio.addEventListener('loadedmetadata', function () {
-    var current = getCurrentTrack();
-    if (current && isFinite(audio.duration) && audio.duration > 0) {
-      if (!current.duration) {
-        current.duration = audio.duration;
-        dbPutTrack({
-          id: current.id,
-          title: current.title,
-          artist: current.artist,
-          genre: current.genre,
-          duration: current.duration,
-          addedAt: current.addedAt,
-          blob: current.blob
-        }).catch(function () {});
-        syncMetadataSnapshot();
-        renderLibrary();
+  seekBarEl.addEventListener('change', function () {
+    var dur = isFinite(audioEl.duration) && audioEl.duration > 0 ? audioEl.duration : 0;
+    var pct = parseFloat(seekBarEl.value) || 0;
+    if (dur > 0) {
+      audioEl.currentTime = (pct / 100) * dur;
+    }
+    isSeeking = false;
+  });
+
+  // ----- Événements élément <audio> -----
+  audioEl.addEventListener('loadedmetadata', function () {
+    var dur = isFinite(audioEl.duration) ? audioEl.duration : 0;
+    durationLabelEl.textContent = formatDuration(dur);
+    if (currentTrackId && dur > 0) {
+      var tr = findTrackById(currentTrackId);
+      if (tr && (!tr.duration || Math.abs(tr.duration - dur) > 0.5)) {
+        tr.duration = dur;
+        saveTracksMeta();
+        renderTracklist();
       }
-      durationLabel.textContent = formatTime(audio.duration);
     }
   });
 
-  audio.addEventListener('timeupdate', function () {
+  audioEl.addEventListener('timeupdate', function () {
     if (isSeeking) return;
-    var dur = audio.duration;
-    var cur = audio.currentTime;
-    currentTimeLabel.textContent = formatTime(cur);
-    if (isFinite(dur) && dur > 0) {
-      var ratio = Math.min(1, Math.max(0, cur / dur));
-      var pct = (ratio * 100).toFixed(2) + '%';
-      progressFill.style.width = pct;
-      progressThumb.style.left = pct;
-      durationLabel.textContent = formatTime(dur);
-      progressBar.setAttribute('aria-valuenow', String(Math.round(ratio * 100)));
-    }
+    var cur = audioEl.currentTime || 0;
+    var dur = isFinite(audioEl.duration) && audioEl.duration > 0 ? audioEl.duration : 0;
+    currentTimeLabelEl.textContent = formatDuration(cur);
+    durationLabelEl.textContent = formatDuration(dur);
+    seekBarEl.value = dur > 0 ? String((cur / dur) * 100) : '0';
   });
 
-  audio.addEventListener('ended', function () {
-    playNextTrack(true);
+  audioEl.addEventListener('play', function () {
+    updateDeckInfo();
+    renderTracklist();
   });
 
-  // ----- Recherche, filtre & actions de liste -----
-  searchInput.addEventListener('input', function () {
-    searchQuery = searchInput.value;
-    renderLibrary();
+  audioEl.addEventListener('pause', function () {
+    updateDeckInfo();
+    renderTracklist();
   });
 
-  genreFilterSelect.addEventListener('change', function () {
-    selectedGenreFilter = genreFilterSelect.value;
-    renderLibrary();
-  });
-
-  trackListEl.addEventListener('click', function (e) {
-    var delBtn = e.target.closest('[data-delete-id]');
-    if (delBtn) {
-      e.stopPropagation();
-      var delId = delBtn.getAttribute('data-delete-id');
-      var idx = -1;
-      for (var i = 0; i < tracks.length; i++) {
-        if (tracks[i].id === delId) {
-          idx = i;
-          break;
-        }
-      }
-      if (idx === -1) return;
-
-      var removed = tracks[idx];
-      if (removed.objectUrl) {
-        URL.revokeObjectURL(removed.objectUrl);
-      }
-      tracks.splice(idx, 1);
-
-      if (currentTrackId === delId) {
-        audio.pause();
-        audio.removeAttribute('src');
-        audio.load();
-        currentTrackId = null;
-        updateNowPlayingUi();
-      }
-
-      dbDeleteTrack(delId).catch(function () {});
-      syncMetadataSnapshot();
-      renderLibrary();
+  audioEl.addEventListener('ended', function () {
+    if (repeatMode === 2) {
+      audioEl.currentTime = 0;
+      audioEl.play().catch(function () {});
       return;
     }
 
-    var itemEl = e.target.closest('.track-item');
-    if (itemEl) {
-      var trackId = itemEl.getAttribute('data-track-id');
-      if (trackId === currentTrackId) {
-        if (audio.paused) {
-          audio.play().catch(function () {});
-        } else {
-          audio.pause();
-        }
-        updateNowPlayingUi();
-      } else {
-        loadAndPlayTrack(trackId, true);
-      }
+    var pool = getNavigationPool();
+    if (!pool.length) {
+      updateDeckInfo();
+      renderTracklist();
+      return;
+    }
+
+    if (isShuffle && pool.length > 1) {
+      playAdjacent(1);
+      return;
+    }
+
+    var idx = -1;
+    for (var i = 0; i < pool.length; i++) {
+      if (pool[i].id === currentTrackId) { idx = i; break; }
+    }
+
+    if (idx !== -1 && idx < pool.length - 1) {
+      playTrackById(pool[idx + 1].id, true);
+    } else if (repeatMode === 1 && pool.length) {
+      playTrackById(pool[0].id, true);
+    } else {
+      seekBarEl.value = '0';
+      currentTimeLabelEl.textContent = '0:00';
+      updateDeckInfo();
+      renderTracklist();
     }
   });
 
-  trackListEl.addEventListener('keydown', function (e) {
-    if (e.key !== 'Enter' && e.key !== ' ') return;
-    if (e.target.closest('[data-delete-id]')) return;
-    var itemEl = e.target.closest('.track-item');
-    if (!itemEl) return;
-    e.preventDefault();
-    var trackId = itemEl.getAttribute('data-track-id');
-    loadAndPlayTrack(trackId, true);
+  // ----- Actions liste des pistes -----
+  tracklistEl.addEventListener('click', function (e) {
+    var playBtn = e.target.closest('[data-play-track]');
+    if (playBtn) {
+      var pId = playBtn.getAttribute('data-play-track');
+      if (pId) playTrackById(pId, false);
+      return;
+    }
+
+    var delBtn = e.target.closest('[data-delete-track]');
+    if (delBtn) {
+      var dId = delBtn.getAttribute('data-delete-track');
+      if (!dId) return;
+
+      if (currentTrackId === dId) {
+        audioEl.pause();
+        audioEl.removeAttribute('src');
+        audioEl.load();
+        currentTrackId = null;
+        seekBarEl.value = '0';
+        currentTimeLabelEl.textContent = '0:00';
+        durationLabelEl.textContent = '0:00';
+      }
+
+      revokeBlobUrl(dId);
+      tracks = tracks.filter(function (t) { return t.id !== dId; });
+      saveTracksMeta();
+      deleteAudioBlob(dId);
+      setFeedback('Piste supprimée.');
+      updateDeckInfo();
+      renderTracklist();
+    }
   });
 
-  // ----- Chargement initial depuis IndexedDB -----
-  openDatabase()
-    .then(dbGetAllTracks)
-    .then(function (savedRecords) {
-      savedRecords.sort(function (a, b) {
-        return (a.addedAt || 0) - (b.addedAt || 0);
-      });
-      tracks = savedRecords
-        .filter(function (rec) { return rec && rec.blob; })
-        .map(function (rec) {
-          return {
-            id: rec.id,
-            title: rec.title || 'Piste sans titre',
-            artist: rec.artist || 'Cabinet du Dr-Cactus',
-            genre: rec.genre || 'Tous genres',
-            duration: rec.duration || 0,
-            addedAt: rec.addedAt || 0,
-            blob: rec.blob,
-            objectUrl: URL.createObjectURL(rec.blob)
-          };
-        });
-      syncMetadataSnapshot();
-      renderLibrary();
-      if (tracks.length) {
-        loadAndPlayTrack(tracks[0].id, false);
-      } else {
-        updateNowPlayingUi();
-      }
-    })
-    .catch(function () {
-      renderLibrary();
-      updateNowPlayingUi();
-    });
+  // ----- Initialisation -----
+  audioEl.volume = parseFloat(volumeSliderEl.value) || 0.85;
+  tracks = loadTracksMeta();
+  if (tracks.length) currentTrackId = tracks[0].id;
+  updateRepeatLabel();
+  updateDeckInfo();
+  renderTracklist();
+
+  openAudioDb().catch(function () {
+    setFeedback('Stockage audio local indisponible dans ce contexte.');
+  });
 })();
 </script>
 

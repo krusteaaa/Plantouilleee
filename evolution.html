@@ -22,9 +22,7 @@
     --bronze: #b8860b;
     --hairline: rgba(45, 74, 43, 0.16);
     --parchment: #faf8f2;
-    --gold-glow: rgba(184, 134, 11, 0.25);
     --violet: #7d4fa0;
-    --danger: #c0392b;
   }
 
   * { -webkit-tap-highlight-color: transparent; }
@@ -98,7 +96,7 @@
     font-style: normal !important;
   }
 
-  /* ----- Actions + Menu sans cadre blanc ----- */
+  /* ----- Actions + Menu style « +Plus » (sans cadre) ----- */
   .header-actions {
     position: relative;
     z-index: 80;
@@ -241,6 +239,12 @@
     margin-bottom: 2rem;
   }
 
+  .sub-block:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+  }
+
   .sub-title-row {
     display: flex;
     justify-content: space-between;
@@ -265,7 +269,7 @@
     color: var(--f);
   }
 
-  /* ===================== LES 3 GRANDS COMPTEURS ===================== */
+  /* ===================== 3 GRANDS COMPTEURS ===================== */
   .counters-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -333,108 +337,131 @@
     letter-spacing: 0.02em;
   }
 
-  /* ===================== BARRES DE DÉFI ===================== */
-  .challenge-bars {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 1rem;
+  /* ===================== PALIERS — MENU DÉFILANT HORIZONTAL ===================== */
+  .tiers-scroll-wrap {
+    position: relative;
     margin-bottom: 1.75rem;
   }
 
-  .challenge-bar {
-    position: relative;
-    padding: 1.1rem 1rem 1rem;
-    border: 1px solid var(--hairline);
-    background: #fff;
-    overflow: hidden;
-    transition: border-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
-  }
-
-  .challenge-bar::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(135deg, rgba(184, 134, 11, 0.04), transparent 60%);
-    pointer-events: none;
-  }
-
-  .challenge-bar.is-reached {
-    border-color: var(--bronze);
-    box-shadow: 0 6px 22px var(--gold-glow);
-  }
-
-  .challenge-bar.is-current {
-    border-color: var(--cd);
-    box-shadow: 0 6px 18px rgba(45, 74, 43, 0.12);
-  }
-
-  .challenge-bar-head {
+  .tiers-scroll-hint {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    margin-bottom: 0.5rem;
-    gap: 0.5rem;
+    margin-bottom: 0.55rem;
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: italic;
+    font-size: 1rem;
+    color: var(--f);
   }
 
-  .challenge-bar-target {
+  .tiers-scroll-hint .arrow-hint {
+    font-family: "Inter", sans-serif;
+    font-style: normal;
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    color: var(--bronze);
+    animation: pulse-hint 1.6s ease-in-out infinite;
+  }
+
+  @keyframes pulse-hint {
+    0%, 100% { opacity: 0.5; transform: translateX(0); }
+    50% { opacity: 1; transform: translateX(3px); }
+  }
+
+  .tiers-scroll {
+    display: flex;
+    gap: 0.85rem;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-behavior: smooth;
+    padding: 0.35rem 0.15rem 0.85rem;
+    scrollbar-width: thin;
+    scrollbar-color: var(--bronze) transparent;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .tiers-scroll::-webkit-scrollbar { height: 6px; }
+  .tiers-scroll::-webkit-scrollbar-track { background: var(--hairline); border-radius: 3px; }
+  .tiers-scroll::-webkit-scrollbar-thumb { background: var(--bronze); border-radius: 3px; }
+
+  .tier-card {
+    flex: 0 0 auto;
+    width: 152px;
+    padding: 0.9rem 0.85rem 0.85rem;
+    border: 1px solid var(--hairline);
+    background: #fff;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+    scroll-snap-align: start;
+  }
+
+  .tier-card.is-reached {
+    border-color: var(--bronze);
+    background: #fdfaf1;
+    box-shadow: 0 4px 14px rgba(184, 134, 11, 0.15);
+  }
+
+  .tier-card.is-current {
+    border-color: var(--cd);
+    box-shadow: 0 4px 14px rgba(45, 74, 43, 0.12);
+  }
+
+  .tier-emoji {
+    font-size: 1.6rem;
+    line-height: 1;
+    margin-bottom: 0.35rem;
+    display: block;
+    filter: grayscale(0.35);
+    transition: filter 0.3s ease, transform 0.3s ease;
+  }
+
+  .tier-card.is-reached .tier-emoji {
+    filter: none;
+    transform: scale(1.08);
+  }
+
+  .tier-card.is-current .tier-emoji { filter: none; }
+
+  .tier-target {
     font-family: "Instrument Serif", Georgia, serif;
     font-style: italic;
     font-weight: 400;
-    font-size: 1.55rem;
-    color: var(--cd);
+    font-size: 1.35rem;
     line-height: 1;
+    color: var(--cd);
+    margin-bottom: 0.35rem;
   }
 
-  .challenge-bar-badge {
-    font-family: "Inter", sans-serif;
-    font-size: 0.65rem;
-    font-weight: 500;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    padding: 0.15rem 0.5rem;
-    border-radius: 999px;
-    background: var(--hairline);
-    color: var(--f);
-    white-space: nowrap;
-  }
+  .tier-card.is-reached .tier-target { color: var(--bronze); }
 
-  .challenge-bar.is-reached .challenge-bar-badge {
-    background: var(--bronze);
-    color: #fff;
-  }
-
-  .challenge-bar.is-current .challenge-bar-badge {
-    background: var(--cd);
-    color: #fff;
-  }
-
-  .challenge-bar-track {
-    position: relative;
+  .tier-progress-track {
     width: 100%;
-    height: 6px;
+    height: 4px;
     background: var(--hairline);
-    border-radius: 3px;
+    border-radius: 2px;
     overflow: hidden;
+    margin-bottom: 0.4rem;
   }
 
-  .challenge-bar-fill {
+  .tier-progress-fill {
     height: 100%;
     width: 0%;
     background: linear-gradient(90deg, var(--ch), var(--cd));
-    border-radius: 3px;
+    border-radius: 2px;
     transition: width 1.2s cubic-bezier(0.22, 1, 0.36, 1);
     position: relative;
   }
 
-  .challenge-bar.is-reached .challenge-bar-fill {
+  .tier-card.is-reached .tier-progress-fill {
     background: linear-gradient(90deg, var(--bronze), #d4a017);
   }
 
-  .challenge-bar.is-reached .challenge-bar-fill::after {
+  .tier-card.is-reached .tier-progress-fill::after {
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.5), transparent);
     animation: shimmer 2.2s infinite;
   }
 
@@ -443,21 +470,34 @@
     100% { transform: translateX(100%); }
   }
 
-  .challenge-bar-meta {
-    margin-top: 0.55rem;
-    font-size: 0.72rem;
-    color: var(--f);
-    font-variant-numeric: tabular-nums;
+  .tier-meta {
     display: flex;
     justify-content: space-between;
-    gap: 0.35rem;
+    align-items: center;
+    font-size: 0.68rem;
+    color: var(--f);
+    font-variant-numeric: tabular-nums;
+    gap: 0.25rem;
   }
 
-  .challenge-bar-meta strong { color: var(--cd); }
+  .tier-meta strong { color: var(--cd); }
+  .tier-card.is-reached .tier-meta strong { color: var(--bronze); }
 
-  .challenge-bar.is-reached .challenge-bar-meta strong { color: var(--bronze); }
+  .tier-badge {
+    font-size: 0.58rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 0.1rem 0.4rem;
+    border-radius: 999px;
+    background: var(--hairline);
+    color: var(--f);
+  }
 
-  /* ---------- Progression vers le prochain palier ---------- */
+  .tier-card.is-reached .tier-badge { background: var(--bronze); color: #fff; }
+  .tier-card.is-current .tier-badge { background: var(--cd); color: #fff; }
+
+  /* Bannière prochain palier */
   .next-tier-banner {
     display: flex;
     align-items: center;
@@ -468,7 +508,6 @@
     background: var(--parchment);
     border: 1px solid var(--hairline);
     border-left: 4px solid var(--bronze);
-    margin-bottom: 1.75rem;
   }
 
   .next-tier-text {
@@ -480,21 +519,167 @@
 
   .next-tier-text strong { color: var(--bronze); font-style: normal; }
 
-  .next-tier-emoji {
-    font-size: 1.5rem;
-    line-height: 1;
+  .next-tier-emoji { font-size: 1.5rem; line-height: 1; }
+
+  /* ===================== LISTES SCROLLABLES STYLE MENU « +Plus » ===================== */
+  .scrollable-list {
+    max-height: 260px;
+    overflow-y: auto;
+    padding-right: 0.35rem;
+    scrollbar-width: thin;
+    scrollbar-color: var(--bronze) transparent;
+    border-top: 1px solid var(--hairline);
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .scrollable-list::-webkit-scrollbar { width: 6px; }
+  .scrollable-list::-webkit-scrollbar-track { background: transparent; }
+  .scrollable-list::-webkit-scrollbar-thumb { background: var(--bronze); border-radius: 3px; }
+
+  .menu-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding: 0.5rem 0;
+  }
+
+  .menu-list-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.75rem;
+    padding: 0.4rem 0.35rem;
+    background: none;
+    border: none;
+    text-decoration: none;
+    cursor: pointer;
+    text-align: left;
+    width: 100%;
+    transition: color 0.3s ease, background 0.3s ease;
+    border-radius: 2px;
+  }
+
+  .menu-list-item:hover, .menu-list-item:focus { background: var(--muted-green); }
+
+  .menu-list-item-main {
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: italic;
+    font-size: 1.08rem;
+    color: var(--cd);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: color 0.3s ease;
+    display: inline-flex;
+    align-items: baseline;
+  }
+
+  .menu-list-item.is-active .menu-list-item-main {
+    color: var(--bronze);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-thickness: 1px;
+  }
+
+  .menu-list-item-count {
+    font-family: "Inter", sans-serif;
+    font-size: 0.72rem;
+    color: var(--f);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    padding: 0.1rem 0.45rem;
+    border-radius: 999px;
+    background: var(--hairline);
+  }
+
+  .menu-list-item.is-active .menu-list-item-count {
+    background: var(--bronze);
+    color: #fff;
+  }
+
+  .menu-list-item:hover .menu-list-item-main,
+  .menu-list-item:focus .menu-list-item-main {
+    color: var(--ch);
+  }
+
+  .menu-list-item.is-active:hover .menu-list-item-main,
+  .menu-list-item.is-active:focus .menu-list-item-main {
+    color: var(--bronze);
   }
 
   /* ===================== FILTRES ===================== */
-  .filters-block {
-    margin-bottom: 1.75rem;
+  .filter-block {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
   }
 
+  .filter-section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  .filter-section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .filter-section-title {
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: italic;
+    font-size: 1.15rem;
+    color: var(--cd);
+  }
+
+  .filter-section-title .badge {
+    display: inline-block;
+    margin-left: 0.5rem;
+    padding: 0.1rem 0.55rem;
+    background: var(--bronze);
+    color: #fff;
+    font-family: "Inter", sans-serif;
+    font-style: normal;
+    font-size: 0.68rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    border-radius: 999px;
+    vertical-align: middle;
+  }
+
+  .filter-clear-btn {
+    background: none;
+    border: none;
+    padding: 0;
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: italic;
+    font-size: 1rem;
+    color: var(--f);
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    transition: color 0.25s ease;
+  }
+
+  .filter-clear-btn:hover, .filter-clear-btn:focus { color: var(--bronze); }
+
+  .filter-empty {
+    font-family: "Instrument Serif", Georgia, serif;
+    font-style: italic;
+    font-size: 1rem;
+    color: var(--f);
+    padding: 0.5rem 0.35rem;
+  }
+
+  /* ===================== TOOLBAR RECHERCHE + TRI ===================== */
   .toolbar {
     display: grid;
     grid-template-columns: 1.4fr 1fr 1fr;
     gap: 1rem;
-    margin-bottom: 1.5rem;
+    margin-bottom: 1.25rem;
     align-items: end;
   }
 
@@ -528,107 +713,6 @@
   .toolbar-input::placeholder { color: var(--f); font-style: italic; }
   .toolbar-input:focus, .toolbar-select:focus { border-bottom-color: var(--bronze); }
   .toolbar-select { cursor: pointer; }
-
-  .filter-group {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    margin-bottom: 1.15rem;
-  }
-
-  .filter-group-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-  }
-
-  .filter-group-title {
-    font-family: "Instrument Serif", Georgia, serif;
-    font-style: italic;
-    font-size: 1.15rem;
-    color: var(--cd);
-  }
-
-  .filter-group-title .badge {
-    display: inline-block;
-    margin-left: 0.5rem;
-    padding: 0.1rem 0.55rem;
-    background: var(--bronze);
-    color: #fff;
-    font-family: "Inter", sans-serif;
-    font-style: normal;
-    font-size: 0.68rem;
-    font-weight: 500;
-    letter-spacing: 0.04em;
-    border-radius: 999px;
-    vertical-align: middle;
-  }
-
-  .filter-clear-btn {
-    background: none;
-    border: none;
-    padding: 0;
-    font-family: "Instrument Serif", Georgia, serif;
-    font-style: italic;
-    font-size: 1rem;
-    color: var(--f);
-    cursor: pointer;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-    transition: color 0.25s ease;
-  }
-
-  .filter-clear-btn:hover, .filter-clear-btn:focus { color: var(--bronze); }
-
-  .filter-pills {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.55rem 0.75rem;
-  }
-
-  .pill-btn {
-    background: transparent;
-    border: 1px solid var(--hairline);
-    padding: 0.35rem 0.9rem;
-    font-family: "Instrument Serif", Georgia, serif;
-    font-style: italic;
-    font-size: 1rem;
-    color: var(--cd);
-    cursor: pointer;
-    transition: all 0.25s ease;
-    border-radius: 999px;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-  }
-
-  .pill-btn .pill-count {
-    font-family: "Inter", sans-serif;
-    font-style: normal;
-    font-size: 0.72rem;
-    color: var(--f);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .pill-btn:hover, .pill-btn:focus { border-color: var(--ch); color: var(--ch); }
-
-  .pill-btn.is-active {
-    border-color: var(--bronze);
-    background: var(--bronze);
-    color: #fff;
-  }
-
-  .pill-btn.is-active .pill-count { color: rgba(255, 255, 255, 0.85); }
-
-  .filter-empty {
-    font-family: "Instrument Serif", Georgia, serif;
-    font-style: italic;
-    font-size: 1rem;
-    color: var(--f);
-    padding: 0.35rem 0;
-  }
 
   /* ===================== GRAPHIQUE ===================== */
   .chart-stage {
@@ -770,56 +854,12 @@
     margin-top: 0.35rem;
   }
 
-  /* ===================== FORMULAIRE AJOUT RAPIDE ===================== */
-  .add-form-row {
-    display: grid;
-    grid-template-columns: 1.4fr 1fr 1fr 0.8fr auto;
-    gap: 0.75rem;
-    align-items: end;
-  }
-
-  .add-form-field {
+  /* Bouton reset */
+  .reset-row {
     display: flex;
-    flex-direction: column;
-    gap: 0.3rem;
+    justify-content: flex-end;
+    margin-top: 1.25rem;
   }
-
-  .add-form-label {
-    font-family: "Instrument Serif", Georgia, serif;
-    font-style: italic;
-    font-size: 0.95rem;
-    color: var(--f);
-  }
-
-  .add-form-input {
-    background: transparent;
-    border: none;
-    border-bottom: 1px solid var(--hairline);
-    padding: 0.4rem 0;
-    font-family: "Inter", sans-serif;
-    font-size: 0.85rem;
-    color: var(--cd);
-    transition: border-color 0.25s ease;
-  }
-
-  .add-form-input::placeholder { color: var(--f); font-style: italic; }
-  .add-form-input:focus { border-bottom-color: var(--bronze); }
-
-  .btn-primary {
-    background: var(--cd);
-    color: #fff;
-    border: none;
-    padding: 0.55rem 1.15rem;
-    font-family: "Instrument Serif", Georgia, serif;
-    font-style: italic;
-    font-size: 1.05rem;
-    cursor: pointer;
-    transition: background 0.25s ease, transform 0.15s ease;
-    white-space: nowrap;
-  }
-
-  .btn-primary:hover { background: var(--ch); }
-  .btn-primary:active { transform: translateY(1px); }
 
   .btn-link {
     background: none;
@@ -850,10 +890,9 @@
       object-fit: contain;
     }
     .counters-grid { grid-template-columns: 1fr; gap: 1rem; }
-    .challenge-bars { grid-template-columns: repeat(2, 1fr); }
     .stats-grid { grid-template-columns: repeat(2, 1fr); }
     .toolbar { grid-template-columns: 1fr; }
-    .add-form-row { grid-template-columns: 1fr 1fr; }
+    .tier-card { width: 136px; }
   }
 
   @media (max-width: 640px) {
@@ -863,9 +902,7 @@
     .subtitle { font-size: 1.1rem; }
     .plus-btn { font-size: 1rem; }
     .evolution-canvas { height: 280px; }
-    .challenge-bars { grid-template-columns: 1fr; }
     .stats-grid { grid-template-columns: 1fr; }
-    .add-form-row { grid-template-columns: 1fr; }
   }
 
   @keyframes san-pedro-fade-in { from { opacity: 0; } to { opacity: 1; } }
@@ -877,9 +914,10 @@
 
   @media (prefers-reduced-motion: reduce) {
     .page-content, .header, .evolution-section, .brand-logo-wrap { animation: none !important; opacity: 1; transform: none; }
-    .plus-menu, .menu-item-link, .pill-btn, .chart-tab-btn, .counter-card, .challenge-bar-fill { transition: none; }
+    .plus-menu, .menu-item-link, .menu-list-item, .chart-tab-btn, .counter-card, .tier-progress-fill { transition: none; }
     .plus-btn[aria-expanded="true"] .plus { transform: none; }
-    .challenge-bar.is-reached .challenge-bar-fill::after { animation: none; }
+    .tier-card.is-reached .tier-progress-fill::after { animation: none; }
+    .tiers-scroll-hint .arrow-hint { animation: none; }
   }
 </style>
 </head>
@@ -986,14 +1024,20 @@
       </div>
     </section>
 
-    <!-- 2. Barres de défi (paliers) -->
+    <!-- 2. Paliers — menu défilant horizontal -->
     <section class="sub-block" aria-label="Paliers de collection">
       <div class="sub-title-row">
         <h3 class="sub-title">Paliers de collection</h3>
         <span class="sub-note">Chaque palier atteint se colore en bronze</span>
       </div>
 
-      <div class="challenge-bars" id="challengeBars"></div>
+      <div class="tiers-scroll-wrap">
+        <div class="tiers-scroll-hint">
+          <span>Faites défiler horizontalement pour voir tous les paliers</span>
+          <span class="arrow-hint">Faire défiler →</span>
+        </div>
+        <div class="tiers-scroll" id="tiersScroll"></div>
+      </div>
 
       <div class="next-tier-banner" id="nextTierBanner">
         <div class="next-tier-text" id="nextTierText">—</div>
@@ -1001,14 +1045,12 @@
       </div>
     </section>
 
-    <!-- 3. Filtres -->
-    <section class="sub-block filters-block" aria-label="Filtres de la collection">
+    <!-- 3. Toolbar recherche + tri -->
+    <section class="sub-block" aria-label="Recherche et tri">
       <div class="sub-title-row">
-        <h3 class="sub-title">Filtres</h3>
+        <h3 class="sub-title">Recherche &amp; tri</h3>
         <span class="sub-note" id="activeFilterSummary">Aucun filtre actif</span>
       </div>
-
-      <!-- Toolbar recherche + tri -->
       <div class="toolbar">
         <div class="toolbar-field">
           <label class="toolbar-label" for="searchInput">Recherche</label>
@@ -1031,31 +1073,48 @@
           </select>
         </div>
       </div>
+    </section>
 
-      <!-- Filtre espèce -->
-      <div class="filter-group">
-        <div class="filter-group-head">
-          <span class="filter-group-title">Espèce <span class="badge" id="speciesCountBadge" hidden></span></span>
-          <button type="button" class="filter-clear-btn" data-clear-filter="species">Effacer</button>
-        </div>
-        <div class="filter-pills" id="filterSpecies"></div>
+    <!-- 4. Filtres — listes scrollables style menu « +Plus » -->
+    <section class="sub-block" aria-label="Filtres par espèce et variété">
+      <div class="sub-title-row">
+        <h3 class="sub-title">Filtres par espèce &amp; variété</h3>
+        <span class="sub-note">Grandes listes déroulantes</span>
       </div>
 
-      <!-- Filtre variété -->
-      <div class="filter-group">
-        <div class="filter-group-head">
-          <span class="filter-group-title">Variété <span class="badge" id="varietyCountBadge" hidden></span></span>
-          <button type="button" class="filter-clear-btn" data-clear-filter="variety">Effacer</button>
+      <div class="filter-block">
+        <div class="filter-section">
+          <div class="filter-section-head">
+            <span class="filter-section-title">Espèce / Genre <span class="badge" id="speciesCountBadge" hidden></span></span>
+            <button type="button" class="filter-clear-btn" data-clear-filter="species">Effacer</button>
+          </div>
+          <div class="scrollable-list" id="filterSpecies" aria-label="Liste des espèces"></div>
         </div>
-        <div class="filter-pills" id="filterVariety"></div>
+
+        <div class="filter-section">
+          <div class="filter-section-head">
+            <span class="filter-section-title">Variété <span class="badge" id="varietyCountBadge" hidden></span></span>
+            <button type="button" class="filter-clear-btn" data-clear-filter="variety">Effacer</button>
+          </div>
+          <div class="scrollable-list" id="filterVariety" aria-label="Liste des variétés"></div>
+        </div>
       </div>
     </section>
 
-    <!-- 4. Graphique -->
+    <!-- 5. Graphique filtré par espèce -->
     <section class="sub-block" aria-label="Graphique d'évolution">
       <div class="sub-title-row">
         <h3 class="sub-title">Courbe d'évolution</h3>
         <span class="sub-note" id="chartHint">Survolez un point pour lire les valeurs</span>
+      </div>
+
+      <!-- Sélecteur d'espèce pour filtrer le graphique -->
+      <div class="filter-section" style="margin-bottom: 1.25rem;">
+        <div class="filter-section-head">
+          <span class="filter-section-title">Évolution de l'espèce / genre <span class="badge" id="chartSpeciesBadge" hidden></span></span>
+          <button type="button" class="filter-clear-btn" id="chartSpeciesClearBtn">Toutes</button>
+        </div>
+        <div class="scrollable-list" id="chartSpeciesSelect" aria-label="Sélection de l'espèce pour le graphique"></div>
       </div>
 
       <div class="chart-tabs" role="tablist" aria-label="Type de courbe">
@@ -1072,44 +1131,15 @@
       <div class="chart-legend" id="chartLegend"></div>
     </section>
 
-    <!-- 5. Stats rapides -->
+    <!-- 6. Stats rapides -->
     <section class="sub-block" aria-label="Statistiques rapides">
       <div class="sub-title-row">
         <h3 class="sub-title">Statistiques rapides</h3>
         <span class="sub-note">Vue filtrée</span>
       </div>
       <div class="stats-grid" id="statsGrid"></div>
-    </section>
 
-    <!-- 6. Ajouter une plante -->
-    <section class="sub-block" aria-label="Ajouter une plante">
-      <div class="sub-title-row">
-        <h3 class="sub-title">Ajouter une plante</h3>
-        <span class="sub-note">Sauvegarde locale automatique</span>
-      </div>
-
-      <form id="addPlantForm" class="add-form-row">
-        <div class="add-form-field">
-          <label class="add-form-label" for="addName">Nom</label>
-          <input type="text" id="addName" class="add-form-input" placeholder="Ex. Echinocactus grusonii" required>
-        </div>
-        <div class="add-form-field">
-          <label class="add-form-label" for="addSpecies">Espèce</label>
-          <input type="text" id="addSpecies" class="add-form-input" placeholder="Ex. Echinocactus" required>
-        </div>
-        <div class="add-form-field">
-          <label class="add-form-label" for="addVariety">Variété</label>
-          <input type="text" id="addVariety" class="add-form-input" placeholder="Ex. Golden Barrel" required>
-        </div>
-        <div class="add-form-field">
-          <label class="add-form-label" for="addDate">Date</label>
-          <input type="month" id="addDate" class="add-form-input" required>
-        </div>
-        <button type="submit" class="btn-primary">+ Ajouter</button>
-      </form>
-
-      <div style="margin-top: 0.85rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;">
-        <span class="form-feedback" id="addFeedback" style="font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 1rem; color: var(--bronze); min-height: 1.3em;"></span>
+      <div class="reset-row">
         <button type="button" class="btn-link" id="resetDemoBtn">↺ Réinitialiser la démo</button>
       </div>
     </section>
@@ -1241,18 +1271,34 @@ document.querySelectorAll('.wave-text').forEach(function (el) { initWave(el); })
   });
 })();
 
-// ==================== ÉVOLUTION — COMPTEURS, DÉFIS, FILTRES, GRAPHIQUE ====================
+// ==================== ÉVOLUTION — COMPTEURS, PALIERS, FILTRES, GRAPHIQUE ====================
 (function () {
   'use strict';
 
-  var STORAGE_KEY = 'plantouille_evolution_collection_v3';
+  var STORAGE_KEY = 'plantouille_evolution_collection_v4';
 
-  // ---------- Paliers de collection ----------
+  // ---------- Paliers étendus avec emoji par palier ----------
   var TIERS = [
-    { target: 100, label: '100', emoji: '🌱' },
-    { target: 10000, label: '10 000', emoji: '🌿' },
-    { target: 100000, label: '100 000', emoji: '🌳' },
-    { target: 1000000, label: '1 000 000', emoji: '🏆' }
+    { target: 5,       emoji: '🌱' },
+    { target: 10,      emoji: '🌿' },
+    { target: 25,      emoji: '🍀' },
+    { target: 50,      emoji: '🪴' },
+    { target: 100,     emoji: '🌵' },
+    { target: 250,     emoji: '🌳' },
+    { target: 500,     emoji: '🌲' },
+    { target: 1000,    emoji: '🌴' },
+    { target: 2500,    emoji: '🌾' },
+    { target: 5000,    emoji: '🎋' },
+    { target: 10000,   emoji: '🌻' },
+    { target: 25000,   emoji: '🌺' },
+    { target: 50000,   emoji: '🌼' },
+    { target: 100000,  emoji: '🌷' },
+    { target: 250000,  emoji: '🌹' },
+    { target: 500000,  emoji: '💐' },
+    { target: 1000000, emoji: '🏆' },
+    { target: 2500000, emoji: '👑' },
+    { target: 5000000, emoji: '💎' },
+    { target: 10000000,emoji: '🌟' }
   ];
 
   // ---------- Données initiales ----------
@@ -1268,7 +1314,13 @@ document.querySelectorAll('.wave-text').forEach(function (el) { initWave(el); })
     { id: 'ev-9', name: 'Astrophytum asterias', species: 'Astrophytum', variety: 'Sand Dollar', date: '2025-07-18' },
     { id: 'ev-10', name: 'Echinocactus grusonii', species: 'Echinocactus', variety: 'Golden Barrel', date: '2025-08-01' },
     { id: 'ev-11', name: 'Mammillaria elongata', species: 'Mammillaria', variety: 'Ladyfinger', date: '2025-08-15' },
-    { id: 'ev-12', name: 'Ferocactus cylindraceus', species: 'Ferocactus', variety: 'California Barrel', date: '2025-09-02' }
+    { id: 'ev-12', name: 'Ferocactus cylindraceus', species: 'Ferocactus', variety: 'California Barrel', date: '2025-09-02' },
+    { id: 'ev-13', name: 'Mammillaria grahamii', species: 'Mammillaria', variety: 'Graham’s Nipple', date: '2025-09-18' },
+    { id: 'ev-14', name: 'Cereus repandus', species: 'Cereus', variety: 'Peruvian Apple', date: '2025-10-04' },
+    { id: 'ev-15', name: 'Opuntia ficus-indica', species: 'Opuntia', variety: 'Prickly Pear', date: '2025-10-20' },
+    { id: 'ev-16', name: 'Ferocactus wislizeni', species: 'Ferocactus', variety: 'Candy Barrel', date: '2025-11-05' },
+    { id: 'ev-17', name: 'Euphorbia obesa', species: 'Euphorbia', variety: 'Baseball Plant', date: '2025-11-22' },
+    { id: 'ev-18', name: 'Lophophora diffusa', species: 'Lophophora', variety: 'Diffuse Peyote', date: '2025-12-08' }
   ];
 
   // ---------- État ----------
@@ -1278,6 +1330,7 @@ document.querySelectorAll('.wave-text').forEach(function (el) { initWave(el); })
     variety: 'all',
     month: 'all'
   };
+  var chartSpeciesFilter = 'all';
   var searchQuery = '';
   var sortMode = 'date-asc';
   var chartTab = 'all';
@@ -1290,7 +1343,7 @@ document.querySelectorAll('.wave-text').forEach(function (el) { initWave(el); })
   var counterCards = document.querySelectorAll('.counter-card');
   var activeFilterSummaryEl = document.getElementById('activeFilterSummary');
 
-  var challengeBarsEl = document.getElementById('challengeBars');
+  var tiersScrollEl = document.getElementById('tiersScroll');
   var nextTierTextEl = document.getElementById('nextTierText');
   var nextTierEmojiEl = document.getElementById('nextTierEmoji');
 
@@ -1303,6 +1356,10 @@ document.querySelectorAll('.wave-text').forEach(function (el) { initWave(el); })
   var speciesCountBadgeEl = document.getElementById('speciesCountBadge');
   var varietyCountBadgeEl = document.getElementById('varietyCountBadge');
 
+  var chartSpeciesSelectEl = document.getElementById('chartSpeciesSelect');
+  var chartSpeciesBadgeEl = document.getElementById('chartSpeciesBadge');
+  var chartSpeciesClearBtn = document.getElementById('chartSpeciesClearBtn');
+
   var chartTabs = document.querySelectorAll('.chart-tab-btn');
   var canvas = document.getElementById('evolutionCanvas');
   var chartLegendEl = document.getElementById('chartLegend');
@@ -1310,13 +1367,6 @@ document.querySelectorAll('.wave-text').forEach(function (el) { initWave(el); })
   var tooltipEl = document.getElementById('chartTooltip');
 
   var statsGridEl = document.getElementById('statsGrid');
-
-  var addPlantForm = document.getElementById('addPlantForm');
-  var addNameInput = document.getElementById('addName');
-  var addSpeciesInput = document.getElementById('addSpecies');
-  var addVarietyInput = document.getElementById('addVariety');
-  var addDateInput = document.getElementById('addDate');
-  var addFeedbackEl = document.getElementById('addFeedback');
   var resetDemoBtn = document.getElementById('resetDemoBtn');
 
   var pointCoords = [];
@@ -1410,7 +1460,6 @@ document.querySelectorAll('.wave-text').forEach(function (el) { initWave(el); })
   // ---------- Rendu des compteurs ----------
   function renderCounters() {
     var filtered = getFiltered();
-    var totalPlants = collection.length;
 
     counterPlantsEl.textContent = String(filtered.length);
     counterSpeciesEl.textContent = String(countDistinct(filtered, 'species'));
@@ -1431,10 +1480,9 @@ document.querySelectorAll('.wave-text').forEach(function (el) { initWave(el); })
     activeFilterSummaryEl.textContent = parts.length ? parts.join(' · ') : 'Aucun filtre actif';
   }
 
-  // ---------- Rendu des paliers de défi ----------
-  function renderChallengeBars() {
+  // ---------- Paliers — menu défilant horizontal ----------
+  function renderTiers() {
     var total = collection.length;
-    // Déterminer le palier "courant" (premier non atteint)
     var currentIdx = TIERS.length;
     for (var i = 0; i < TIERS.length; i++) {
       if (total < TIERS[i].target) { currentIdx = i; break; }
@@ -1445,35 +1493,26 @@ document.querySelectorAll('.wave-text').forEach(function (el) { initWave(el); })
       var reached = total >= tier.target;
       var isCurrent = idx === currentIdx;
       var pct = Math.min(100, Math.floor((total / tier.target) * 100));
-      var remaining = Math.max(0, tier.target - total);
 
-      var cls = 'challenge-bar';
+      var cls = 'tier-card';
       if (reached) cls += ' is-reached';
       else if (isCurrent) cls += ' is-current';
 
       var badgeText = reached ? 'Atteint' : (isCurrent ? 'En cours' : 'À venir');
-      var metaRight = reached
-        ? formatNumber(total) + ' / ' + tier.label
-        : formatNumber(total) + ' / ' + tier.label;
 
       html +=
-        '<article class="' + cls + '">' +
-          '<div class="challenge-bar-head">' +
-            '<span class="challenge-bar-target">' + tier.label + ' ' + tier.emoji + '</span>' +
-            '<span class="challenge-bar-badge">' + badgeText + '</span>' +
-          '</div>' +
-          '<div class="challenge-bar-track">' +
-            '<div class="challenge-bar-fill" style="width:' + pct + '%;"></div>' +
-          '</div>' +
-          '<div class="challenge-bar-meta">' +
+        '<div class="' + cls + '" data-tier-target="' + tier.target + '">' +
+          '<span class="tier-emoji" aria-hidden="true">' + tier.emoji + '</span>' +
+          '<div class="tier-target">' + formatNumber(tier.target) + '</div>' +
+          '<div class="tier-progress-track"><div class="tier-progress-fill" style="width:' + pct + '%;"></div></div>' +
+          '<div class="tier-meta">' +
             '<span><strong>' + pct + '%</strong></span>' +
-            '<span>' + (reached ? '✓ palier atteint' : 'plus que ' + formatNumber(remaining)) + '</span>' +
+            '<span class="tier-badge">' + badgeText + '</span>' +
           '</div>' +
-        '</article>';
+        '</div>';
     });
-    challengeBarsEl.innerHTML = html;
+    tiersScrollEl.innerHTML = html;
 
-    // Bannière "prochain palier"
     if (currentIdx >= TIERS.length) {
       nextTierTextEl.innerHTML = 'Tous les paliers sont atteints. <strong>Collection légendaire !</strong>';
       nextTierEmojiEl.textContent = '🏆';
@@ -1481,24 +1520,44 @@ document.querySelectorAll('.wave-text').forEach(function (el) { initWave(el); })
       var next = TIERS[currentIdx];
       var rem = Math.max(0, next.target - total);
       nextTierTextEl.innerHTML =
-        'Prochain palier : <strong>' + next.label + '</strong> — plus que <strong>' +
+        'Prochain palier : <strong>' + formatNumber(next.target) + '</strong> — plus que <strong>' +
         formatNumber(rem) + '</strong> plante' + (rem > 1 ? 's' : '') + ' à ajouter.';
       nextTierEmojiEl.textContent = next.emoji;
     }
+
+    if (!tiersScrollEl.dataset.scrolledToCurrent && currentIdx < TIERS.length) {
+      var currentEl = tiersScrollEl.querySelector('.is-current') || tiersScrollEl.querySelector('.is-reached:last-of-type');
+      if (currentEl) {
+        setTimeout(function () {
+          currentEl.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        }, 300);
+      }
+      tiersScrollEl.dataset.scrolledToCurrent = '1';
+    }
   }
 
-  // ---------- Rendu des filtres ----------
-  function renderFilterPills(container, allLabel, valuesWithCounts, activeValue, onSelect) {
+  // ---------- Listes scrollables façon menu « +Plus » ----------
+  function renderMenuList(container, allLabel, valuesWithCounts, activeValue, onSelect) {
     var html = '';
     var totalCount = valuesWithCounts.__total || 0;
-    html += '<button type="button" class="pill-btn' + (activeValue === 'all' ? ' is-active' : '') + '" data-value="all">' +
-      escapeHtml(allLabel) + '<span class="pill-count">' + totalCount + '</span></button>';
 
-    var keys = Object.keys(valuesWithCounts).filter(function (k) { return k !== '__total'; });
+    html +=
+      '<button type="button" class="menu-list-item' + (activeValue === 'all' ? ' is-active' : '') + '" data-value="all">' +
+        '<span class="menu-list-item-main">' + escapeHtml(allLabel) + '</span>' +
+        '<span class="menu-list-item-count">' + totalCount + '</span>' +
+      '</button>';
+
+    var keys = Object.keys(valuesWithCounts)
+      .filter(function (k) { return k !== '__total'; })
+      .sort(function (a, b) { return valuesWithCounts[b] - valuesWithCounts[a] || a.localeCompare(b, 'fr'); });
+
     keys.forEach(function (v) {
       var isActive = activeValue === v;
-      html += '<button type="button" class="pill-btn' + (isActive ? ' is-active' : '') + '" data-value="' + escapeHtml(v) + '">' +
-        escapeHtml(v) + '<span class="pill-count">' + valuesWithCounts[v] + '</span></button>';
+      html +=
+        '<button type="button" class="menu-list-item' + (isActive ? ' is-active' : '') + '" data-value="' + escapeHtml(v) + '">' +
+          '<span class="menu-list-item-main">' + escapeHtml(v) + '</span>' +
+          '<span class="menu-list-item-count">' + valuesWithCounts[v] + '</span>' +
+        '</button>';
     });
 
     if (!keys.length) {
@@ -1507,7 +1566,7 @@ document.querySelectorAll('.wave-text').forEach(function (el) { initWave(el); })
 
     container.innerHTML = html;
 
-    container.querySelectorAll('.pill-btn').forEach(function (btn) {
+    container.querySelectorAll('.menu-list-item').forEach(function (btn) {
       btn.addEventListener('click', function () {
         onSelect(btn.getAttribute('data-value'));
       });
@@ -1523,8 +1582,8 @@ document.querySelectorAll('.wave-text').forEach(function (el) { initWave(el); })
     });
     var spCounts = countBy(spPool, 'species');
     spCounts.__total = spPool.length;
-    renderFilterPills(
-      filterSpeciesEl, 'Toutes', spCounts, filters.species,
+    renderMenuList(
+      filterSpeciesEl, 'Toutes les espèces', spCounts, filters.species,
       function (val) {
         filters.species = val;
         if (filters.variety !== 'all') {
@@ -1545,8 +1604,8 @@ document.querySelectorAll('.wave-text').forEach(function (el) { initWave(el); })
     });
     var vCounts = countBy(vPool, 'variety');
     vCounts.__total = vPool.length;
-    renderFilterPills(
-      filterVarietyEl, 'Toutes', vCounts, filters.variety,
+    renderMenuList(
+      filterVarietyEl, 'Toutes les variétés', vCounts, filters.variety,
       function (val) {
         filters.variety = val;
         if (filters.species !== 'all') {
@@ -1579,11 +1638,36 @@ document.querySelectorAll('.wave-text').forEach(function (el) { initWave(el); })
     }
   }
 
+  // ---------- Filtre espèce pour le graphique ----------
+  function renderChartSpeciesFilter() {
+    var spCounts = countBy(collection, 'species');
+    spCounts.__total = collection.length;
+    renderMenuList(
+      chartSpeciesSelectEl, 'Toutes les espèces', spCounts, chartSpeciesFilter,
+      function (val) {
+        chartSpeciesFilter = val;
+        renderChartSpeciesFilter();
+        renderChartLegendAndHint();
+        startChartAnimation();
+      }
+    );
+
+    chartSpeciesBadgeEl.hidden = chartSpeciesFilter === 'all';
+    chartSpeciesBadgeEl.textContent = chartSpeciesFilter === 'all' ? '' : chartSpeciesFilter;
+  }
+
+  function renderChartLegendAndHint() {
+    if (chartSpeciesFilter === 'all') {
+      if (chartHintEl) chartHintEl.textContent = 'Survolez un point pour lire les valeurs';
+    } else {
+      if (chartHintEl) chartHintEl.textContent = 'Évolution filtrée : ' + chartSpeciesFilter;
+    }
+  }
+
   // ---------- Stats rapides ----------
   function renderStats() {
     var filtered = getFiltered();
 
-    // Espèce la plus représentée
     var spCounts = countBy(filtered, 'species');
     var topSpecies = '—';
     var topSpeciesCount = 0;
@@ -1591,7 +1675,6 @@ document.querySelectorAll('.wave-text').forEach(function (el) { initWave(el); })
       if (spCounts[k] > topSpeciesCount) { topSpeciesCount = spCounts[k]; topSpecies = k; }
     });
 
-    // Variété la plus représentée
     var vCounts = countBy(filtered, 'variety');
     var topVariety = '—';
     var topVarietyCount = 0;
@@ -1599,7 +1682,6 @@ document.querySelectorAll('.wave-text').forEach(function (el) { initWave(el); })
       if (vCounts[k] > topVarietyCount) { topVarietyCount = vCounts[k]; topVariety = k; }
     });
 
-    // Moyenne par mois
     var monthSet = {};
     filtered.forEach(function (item) {
       var m = (item.date || '').slice(0, 7);
@@ -1634,7 +1716,14 @@ document.querySelectorAll('.wave-text').forEach(function (el) { initWave(el); })
 
   // ---------- Graphique ----------
   function buildCumulativeSeries() {
-    var sorted = collection.slice().sort(function (a, b) {
+    var source = collection.slice();
+    if (chartSpeciesFilter !== 'all') {
+      source = source.filter(function (item) {
+        return item.species === chartSpeciesFilter;
+      });
+    }
+
+    var sorted = source.slice().sort(function (a, b) {
       return (a.date || '').localeCompare(b.date || '');
     });
 
@@ -1669,6 +1758,11 @@ document.querySelectorAll('.wave-text').forEach(function (el) { initWave(el); })
     });
 
     var filtered = getFiltered();
+    if (chartSpeciesFilter !== 'all') {
+      filtered = filtered.filter(function (item) {
+        return item.species === chartSpeciesFilter;
+      });
+    }
     series.push({
       label: 'Actuel',
       rawKey: 'now',
@@ -1718,7 +1812,6 @@ document.querySelectorAll('.wave-text').forEach(function (el) { initWave(el); })
     });
     maxVal = Math.max(2, Math.ceil(maxVal / 2) * 2);
 
-    // Grille horizontale
     ctx.strokeStyle = 'rgba(45, 74, 43, 0.08)';
     ctx.lineWidth = 1;
     var steps = 5;
@@ -1737,7 +1830,6 @@ document.querySelectorAll('.wave-text').forEach(function (el) { initWave(el); })
       ctx.fillText(String(v), padLeft - 8, y);
     }
 
-    // Grille verticale
     ctx.strokeStyle = 'rgba(45, 74, 43, 0.05)';
     for (var i = 0; i < series.length; i++) {
       var x = padLeft + (i / (series.length - 1)) * plotW;
@@ -1768,7 +1860,6 @@ document.querySelectorAll('.wave-text').forEach(function (el) { initWave(el); })
       curves[k] = { pts: pts, visible: visiblePts };
     });
 
-    // Aire dégradée
     keys.forEach(function (k) {
       var c = curves[k];
       var grad = ctx.createLinearGradient(0, padTop, 0, padTop + plotH);
@@ -1786,13 +1877,11 @@ document.querySelectorAll('.wave-text').forEach(function (el) { initWave(el); })
       ctx.fill();
     });
 
-    // Courbes lissées
     keys.forEach(function (k) {
       var c = curves[k];
       drawSmoothLine(ctx, c.visible, COLORS[k], 2.4);
     });
 
-    // Points
     keys.forEach(function (k) {
       var c = curves[k];
       c.visible.forEach(function (p, idx) {
@@ -1825,7 +1914,6 @@ document.querySelectorAll('.wave-text').forEach(function (el) { initWave(el); })
       });
     });
 
-    // Labels abscisse
     ctx.fillStyle = 'rgba(45, 74, 43, 0.55)';
     ctx.font = '10px Inter, sans-serif';
     ctx.textAlign = 'center';
@@ -1839,13 +1927,15 @@ document.querySelectorAll('.wave-text').forEach(function (el) { initWave(el); })
 
     ctx.restore();
 
-    // Légende
     if (chartLegendEl) {
       var legendHtml = '';
       keys.forEach(function (k) {
         var labels = { plants: 'Plantes', species: 'Espèces', varieties: 'Variétés' };
         legendHtml += '<span class="legend-item"><span class="legend-swatch" style="background:' + COLORS[k] + ';"></span>' + labels[k] + '</span>';
       });
+      if (chartSpeciesFilter !== 'all') {
+        legendHtml += '<span class="legend-item" style="margin-left:auto; color: var(--bronze); font-style: italic;">Filtre : ' + escapeHtml(chartSpeciesFilter) + '</span>';
+      }
       chartLegendEl.innerHTML = legendHtml;
     }
   }
@@ -1945,7 +2035,8 @@ document.querySelectorAll('.wave-text').forEach(function (el) { initWave(el); })
   function renderAll() {
     renderFilters();
     renderCounters();
-    renderChallengeBars();
+    renderTiers();
+    renderChartSpeciesFilter();
     renderStats();
     startChartAnimation();
   }
@@ -1986,20 +2077,18 @@ document.querySelectorAll('.wave-text').forEach(function (el) { initWave(el); })
     renderAll();
   });
 
+  chartSpeciesClearBtn.addEventListener('click', function () {
+    chartSpeciesFilter = 'all';
+    renderChartSpeciesFilter();
+    renderChartLegendAndHint();
+    startChartAnimation();
+  });
+
   chartTabs.forEach(function (tab) {
     tab.addEventListener('click', function () {
       chartTabs.forEach(function (t) { t.classList.remove('is-active'); });
       tab.classList.add('is-active');
       chartTab = tab.getAttribute('data-chart-tab') || 'all';
-      if (chartHintEl) {
-        var hints = {
-          all: 'Survolez un point pour lire les valeurs',
-          plants: 'Courbe du nombre de plantes au fil du temps',
-          species: 'Courbe du nombre d\'espèces distinctes',
-          varieties: 'Courbe du nombre de variétés distinctes'
-        };
-        chartHintEl.textContent = hints[chartTab] || hints.all;
-      }
       startChartAnimation();
     });
   });
@@ -2017,55 +2106,24 @@ document.querySelectorAll('.wave-text').forEach(function (el) { initWave(el); })
     window.addEventListener('resize', function () { drawChart(1); });
   }
 
-  // Ajout d'une plante
-  addPlantForm.addEventListener('submit', function (e) {
-    e.preventDefault();
-    var name = (addNameInput.value || '').trim();
-    var species = (addSpeciesInput.value || '').trim();
-    var variety = (addVarietyInput.value || '').trim();
-    var date = (addDateInput.value || '').trim();
-
-    if (!name || !species || !variety || !date) {
-      addFeedbackEl.textContent = 'Merci de remplir tous les champs.';
-      return;
-    }
-
-    var newItem = {
-      id: 'ev-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-      name: name,
-      species: species,
-      variety: variety,
-      date: date
-    };
-    collection.push(newItem);
-    saveCollection();
-
-    addNameInput.value = '';
-    addSpeciesInput.value = '';
-    addVarietyInput.value = '';
-    addDateInput.value = '';
-    addFeedbackEl.textContent = '✓ « ' + name + ' » ajouté à la collection.';
-    renderAll();
-  });
-
   resetDemoBtn.addEventListener('click', function () {
     if (!window.confirm('Réinitialiser la collection avec les données de démo ?')) return;
     collection = INITIAL.slice();
     saveCollection();
     filters = { species: 'all', variety: 'all', month: 'all' };
+    chartSpeciesFilter = 'all';
     searchQuery = '';
     sortMode = 'date-asc';
     searchInput.value = '';
     sortSelect.value = 'date-asc';
     monthSelect.value = 'all';
+    tiersScrollEl.dataset.scrolledToCurrent = '';
     renderAll();
   });
 
   // ---------- Init ----------
   collection = loadCollection();
-  // Date par défaut dans le champ mois pour le formulaire
-  var now = new Date();
-  addDateInput.value = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+  renderChartLegendAndHint();
   renderAll();
 })();
 </script>

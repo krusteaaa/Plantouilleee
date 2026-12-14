@@ -4,14 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="light">
-<title>Plantouille</title>
+<title>Plantouille — Cabinet du Dr-Cactus</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <style>
+  /* Reset de base et configuration du document */
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; }
 
+  /* Palette de couleurs et jetons visuels Plantouille */
   :root {
     color-scheme: light;
     --cd: #2d4a2b;
@@ -22,8 +24,8 @@
     --hairline: rgba(45, 74, 43, 0.16);
   }
 
-  *{-webkit-tap-highlight-color:transparent}
-  *:focus,*:focus-visible{outline:none}
+  * { -webkit-tap-highlight-color: transparent; }
+  *:focus, *:focus-visible { outline: none; }
 
   body {
     font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -36,13 +38,17 @@
     overflow-x: hidden;
   }
 
+  /* Conteneur principal avec fondu San Pedro */
   .page-content {
     max-width: 800px;
     margin: 0 auto;
+    animation: san-pedro-fade-in 1.4s ease-out both;
   }
 
   /* ===================== HEADER ===================== */
   .header {
+    position: relative;
+    z-index: 60;
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
@@ -57,6 +63,7 @@
     flex-direction: column;
   }
 
+  /* Titre principal P-l-a-n-t-o-u-i-l-l-e (11 lettres) */
   h1.wave-text {
     display: inline-flex;
     align-items: baseline;
@@ -66,7 +73,7 @@
     font-weight: 400;
     font-size: clamp(2.75rem, 5.5vw, 4rem);
     line-height: 0.9;
-    letter-spacing: .01em;
+    letter-spacing: 0.01em;
     color: var(--cd);
     margin-bottom: 0.2rem;
   }
@@ -77,9 +84,10 @@
     will-change: transform;
   }
 
+  /* Lettre 'l' de "Plantouille" en bronze (#b8860b) */
   h1.wave-text .l-bronze {
-    color: #b8860b;
-    -webkit-text-fill-color: #b8860b;
+    color: var(--bronze);
+    -webkit-text-fill-color: var(--bronze);
   }
 
   .subtitle {
@@ -94,8 +102,8 @@
   }
 
   .dr {
-    color: #b8860b !important;
-    -webkit-text-fill-color: #b8860b !important;
+    color: var(--bronze) !important;
+    -webkit-text-fill-color: var(--bronze) !important;
     background: transparent !important;
     font-style: normal !important;
   }
@@ -109,7 +117,10 @@
     max-width: 220px;
   }
 
-  .search svg { color: var(--f); flex-shrink: 0; }
+  .search svg {
+    color: var(--f);
+    flex-shrink: 0;
+  }
 
   .search input {
     flex: 1;
@@ -124,12 +135,15 @@
     min-width: 0;
   }
 
-  .search input::placeholder { color: var(--f); font-style: italic; }
+  .search input::placeholder {
+    color: var(--f);
+    font-style: italic;
+  }
 
   /* ----- Actions en haut à droite + Menu + sans cadre ----- */
   .header-actions {
     position: relative;
-    z-index: 60;
+    z-index: 80;
     display: flex;
     flex-direction: column;
     align-items: flex-end;
@@ -148,7 +162,7 @@
     letter-spacing: 0.02em;
     display: inline-flex;
     align-items: center;
-    padding: 0;
+    padding: 0.25rem 0;
     transition: color 0.35s ease;
     white-space: nowrap;
   }
@@ -178,22 +192,24 @@
     right: 0;
     margin-top: 0.45rem;
     background: var(--bg);
-    padding: 0.25rem 0;
+    padding: 0.35rem 0.25rem;
     display: flex;
     flex-direction: column;
     align-items: flex-end;
     gap: 0.3rem;
-    z-index: 70;
+    z-index: 90;
     opacity: 0;
     pointer-events: none;
+    visibility: hidden;
     transform: translateY(-6px);
-    transition: opacity 0.25s ease, transform 0.25s ease;
+    transition: opacity 0.35s ease, transform 0.35s ease, visibility 0.35s ease;
   }
 
   .plus-menu.is-open {
     opacity: 1;
     pointer-events: auto;
     transform: translateY(0);
+    visibility: visible;
   }
 
   .menu-item-link {
@@ -236,21 +252,72 @@
     transform: translateY(-14px);
   }
 
-  /* ===================== LOGO ===================== */
+  .is-search-hidden {
+    display: none !important;
+  }
+
+  /* ===================== LOGO & FOND MUTUELLEMENT EXCLUSIFS ===================== */
+  .logo-zone {
+    position: relative;
+    z-index: 10;
+    margin: 1rem auto 3rem;
+    padding: 0.5rem 0;
+    background: var(--bg);
+    max-height: 640px;
+    transition: opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+                transform 0.45s cubic-bezier(0.4, 0, 0.2, 1),
+                max-height 0.45s cubic-bezier(0.4, 0, 0.2, 1),
+                margin 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+    animation: fade-up 1s cubic-bezier(0.4, 0, 0.2, 1) 0.2s both;
+  }
+
+  .logo-backdrop {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    background: var(--bg);
+    cursor: pointer;
+  }
+
+  /* Interaction sur la zone/fond du logo : ferme et masque proprement le menu +Plus */
+  body.logo-active .plus-menu {
+    opacity: 0;
+    pointer-events: none;
+    visibility: hidden;
+    transform: translateY(-6px);
+  }
+
+  body.logo-active .plus-btn .plus {
+    transform: rotate(0deg);
+  }
+
+  /* Ouverture du menu +Plus : masque proprement le fond et l'image du logo pour éviter tout chevauchement */
+  body.menu-open .logo-zone {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-10px) scale(0.98);
+    max-height: 0;
+    margin-top: 0;
+    margin-bottom: 1.5rem;
+    overflow: hidden;
+  }
+
   .brand-logo {
     position: relative;
     z-index: 10;
     display: block;
-    margin: 1rem auto 3rem;
+    margin: 0 auto;
     width: auto;
     height: auto;
     max-width: 100%;
     max-height: 600px;
     object-fit: contain;
-    animation: fade-up 1s cubic-bezier(0.4, 0, 0.2, 1) 0.2s both;
+    background: transparent;
   }
 
-  /* ===================== NAVIGATION ===================== */
+  /* ===================== NAVIGATION PRINCIPALE ===================== */
   .categories {
     position: relative;
     z-index: 15;
@@ -316,6 +383,10 @@
       margin-right: calc(50% - 75vw);
       object-fit: contain;
     }
+
+    body.menu-open .logo-zone {
+      max-height: 0;
+    }
   }
 
   @media (max-width: 640px) {
@@ -327,6 +398,7 @@
     .plus-btn { font-size: 1rem; }
   }
 
+  @keyframes san-pedro-fade-in { from { opacity: 0; } to { opacity: 1; } }
   @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
   @keyframes fade-up {
     from { opacity: 0; transform: translateY(12px); }
@@ -334,8 +406,8 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .header, .categories, .brand-logo { animation: none !important; opacity: 1; transform: none; }
-    .category, .plus-menu, .menu-item-link { transition: none; }
+    .page-content, .header, .categories, .logo-zone { animation: none !important; opacity: 1; transform: none; }
+    .category, .plus-menu, .menu-item-link, .logo-zone { transition: none; }
     .category.is-leaving, .menu-item-link.is-leaving { transform: none; }
     .plus-btn[aria-expanded="true"] .plus { transform: none; }
   }
@@ -345,18 +417,19 @@
 
 <div class="page-content">
 
+  <!-- En-tête : titre en vague sur 11 lettres P-l-a-n-t-o-u-i-l-l-e, sous-titre, recherche et menu +Plus -->
   <header class="header">
     <div class="brand">
-      <h1 class="wave-text"><span class="wave-letter">P</span><span class="wave-letter">l</span><span class="wave-letter">a</span><span class="wave-letter">n</span><span class="wave-letter">t</span><span class="wave-letter">o</span><span class="wave-letter">u</span><span class="wave-letter l-bronze">l</span><span class="wave-letter">l</span><span class="wave-letter">e</span></h1>
+      <h1 class="wave-text" aria-label="Plantouille"><span class="wave-letter">P</span><span class="wave-letter">l</span><span class="wave-letter">a</span><span class="wave-letter">n</span><span class="wave-letter">t</span><span class="wave-letter">o</span><span class="wave-letter">u</span><span class="wave-letter">i</span><span class="wave-letter l-bronze">l</span><span class="wave-letter">l</span><span class="wave-letter">e</span></h1>
       <p class="subtitle">Cabinet du <span class="dr">Dr</span>-Cactus</p>
 
-      <form class="search" role="search" onsubmit="event.preventDefault();">
+      <form class="search" id="searchForm" role="search" onsubmit="event.preventDefault();">
         <svg width="14" height="14" viewBox="0 0 16 16" fill="none"
              stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
           <circle cx="7" cy="7" r="5"/>
           <line x1="11" y1="11" x2="14" y2="14"/>
         </svg>
-        <input type="search" placeholder="chercher…" aria-label="Rechercher">
+        <input type="search" id="searchInput" placeholder="chercher…" aria-label="Rechercher">
       </form>
     </div>
 
@@ -368,7 +441,7 @@
       <nav class="plus-menu" id="plusMenu" aria-label="Menu supplémentaire">
         <a href="ajouter.html" class="menu-item-link">
           <span class="word" aria-label="Ajouter plantes">
-            <span>A</span><span>j</span><span>o</span><span>u</span><span>t</span><span>e</span><span>r</span><span> </span><span>p</span><span>l</span><span>a</span><span>n</span><span>t</span><span>e</span><span>s</span>
+            <span>A</span><span>j</span><span>o</span><span>u</span><span>t</span><span>e</span><span>r</span><span>&nbsp;</span><span>p</span><span>l</span><span>a</span><span>n</span><span>t</span><span>e</span><span>s</span>
           </span>
         </a>
         <a href="cactushunter.html" class="menu-item-link">
@@ -388,16 +461,47 @@
         </a>
         <a href="livre.html" class="menu-item-link">
           <span class="word" aria-label="Livre d'or">
-            <span>L</span><span>i</span><span>v</span><span>r</span><span>e</span><span> </span><span>d</span><span>'</span><span>o</span><span>r</span>
+            <span>L</span><span>i</span><span>v</span><span>r</span><span>e</span><span>&nbsp;</span><span>d</span><span>'</span><span>o</span><span>r</span>
+          </span>
+        </a>
+        <a href="mp3.html" class="menu-item-link">
+          <span class="word" aria-label="Lecteur MP3">
+            <span>L</span><span>e</span><span>c</span><span>t</span><span>e</span><span>u</span><span>r</span><span>&nbsp;</span><span>M</span><span>P</span><span>3</span>
+          </span>
+        </a>
+        <a href="tchat.html" class="menu-item-link">
+          <span class="word" aria-label="Tchat">
+            <span>T</span><span>c</span><span>h</span><span>a</span><span>t</span>
+          </span>
+        </a>
+        <a href="tibo.html" class="menu-item-link">
+          <span class="word" aria-label="Tibo Hunter Collection">
+            <span>T</span><span>i</span><span>b</span><span>o</span><span>&nbsp;</span><span>H</span><span>u</span><span>n</span><span>t</span><span>e</span><span>r</span><span>&nbsp;</span><span>C</span><span>o</span><span>l</span><span>l</span><span>e</span><span>c</span><span>t</span><span>i</span><span>o</span><span>n</span>
+          </span>
+        </a>
+        <a href="evolution.html" class="menu-item-link">
+          <span class="word" aria-label="Évolution de la collection">
+            <span>É</span><span>v</span><span>o</span><span>l</span><span>u</span><span>t</span><span>i</span><span>o</span><span>n</span><span>&nbsp;</span><span>d</span><span>e</span><span>&nbsp;</span><span>l</span><span>a</span><span>&nbsp;</span><span>c</span><span>o</span><span>l</span><span>l</span><span>e</span><span>c</span><span>t</span><span>i</span><span>o</span><span>n</span>
+          </span>
+        </a>
+        <a href="hunterx.html" class="menu-item-link">
+          <span class="word" aria-label="Cactus-Hunter X">
+            <span>C</span><span>a</span><span>c</span><span>t</span><span>u</span><span>s</span><span>-</span><span>H</span><span>u</span><span>n</span><span>t</span><span>e</span><span>r</span><span>&nbsp;</span><span>X</span>
           </span>
         </a>
       </nav>
     </div>
   </header>
 
-  <img src="logo.png" alt="Logo Dr-Cactus" class="brand-logo">
+  <!-- Zone du logo et de son fond : mutuellement exclusive avec l'ouverture du menu +Plus -->
+  <div class="logo-zone" id="logoZone">
+    <div class="logo-backdrop" id="logoBackdrop" role="button" tabindex="0" aria-label="Zone du logo Dr-Cactus">
+      <img src="logo.png" alt="Logo Dr-Cactus" class="brand-logo" id="brandLogo">
+    </div>
+  </div>
 
-  <nav class="categories">
+  <!-- Catégories principales -->
+  <nav class="categories" aria-label="Catégories principales">
 
     <a href="plantes.html" class="category">
       <span class="word" aria-label="Plantes">
@@ -430,61 +534,177 @@
 <script>
 // ==================== ANIMATION VAGUE (h1) ====================
 function initWave(el) {
-  const spans = el.querySelectorAll('.wave-letter');
-  if (!spans.length) return;
-  const fontSize = parseFloat(getComputedStyle(el).fontSize) || 18;
-  const AMPLITUDE = fontSize * 0.20;
-  const PERIOD = 2500;
-  const STAGGER = 150;
-  let amplitude = 0, targetAmplitude = 0, phaseStart = null, rafId = null;
+  try {
+    var spans = el.querySelectorAll('.wave-letter');
+    if (!spans.length) return;
+    var fontSize = parseFloat(getComputedStyle(el).fontSize) || 18;
+    var AMPLITUDE = fontSize * 0.20;
+    var PERIOD = 2500;
+    var STAGGER = 150;
+    var amplitude = 0, targetAmplitude = 0, phaseStart = null, rafId = null;
 
-  function tick(now) {
-    if (phaseStart === null) phaseStart = now;
-    amplitude += (targetAmplitude - amplitude) * 0.08;
-    if (Math.abs(targetAmplitude - amplitude) < 0.05) amplitude = targetAmplitude;
-    const elapsed = now - phaseStart;
-    spans.forEach((span, i) => {
-      const phase = ((elapsed - i * STAGGER) / PERIOD) * Math.PI * 2;
-      span.style.transform = `translateY(${(-Math.sin(phase) * amplitude).toFixed(2)}px)`;
-    });
-    if (amplitude === 0 && targetAmplitude === 0) {
-      spans.forEach(s => s.style.transform = '');
-      phaseStart = null; rafId = null; return;
+    function tick(now) {
+      if (phaseStart === null) phaseStart = now;
+      amplitude += (targetAmplitude - amplitude) * 0.08;
+      if (Math.abs(targetAmplitude - amplitude) < 0.05) amplitude = targetAmplitude;
+      var elapsed = now - phaseStart;
+      for (var i = 0; i < spans.length; i++) {
+        var phase = ((elapsed - i * STAGGER) / PERIOD) * Math.PI * 2;
+        spans[i].style.transform = 'translateY(' + (-Math.sin(phase) * amplitude).toFixed(2) + 'px)';
+      }
+      if (amplitude === 0 && targetAmplitude === 0) {
+        for (var j = 0; j < spans.length; j++) spans[j].style.transform = '';
+        phaseStart = null;
+        rafId = null;
+        return;
+      }
+      rafId = requestAnimationFrame(tick);
     }
-    rafId = requestAnimationFrame(tick);
-  }
-  el.addEventListener('mouseenter', () => { targetAmplitude = AMPLITUDE; if (!rafId) rafId = requestAnimationFrame(tick); });
-  el.addEventListener('mouseleave', () => { targetAmplitude = 0; if (!rafId) rafId = requestAnimationFrame(tick); });
-  el.addEventListener('touchstart', () => { targetAmplitude = AMPLITUDE; if (!rafId) rafId = requestAnimationFrame(tick); }, { passive: true });
-  el.addEventListener('touchend', () => { targetAmplitude = 0; if (!rafId) rafId = requestAnimationFrame(tick); }, { passive: true });
-}
-document.querySelectorAll('.wave-text').forEach(el => initWave(el.closest('button, a') || el));
 
-// ==================== MENU + ET NAVIGATION ====================
+    var host = el.closest('button, a') || el;
+    host.addEventListener('mouseenter', function () { targetAmplitude = AMPLITUDE; if (!rafId) rafId = requestAnimationFrame(tick); });
+    host.addEventListener('mouseleave', function () { targetAmplitude = 0; if (!rafId) rafId = requestAnimationFrame(tick); });
+    host.addEventListener('touchstart', function () { targetAmplitude = AMPLITUDE; if (!rafId) rafId = requestAnimationFrame(tick); }, { passive: true });
+    host.addEventListener('touchend', function () { targetAmplitude = 0; if (!rafId) rafId = requestAnimationFrame(tick); }, { passive: true });
+  } catch (e) {}
+}
+
+document.querySelectorAll('.wave-text').forEach(function (el) { initWave(el); });
+
+// ==================== MENU +, FOND LOGO MUTUEL, RECHERCHE & NAVIGATION ====================
 (function () {
   var plusToggle = document.getElementById('plusToggle');
   var plusMenu = document.getElementById('plusMenu');
+  var logoBackdrop = document.getElementById('logoBackdrop');
+  var searchInput = document.getElementById('searchInput');
+  var isMenuOpen = false;
+  var isLogoFocused = false;
 
-  function setMenuOpen(open) {
-    plusToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-    plusMenu.classList.toggle('is-open', open);
+  // Synchronise l'état mutuellement exclusif entre le menu +Plus et le fond/zone du logo
+  function syncMutualState() {
+    if (plusToggle) {
+      plusToggle.setAttribute('aria-expanded', isMenuOpen ? 'true' : 'false');
+    }
+    if (plusMenu) {
+      plusMenu.classList.toggle('is-open', isMenuOpen);
+    }
+    document.body.classList.toggle('menu-open', isMenuOpen && !isLogoFocused);
+    document.body.classList.toggle('logo-active', isLogoFocused && !isMenuOpen);
   }
 
-  plusToggle.addEventListener('click', function (e) {
-    e.stopPropagation();
-    var isOpen = plusToggle.getAttribute('aria-expanded') === 'true';
-    setMenuOpen(!isOpen);
-  });
-
-  document.addEventListener('click', function (e) {
-    if (!plusMenu.contains(e.target) && !plusToggle.contains(e.target)) {
-      setMenuOpen(false);
+  function setMenuOpen(open) {
+    isMenuOpen = Boolean(open);
+    if (isMenuOpen) {
+      isLogoFocused = false;
     }
-  });
+    syncMutualState();
+  }
 
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') setMenuOpen(false);
-  });
+  function activateLogoArea() {
+    isLogoFocused = true;
+    isMenuOpen = false;
+    syncMutualState();
+  }
+
+  function clearLogoArea() {
+    isLogoFocused = false;
+    syncMutualState();
+  }
+
+  if (plusToggle && plusMenu) {
+    plusToggle.addEventListener('click', function (e) {
+      e.stopPropagation();
+      setMenuOpen(!isMenuOpen);
+    });
+
+    document.addEventListener('click', function (e) {
+      var target = e.target;
+      if (!plusMenu.contains(target) && !plusToggle.contains(target)) {
+        if (logoBackdrop && logoBackdrop.contains(target)) {
+          activateLogoArea();
+        } else {
+          setMenuOpen(false);
+          clearLogoArea();
+        }
+      }
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        setMenuOpen(false);
+        clearLogoArea();
+      }
+    });
+  }
+
+  if (logoBackdrop) {
+    logoBackdrop.addEventListener('pointerenter', function () {
+      if (!isMenuOpen) {
+        isLogoFocused = true;
+        syncMutualState();
+      }
+    });
+
+    logoBackdrop.addEventListener('pointerleave', function () {
+      clearLogoArea();
+    });
+
+    logoBackdrop.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (isMenuOpen) {
+        setMenuOpen(false);
+      } else {
+        activateLogoArea();
+      }
+    });
+
+    logoBackdrop.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        if (isMenuOpen) {
+          setMenuOpen(false);
+        } else {
+          activateLogoArea();
+        }
+      }
+    });
+  }
+
+  // Filtrage en direct des catégories et liens du menu +Plus via la recherche
+  var allNavLinks = document.querySelectorAll('.category, .menu-item-link');
+
+  function normalizeText(str) {
+    return String(str || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .trim();
+  }
+
+  if (searchInput) {
+    searchInput.addEventListener('input', function () {
+      var query = normalizeText(searchInput.value);
+      var anyMenuMatch = false;
+
+      allNavLinks.forEach(function (link) {
+        var wordEl = link.querySelector('.word');
+        var labelText = wordEl ? (wordEl.getAttribute('aria-label') || wordEl.textContent) : link.textContent;
+        var matches =
+          !query ||
+          normalizeText(labelText).indexOf(query) !== -1 ||
+          normalizeText(link.getAttribute('href')).indexOf(query) !== -1;
+
+        link.classList.toggle('is-search-hidden', !matches);
+        if (matches && link.classList.contains('menu-item-link')) {
+          anyMenuMatch = true;
+        }
+      });
+
+      if (query && anyMenuMatch && !isMenuOpen) {
+        setMenuOpen(true);
+      }
+    });
+  }
 
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 

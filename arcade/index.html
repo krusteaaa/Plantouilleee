@@ -21,6 +21,9 @@
       <div class="stat">☠ <strong id="kills">0</strong></div>
     </div>
   </div>
+  <div id="hud-talent-btn" class="hud-talent-btn" title="Arbre de talents (Échap)">
+    ⚡ <strong id="hud-talent-points">0</strong> pts
+  </div>
   <div id="boss-bar" class="hidden"><div class="boss-bar-fill" id="boss-bar-fill"></div><div class="boss-bar-label">BOSS</div></div>
   <div id="weapons"></div>
 </div>
@@ -28,7 +31,7 @@
 <div id="start-screen" class="screen">
   <h1>CACTUS SURVIVOR</h1>
   <h2>Survis 20 minutes dans le désert</h2>
-  <p>Les armes attaquent toutes seules. Déplace-toi pour esquiver, ramasse les gemmes d'XP pour monter en niveau. Un boss toutes les 2 minutes.</p>
+  <p>Les armes attaquent toutes seules. Déplace-toi pour esquiver, ramasse les gemmes d'XP pour gagner des points de talent. Appuie sur Échap pour ouvrir l'arbre de talents.</p>
   <div class="chars">
     <button class="char-btn" data-char="drcactus">
       <canvas id="prev-drcactus" width="64" height="64"></canvas>
@@ -41,13 +44,18 @@
       <span class="cdesc">+15% dégâts</span>
     </button>
   </div>
-  <p style="margin-top:10px;font-size:11px">📱 Touche l'écran et glisse pour te déplacer<br>💻 ZQSD / Flèches</p>
+  <p style="margin-top:10px;font-size:11px">📱 Touche l'écran et glisse pour te déplacer<br>💻 ZQSD / Flèches · Échap = arbre de talents</p>
 </div>
 
-<div id="levelup-modal" class="modal hidden">
-  <h2>LEVEL UP !</h2>
-  <p class="modal-sub" id="levelup-sub">Niveau 2</p>
-  <div id="choices"></div>
+<div id="talents-modal" class="modal hidden">
+  <div class="talents-header">
+    <h2>Arbre de talents</h2>
+    <p class="talents-points">Points disponibles : <strong id="talent-points">0</strong></p>
+    <button id="talents-close-btn" class="talents-close-btn">✕ Fermer</button>
+  </div>
+  <div class="talents-canvas-wrap">
+    <canvas id="talents-canvas"></canvas>
+  </div>
 </div>
 
 <div id="gameover-modal" class="modal hidden">
@@ -63,6 +71,8 @@
 </div>
 
 <script src="config.js"></script>
+<script src="talents.js"></script>
+<script src="talents-ui.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

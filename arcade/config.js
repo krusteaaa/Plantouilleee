@@ -1,21 +1,11 @@
 // ==================== CONFIGURATION ====================
 // ⭐⭐⭐ C'EST ICI QUE TU CHANGES TES GRAPHISMES ⭐⭐⭐
-//
-// Pour remplacer une image, change juste le chemin après les ":"
-// Format : 'nom_logique': 'chemin/vers/mon_image.png'
-// Le nom_logique NE CHANGE PAS (le code du jeu s'en sert).
-//
-// Si une image est manquante → le jeu dessine une forme colorée à la place.
-// Tu peux donc ajouter tes images PROGRESSIVEMENT, une par une.
+// Remplace les chemins par tes PNG. Le nom_logique reste identique.
 
 window.CONFIG = {
 
-  // ============================================================
-  // GRAPHISMES — remplace les chemins par tes propres PNG
-  // ============================================================
   IMAGES: {
-
-    // --- JOUEUR : Dr-Cactus (8 images : 4 directions × 2 frames) ---
+    // --- Joueur : Dr-Cactus (8 images) ---
     'player_drcactus_down_0':   'assets/drcactus_down_0.png',
     'player_drcactus_down_1':   'assets/drcactus_down_1.png',
     'player_drcactus_up_0':     'assets/drcactus_up_0.png',
@@ -25,7 +15,7 @@ window.CONFIG = {
     'player_drcactus_right_0':  'assets/drcactus_right_0.png',
     'player_drcactus_right_1':  'assets/drcactus_right_1.png',
 
-    // --- JOUEUR : Tibo-Hunter (8 images) ---
+    // --- Joueur : Tibo-Hunter (8 images) ---
     'player_tibo_down_0':       'assets/tibo_down_0.png',
     'player_tibo_down_1':       'assets/tibo_down_1.png',
     'player_tibo_up_0':         'assets/tibo_up_0.png',
@@ -35,7 +25,7 @@ window.CONFIG = {
     'player_tibo_right_0':      'assets/tibo_right_0.png',
     'player_tibo_right_1':      'assets/tibo_right_1.png',
 
-    // --- ENNEMIS (2 frames chacun : idle + marche) ---
+    // --- Ennemis ---
     'enemy_scorpion_0':         'assets/scorpion_0.png',
     'enemy_scorpion_1':         'assets/scorpion_1.png',
     'enemy_tumbleweed_0':       'assets/tumbleweed_0.png',
@@ -47,7 +37,7 @@ window.CONFIG = {
     'enemy_boss_0':             'assets/boss_0.png',
     'enemy_boss_1':             'assets/boss_1.png',
 
-    // --- PICKUPS ---
+    // --- Pickups ---
     'pickup_xp_small':          'assets/xp_small.png',
     'pickup_xp_medium':         'assets/xp_medium.png',
     'pickup_xp_large':          'assets/xp_large.png',
@@ -55,7 +45,7 @@ window.CONFIG = {
     'pickup_magnet':            'assets/magnet.png',
     'pickup_bomb':              'assets/bomb.png',
 
-    // --- DÉCORS (sprites statiques) ---
+    // --- Décors ---
     'decor_grass':              'assets/grass.png',
     'decor_rock':               'assets/rock.png',
     'decor_pebbles':            'assets/pebbles.png',
@@ -65,12 +55,10 @@ window.CONFIG = {
     'decor_dead_bush':          'assets/dead_bush.png',
   },
 
-  // ============================================================
-  // CONSTANTES DE JEU (tu peux ajuster si tu veux)
-  // ============================================================
+  // ============ CONSTANTES DE JEU ============
   LEVEL_DURATION: 20 * 60,     // 20 minutes
   BOSS_INTERVAL:  2 * 60,      // 1 boss toutes les 2 minutes
-  BOSS_FINAL_AT: 19 * 60,      // dernier boss à 19 min
+  BOSS_FINAL_AT: 19 * 60,
 
   PLAYER: {
     baseHp: 100,
@@ -110,12 +98,12 @@ window.CONFIG = {
     xpSmall: '#7ab85a',
     xpMedium: '#5ac8fa',
     xpLarge: '#f7cf4c',
-    xpEpic: '#e74c3c',
   },
 };
 
 // ==================== FALLBACKS ====================
-// Utilisés si une image n'est pas chargée (pour que le jeu marche quand même).
+// Utilisés si une image n'est pas chargée (le jeu reste jouable).
+
 window.SPRITE_FALLBACKS = {
   'player_drcactus_down_0':  { color: '#4a7c3a', shape: 'rect',    w: 20, h: 24 },
   'player_drcactus_down_1':  { color: '#4a7c3a', shape: 'rect',    w: 20, h: 24 },

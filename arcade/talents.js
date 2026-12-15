@@ -1,6 +1,5 @@
 // ==================== ARBRE DE TALENTS ====================
-// Structure de données des talents.
-// Chaque talent a : id, name, icon, desc, branch, tier, cost, requires, effect
+// 4 branches × 5 nœuds = 20 talents. Chaque branche est une chaîne linéaire.
 
 window.TALENT_BRANCHES = [
   { id: 'weapons',  name: 'Armes',   color: '#5a9a4a', x: 0.12 },
@@ -10,27 +9,26 @@ window.TALENT_BRANCHES = [
 ];
 
 window.TALENTS = [
-
-  // ============ BRANCHE ARMES ============
+  // ============ ARMES ============
   { id: 'needle_1',    name: 'Aiguilles',     icon: '🌵', branch: 'weapons', tier: 0, cost: 1, requires: [],
-    desc: 'Débloque l\'arme Aiguilles niv 1',
+    desc: 'Débloque Aiguilles niv 1',
     effect: { type: 'weapon', id: 'needle', level: 1 } },
   { id: 'aura_1',      name: 'Aura d\'Épines', icon: '✨', branch: 'weapons', tier: 1, cost: 1, requires: ['needle_1'],
-    desc: 'Débloque l\'Aura d\'Épines niv 1',
+    desc: 'Débloque Aura niv 1',
     effect: { type: 'weapon', id: 'aura', level: 1 } },
   { id: 'boomerang_1', name: 'Boomerang',     icon: '🌱', branch: 'weapons', tier: 2, cost: 1, requires: ['aura_1'],
-    desc: 'Débloque le Cactus Boomerang niv 1',
+    desc: 'Débloque Boomerang niv 1',
     effect: { type: 'weapon', id: 'boomerang', level: 1 } },
   { id: 'lightning_1', name: 'Foudre',        icon: '⚡', branch: 'weapons', tier: 3, cost: 1, requires: ['boomerang_1'],
-    desc: 'Débloque la Foudre niv 1',
+    desc: 'Débloque Foudre niv 1',
     effect: { type: 'weapon', id: 'lightning', level: 1 } },
   { id: 'mastery_1',   name: 'Maîtrise',      icon: '👑', branch: 'weapons', tier: 4, cost: 2, requires: ['lightning_1'],
-    desc: 'TOUTES les armes gagnent +1 niveau',
+    desc: 'TOUTES les armes +1 niveau',
     effect: { type: 'weapon_all', amount: 1 } },
 
-  // ============ BRANCHE DÉGÂTS ============
+  // ============ DÉGÂTS ============
   { id: 'force_1',     name: 'Force I',       icon: '💪', branch: 'damage', tier: 0, cost: 1, requires: [],
-    desc: '+15% dégâts de toutes les armes',
+    desc: '+15% dégâts',
     effect: { type: 'stat', stat: 'damage', value: 1 } },
   { id: 'force_2',     name: 'Force II',      icon: '💪', branch: 'damage', tier: 1, cost: 1, requires: ['force_1'],
     desc: '+15% dégâts',
@@ -45,12 +43,12 @@ window.TALENTS = [
     desc: '+30% dégâts',
     effect: { type: 'stat', stat: 'damage', value: 3 } },
 
-  // ============ BRANCHE DÉFENSE ============
+  // ============ DÉFENSE ============
   { id: 'robust_1',    name: 'Robustesse I',  icon: '❤️', branch: 'defense', tier: 0, cost: 1, requires: [],
-    desc: '+20 PV maximum',
+    desc: '+20 PV max',
     effect: { type: 'stat', stat: 'maxHp', value: 20 } },
   { id: 'robust_2',    name: 'Robustesse II', icon: '❤️', branch: 'defense', tier: 1, cost: 1, requires: ['robust_1'],
-    desc: '+20 PV maximum',
+    desc: '+20 PV max',
     effect: { type: 'stat', stat: 'maxHp', value: 20 } },
   { id: 'regen_1',     name: 'Régénération',  icon: '🌿', branch: 'defense', tier: 2, cost: 1, requires: ['robust_2'],
     desc: '+0.5 PV par seconde',
@@ -59,21 +57,21 @@ window.TALENTS = [
     desc: '+0.5 PV/s',
     effect: { type: 'stat', stat: 'regen', value: 1 } },
   { id: 'shield_1',    name: 'Bouclier',      icon: '🛡️', branch: 'defense', tier: 4, cost: 2, requires: ['regen_2'],
-    desc: '+50 PV maximum',
+    desc: '+50 PV max',
     effect: { type: 'stat', stat: 'maxHp', value: 50 } },
 
-  // ============ BRANCHE VITESSE ============
+  // ============ VITESSE ============
   { id: 'speed_1',     name: 'Vitesse I',     icon: '💨', branch: 'speed', tier: 0, cost: 1, requires: [],
-    desc: '+12% vitesse de déplacement',
+    desc: '+12% vitesse',
     effect: { type: 'stat', stat: 'speed', value: 1 } },
   { id: 'speed_2',     name: 'Vitesse II',    icon: '💨', branch: 'speed', tier: 1, cost: 1, requires: ['speed_1'],
     desc: '+12% vitesse',
     effect: { type: 'stat', stat: 'speed', value: 1 } },
   { id: 'agility_1',   name: 'Agilité',       icon: '⚡', branch: 'speed', tier: 2, cost: 1, requires: ['speed_2'],
-    desc: '-10% temps de recharge',
+    desc: '-10% recharge',
     effect: { type: 'stat', stat: 'cooldown', value: 1 } },
   { id: 'agility_2',   name: 'Agilité II',    icon: '⚡', branch: 'speed', tier: 3, cost: 1, requires: ['agility_1'],
-    desc: '-10% temps de recharge',
+    desc: '-10% recharge',
     effect: { type: 'stat', stat: 'cooldown', value: 1 } },
   { id: 'magnet_1',    name: 'Aimant',        icon: '🧲', branch: 'speed', tier: 4, cost: 2, requires: ['agility_2'],
     desc: '+30% portée d\'aimant',
@@ -81,7 +79,6 @@ window.TALENTS = [
 ];
 
 // ==================== APPLICATION D'UN TALENT ====================
-// Modifie le joueur selon l'effet du talent acheté.
 window.applyTalentEffect = function (player, talent) {
   const e = talent.effect;
   if (!e) return;

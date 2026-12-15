@@ -1,6 +1,5 @@
 // ==================== UI DE L'ARBRE DE TALENTS ====================
-// Dessine l'arbre sur un canvas + gère les clics.
-// Expose : TalentsUI.open(), TalentsUI.close(), TalentsUI.render()
+// Dessine l'arbre sur un canvas et gère les clics/taps.
 
 window.TalentsUI = (function () {
   'use strict';
@@ -10,13 +9,15 @@ window.TalentsUI = (function () {
   let modal = null;
   let pointsEl = null;
   let closeBtn = null;
-  let nodeCoords = [];   // positions calculées des nœuds pour la détection de clic
-  let callbacks = null;  // { getPlayer, getTalentPoints, spendPoint, isUnlocked, onTalentBought }
+  let nodeCoords = [];
+  let callbacks = null;
+  let tooltipEl = null;
+  let lastTapTime = 0;
+  let lastTapNode = null;
 
   const NODE_RADIUS = 26;
   const LINE_WIDTH = 3;
 
-  // ==================== INIT ====================
   function init(cb) {
     callbacks = cb;
     modal = document.getElementById('talents-modal');
@@ -29,32 +30,31 @@ window.TalentsUI = (function () {
     closeBtn.addEventListener('click', close);
     canvas.addEventListener('click', handleClick);
     canvas.addEventListener('touchstart', handleTouch, { passive: false });
-    window.addEventListener('resize', function () { if (isOpen()) render(); });
+    window.addEventListener('resize', function () { if (isOpen()) { resizeCanvas(); render(); } });
   }
 
-  // ==================== OPEN / CLOSE ====================
   function open() {
     if (!modal) return;
     modal.classList.remove('hidden');
     resizeCanvas();
     render();
-    callbacks.onOpen && callbacks.onOpen();
+    if (callbacks.onOpen) callbacks.onOpen();
   }
 
   function close() {
     if (!modal) return;
     modal.classList.add('hidden');
-    callbacks.onClose && callbacks.onClose();
+    if (callbacks.onClose) callbacks.onClose();
   }
 
   function isOpen() {
     return modal && !modal.classList.contains('hidden');
   }
 
-  // ==================== CANVAS SIZE ====================
   function resizeCanvas() {
     if (!canvas || !modal) return;
-    const rect = canvas.parentElement.getBoundingClientRect();
+    const wrap = canvas.parentElement;
+    const rect = wrap.getBoundingClientRect();
     const dpr = window.devicePixelRatio || 1;
     canvas.width = Math.round(rect.width * dpr);
     canvas.height = Math.round(rect.height * dpr);
@@ -62,7 +62,6 @@ window.TalentsUI = (function () {
     canvas.style.height = rect.height + 'px';
   }
 
-  // ==================== RENDER ====================
   function render() {
     if (!ctx || !canvas) return;
     const W = canvas.width;
@@ -70,22 +69,20 @@ window.TalentsUI = (function () {
     const dpr = window.devicePixelRatio || 1;
 
     ctx.save();
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const cssW = W / dpr;
     const cssH = H / dpr;
 
-    // Fond
-    ctx.fillStyle = 'rgba(26, 15, 8, 0.95)';
+    ctx.fillStyle = 'rgba(26, 15, 8, 0.98)';
     ctx.fillRect(0, 0, cssW, cssH);
 
-    // Points
     const points = callbacks.getTalentPoints();
     if (pointsEl) pointsEl.textContent = String(points);
 
-    // Positions des nœuds
+    // Calcul des positions
     nodeCoords = [];
-    const topPad = 60;
-    const bottomPad = 40;
+    const topPad = 70;
+    const bottomPad = 50;
     const usableH = cssH - topPad - bottomPad;
     const tierCount = 5;
     const tierStep = usableH / (tierCount - 1);
@@ -105,17 +102,15 @@ window.TalentsUI = (function () {
       const x = cssW * branch.x;
       ctx.fillStyle = branch.color;
       ctx.fillText(branch.name.toUpperCase(), x, 24);
-      // Ligne décorative sous le titre
       ctx.strokeStyle = branch.color;
       ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.moveTo(x - 30, 36);
-      ctx.lineTo(x + 30, 36);
+      ctx.moveTo(x - 35, 38);
+      ctx.lineTo(x + 35, 38);
       ctx.stroke();
     }
 
-    // ============ LIGNES DE CONNEXION ============
-    // Pour chaque talent avec prérequis, dessine une ligne entre le prérequis et lui
+    // Lignes de connexion
     for (const nc of nodeCoords) {
       for (const reqId of nc.talent.requires) {
         const reqNode = nodeCoords.find(function (n) { return n.talent.id === reqId; });
@@ -125,10 +120,10 @@ window.TalentsUI = (function () {
         const canBuy = reqBought && !thisBought && points >= nc.talent.cost;
 
         let color;
-        if (thisBought) color = '#f7cf4c';        // or (chemin acheté)
-        else if (reqBought && canBuy) color = '#b8860b'; // bronze (déblocable)
-        else if (reqBought) color = '#8a6030';     // bronze terne
-        else color = 'rgba(255,255,255,0.15)';     // gris
+        if (thisBought) color = '#f7cf4c';
+        else if (reqBought && canBuy) color = '#b8860b';
+        else if (reqBought) color = '#8a6030';
+        else color = 'rgba(255,255,255,0.15)';
 
         ctx.strokeStyle = color;
         ctx.lineWidth = LINE_WIDTH;
@@ -139,13 +134,12 @@ window.TalentsUI = (function () {
       }
     }
 
-    // ============ NŒUDS ============
+    // Nœuds
     for (const nc of nodeCoords) {
       const bought = callbacks.isUnlocked(nc.talent.id);
       const reqsMet = nc.talent.requires.every(function (r) { return callbacks.isUnlocked(r); });
       const canBuy = reqsMet && !bought && points >= nc.talent.cost;
 
-      // Halo si achetable
       if (canBuy) {
         ctx.fillStyle = 'rgba(247, 207, 76, 0.25)';
         ctx.beginPath();
@@ -153,7 +147,6 @@ window.TalentsUI = (function () {
         ctx.fill();
       }
 
-      // Cercle fond
       let bgColor;
       if (bought) bgColor = '#b8860b';
       else if (canBuy) bgColor = '#4a3820';
@@ -164,7 +157,6 @@ window.TalentsUI = (function () {
       ctx.arc(nc.x, nc.y, NODE_RADIUS, 0, Math.PI * 2);
       ctx.fill();
 
-      // Bordure
       let borderColor;
       if (bought) borderColor = '#f7cf4c';
       else if (canBuy) borderColor = '#f7cf4c';
@@ -176,7 +168,6 @@ window.TalentsUI = (function () {
       ctx.arc(nc.x, nc.y, NODE_RADIUS, 0, Math.PI * 2);
       ctx.stroke();
 
-      // Icône (emoji)
       ctx.font = bought ? '26px sans-serif' : '24px sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -184,7 +175,7 @@ window.TalentsUI = (function () {
       ctx.fillText(nc.talent.icon, nc.x, nc.y + 1);
       ctx.globalAlpha = 1;
 
-      // Coût (si > 1 et pas acheté)
+      // Badge coût si > 1 et pas acheté
       if (!bought && nc.talent.cost > 1) {
         ctx.fillStyle = '#1a0f08';
         ctx.beginPath();
@@ -195,7 +186,7 @@ window.TalentsUI = (function () {
         ctx.fillText(String(nc.talent.cost), nc.x + NODE_RADIUS - 4, nc.y - NODE_RADIUS + 4);
       }
 
-      // Nom en dessous
+      // Nom sous le nœud
       ctx.fillStyle = bought ? '#f7cf4c' : (reqsMet ? '#faf8f2' : 'rgba(255,255,255,0.4)');
       ctx.font = 'bold 9px "Courier New", monospace';
       ctx.textAlign = 'center';
@@ -206,12 +197,10 @@ window.TalentsUI = (function () {
     ctx.restore();
   }
 
-  // ==================== CLICK / TAP ====================
   function handleClick(e) {
     const rect = canvas.getBoundingClientRect();
-    const dpr = window.devicePixelRatio || 1;
-    const x = (e.clientX - rect.left);
-    const y = (e.clientY - rect.top);
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
     tryBuyNode(x, y);
   }
 
@@ -232,7 +221,7 @@ window.TalentsUI = (function () {
         const bought = callbacks.isUnlocked(nc.talent.id);
         const reqsMet = nc.talent.requires.every(function (r) { return callbacks.isUnlocked(r); });
         const points = callbacks.getTalentPoints();
-        if (bought) return; // déjà acheté
+        if (bought) return;
         if (!reqsMet) { callbacks.onBlocked && callbacks.onBlocked('Prérequis manquant'); return; }
         if (points < nc.talent.cost) { callbacks.onBlocked && callbacks.onBlocked('Pas assez de points'); return; }
         callbacks.spendPoint(nc.talent);
@@ -242,11 +231,5 @@ window.TalentsUI = (function () {
     }
   }
 
-  return {
-    init: init,
-    open: open,
-    close: close,
-    isOpen: isOpen,
-    render: render,
-  };
+  return { init: init, open: open, close: close, isOpen: isOpen, render: render };
 })();

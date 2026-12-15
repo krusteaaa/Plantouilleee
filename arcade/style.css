@@ -7,7 +7,7 @@ html, body {
 }
 #game { display: block; width: 100%; height: 100%; image-rendering: pixelated; image-rendering: crisp-edges; background: #c8a860; }
 
-/* HUD */
+/* ============ HUD ============ */
 #hud { position: absolute; inset: 0; pointer-events: none; z-index: 10; display: none; }
 #hud.is-visible { display: block; }
 #hud-top { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
@@ -26,13 +26,41 @@ html, body {
 .wslot img { width: 24px; height: 24px; image-rendering: pixelated; }
 .wslot .lv { position: absolute; bottom: -4px; right: -4px; background: #b8860b; color: #1a0f08; font-size: 9px; font-weight: bold; padding: 1px 4px; border-radius: 2px; border: 1px solid #6b4a08; line-height: 1; }
 
-/* Boss bar */
+/* ============ BOUTON TALENTS ============ */
+.hud-talent-btn {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  background: rgba(42, 26, 16, 0.9);
+  border: 2px solid #b8860b;
+  color: #f7cf4c;
+  padding: 6px 12px;
+  font-family: 'Courier New', monospace;
+  font-size: 13px;
+  font-weight: bold;
+  cursor: pointer;
+  pointer-events: auto;
+  letter-spacing: 1px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.6);
+  transition: all 0.15s ease;
+  z-index: 11;
+}
+.hud-talent-btn:hover { background: #4a3820; transform: translateY(-1px); }
+.hud-talent-btn:active { transform: translateY(1px); }
+.hud-talent-btn strong { color: #fff; font-size: 15px; }
+.hud-talent-btn.has-points { animation: pulse-talent 1.4s ease-in-out infinite; }
+@keyframes pulse-talent {
+  0%, 100% { box-shadow: 0 2px 6px rgba(0,0,0,0.6), 0 0 0 0 rgba(247,207,76,0.6); }
+  50% { box-shadow: 0 2px 6px rgba(0,0,0,0.6), 0 0 0 8px rgba(247,207,76,0); }
+}
+
+/* ============ BOSS BAR ============ */
 #boss-bar { position: absolute; top: 90px; left: 50%; transform: translateX(-50%); width: 60%; max-width: 500px; height: 16px; background: rgba(0,0,0,0.7); border: 2px solid #8b0000; }
 #boss-bar.hidden { display: none; }
 .boss-bar-fill { height: 100%; background: linear-gradient(180deg, #ff3030, #8b0000); transition: width 0.2s ease; }
 .boss-bar-label { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: bold; letter-spacing: 2px; text-shadow: 1px 1px 0 #000; }
 
-/* Screens */
+/* ============ SCREENS ============ */
 .screen { position: absolute; inset: 0; z-index: 30; background: radial-gradient(ellipse at center, #3a2818 0%, #1a0f08 80%); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; text-align: center; }
 .screen.hidden { display: none; }
 .screen h1 { font-size: 32px; color: #f7cf4c; letter-spacing: 4px; text-shadow: 3px 3px 0 #0a0603, 0 0 24px rgba(247,207,76,0.5); margin-bottom: 6px; }
@@ -45,31 +73,68 @@ html, body {
 .char-btn .cname { font-size: 15px; font-weight: bold; color: #f7cf4c; letter-spacing: 1px; }
 .char-btn .cdesc { font-size: 10px; color: #b8a888; }
 
-/* Modals */
+/* ============ MODALS ============ */
 .modal { position: absolute; inset: 0; z-index: 40; background: rgba(10,6,3,0.92); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; text-align: center; }
 .modal.hidden { display: none; }
 .modal h2 { font-size: 26px; color: #f7cf4c; letter-spacing: 3px; text-shadow: 2px 2px 0 #000, 0 0 20px rgba(247,207,76,0.6); margin-bottom: 8px; animation: pop 0.4s ease; }
 @keyframes pop { 0% { transform: scale(0.5); opacity: 0; } 60% { transform: scale(1.1); } 100% { transform: scale(1); opacity: 1; } }
-.modal-sub { font-size: 12px; color: #b8a888; letter-spacing: 2px; margin-bottom: 16px; }
-#choices { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; max-width: 640px; }
-.choice { background: linear-gradient(180deg, #4a3820, #2a1a10); border: 3px solid #6b4a2a; padding: 14px 12px; width: 170px; min-height: 180px; color: #faf8f2; font-family: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; box-shadow: 0 4px 0 #0a0603; transition: all 0.15s; }
-.choice:hover, .choice:active { border-color: #f7cf4c; transform: translateY(-3px); box-shadow: 0 7px 0 #0a0603, 0 0 24px rgba(247,207,76,0.5); }
-.choice .icon { font-size: 36px; line-height: 1; }
-.choice .icon img { width: 40px; height: 40px; image-rendering: pixelated; }
-.choice .name { font-size: 14px; font-weight: bold; color: #f7cf4c; }
-.choice .badge { font-size: 9px; padding: 2px 8px; border-radius: 10px; background: #b8860b; color: #1a0f08; font-weight: bold; }
-.choice .badge.new { background: #5ac8fa; color: #0a0603; }
-.choice .desc { font-size: 10px; color: #b8a888; line-height: 1.4; }
-.big-btn { background: linear-gradient(180deg, #f7cf4c, #b8860b); border: 3px solid #6b4a08; color: #1a0f08; padding: 12px 28px; font-family: inherit; font-weight: bold; font-size: 15px; letter-spacing: 2px; cursor: pointer; box-shadow: 0 4px 0 #6b4a08; margin-top: 16px; }
-.big-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #6b4a08; }
 #gameover-title { color: #ff6b6b; }
 #gameover-stats, #victory-stats { font-size: 14px; color: #faf8f2; line-height: 1.8; margin: 12px 0; }
 #gameover-stats strong, #victory-stats strong { color: #f7cf4c; }
+.big-btn { background: linear-gradient(180deg, #f7cf4c, #b8860b); border: 3px solid #6b4a08; color: #1a0f08; padding: 12px 28px; font-family: inherit; font-weight: bold; font-size: 15px; letter-spacing: 2px; cursor: pointer; box-shadow: 0 4px 0 #6b4a08; margin-top: 16px; }
+.big-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #6b4a08; }
+
+/* ============ MODAL ARBRE DE TALENTS ============ */
+#talents-modal {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  background: rgba(10, 6, 3, 0.96);
+  display: flex;
+  flex-direction: column;
+  padding: 8px;
+  align-items: stretch;
+  justify-content: flex-start;
+  text-align: left;
+}
+#talents-modal.hidden { display: none; }
+
+.talents-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 0 12px 8px;
+  border-bottom: 2px solid #4a3520;
+}
+.talents-header h2 {
+  font-size: 20px;
+  color: #f7cf4c;
+  letter-spacing: 3px;
+  text-shadow: 2px 2px 0 #000;
+  margin: 0;
+  animation: none;
+}
+.talents-points { font-size: 13px; color: #faf8f2; letter-spacing: 1px; margin: 0; }
+.talents-points strong { color: #f7cf4c; font-size: 16px; }
+.talents-close-btn {
+  background: #8b2020; border: 2px solid #4a1010; color: #fff;
+  padding: 6px 14px; font-family: 'Courier New', monospace; font-weight: bold;
+  font-size: 13px; cursor: pointer; letter-spacing: 1px; transition: all 0.15s ease;
+}
+.talents-close-btn:hover { background: #c03030; }
+.talents-close-btn:active { transform: translateY(1px); }
+
+.talents-canvas-wrap { flex: 1; position: relative; overflow: hidden; }
+#talents-canvas { display: block; width: 100%; height: 100%; cursor: pointer; }
 
 @media (max-width: 600px) {
   .screen h1 { font-size: 20px; letter-spacing: 2px; }
-  .choice { width: 140px; padding: 10px 8px; min-height: 150px; }
   .bar { width: 150px; height: 18px; }
   #timer { font-size: 16px; }
   #boss-bar { top: 70px; }
+  .hud-talent-btn { font-size: 11px; padding: 4px 9px; top: 8px; right: 8px; }
+  .talents-header h2 { font-size: 16px; letter-spacing: 2px; }
+  .talents-points { font-size: 11px; }
 }

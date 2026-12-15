@@ -1,6 +1,4 @@
 // ==================== CACTUS SURVIVOR — MOTEUR ====================
-// 1 seul fichier pour tout le jeu. Les images viennent de config.js.
-
 (function () {
   'use strict';
 
@@ -9,7 +7,7 @@
   const ctx = canvas.getContext('2d');
 
   // ==================== CHARGEMENT DES IMAGES ====================
-  const images = {}; // { key: Image }
+  const images = {};
   let loadedCount = 0;
   const totalImages = Object.keys(CFG.IMAGES).length;
 
@@ -26,11 +24,12 @@
 
   // ==================== ÉTAT GLOBAL ====================
   let viewW = 480, viewH = 270;
-  let state = 'menu'; // 'menu' | 'playing' | 'levelup' | 'gameover' | 'victory'
+  let state = 'menu'; // 'menu' | 'playing' | 'paused' | 'gameover' | 'victory'
   let gameTime = 0;
   let kills = 0;
   let screenShake = 0;
-  let pendingLevelUps = 0;
+  let talentPoints = 0;
+  const unlockedTalents = new Set();
 
   const camera = { x: 0, y: 0 };
   const keys = {};
@@ -74,8 +73,9 @@
     hit:   () => beep(180, 0.06, 'square', 0.03),
     hurt:  () => beep(120, 0.15, 'sawtooth', 0.05),
     pickup:() => beep(1200, 0.05, 'sine', 0.03),
-    levelUp:() => [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, 0.1, 'square', 0.04), i * 60)),
+    talent:() => { [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, 0.08, 'square', 0.04), i * 50)); },
     death: () => { beep(300, 0.15, 'sawtooth', 0.05); setTimeout(() => beep(150, 0.35, 'square', 0.04), 120); },
+    victory:() => { [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => setTimeout(() => beep(f, 0.15, 'square', 0.05), i * 100)); },
   };
 
   // ==================== SPRITES ====================
@@ -105,18 +105,18 @@
     const cx = x + fw / 2, cy = y + fh / 2;
     if (f.shape === 'circle') {
       ctx.beginPath(); ctx.arc(cx, cy, fw / 2, 0, Math.PI * 2); ctx.fill();
-    } else if (f.shape === 'ellipse') {
-      ctx.beginPath(); ctx.ellipse(cx, cy, fw / 2, fh / 2, 0, 0, Math.PI * 2); ctx.fill();
-    } else if (f.shape === 'capsule') {
+    } else if (f.shape === 'ellipse' || f.shape === 'capsule') {
       ctx.beginPath(); ctx.ellipse(cx, cy, fw / 2, fh / 2, 0, 0, Math.PI * 2); ctx.fill();
     } else if (f.shape === 'diamond') {
       ctx.beginPath(); ctx.moveTo(cx, cy - fh / 2); ctx.lineTo(cx + fw / 2, cy);
       ctx.lineTo(cx, cy + fh / 2); ctx.lineTo(cx - fw / 2, cy); ctx.closePath(); ctx.fill();
     } else if (f.shape === 'tuft') {
-      ctx.fillRect(cx - 1, cy, 2, fh); ctx.fillRect(cx - fw / 2, cy + 2, 2, fh * 0.6);
+      ctx.fillRect(cx - 1, cy, 2, fh);
+      ctx.fillRect(cx - fw / 2, cy + 2, 2, fh * 0.6);
       ctx.fillRect(cx + fw / 2 - 2, cy + 1, 2, fh * 0.7);
     } else if (f.shape === 'dots') {
-      ctx.fillRect(cx - fw / 2, cy - 1, 2, 2); ctx.fillRect(cx + fw / 2 - 2, cy + 1, 2, 2);
+      ctx.fillRect(cx - fw / 2, cy - 1, 2, 2);
+      ctx.fillRect(cx + fw / 2 - 2, cy + 1, 2, 2);
     } else {
       ctx.fillRect(x, y, fw, fh);
     }
@@ -125,7 +125,8 @@
   // ==================== ENTITÉS ====================
   function createPlayer(character) {
     return {
-      character, x: 0, y: 0, hp: CFG.PLAYER.baseHp, maxHp: CFG.PLAYER.baseHp,
+      character, x: 0, y: 0,
+      hp: CFG.PLAYER.baseHp, maxHp: CFG.PLAYER.baseHp,
       speed: CFG.PLAYER.baseSpeed * (character === 'drcactus' ? CFG.PLAYER.drcactusSpeedMult : 1),
       xp: 0, xpNext: CFG.XP.baseNext, level: 1,
       weapons: [{ id: 'needle', level: 1, timer: 0 }],
@@ -153,29 +154,21 @@
     return 1 + p * 0.12;
   }
 
-  // ==================== DÉFINITIONS ARMES ====================
+  // ==================== ARMES ====================
   const WEAPON_DEFS = {
-    needle:    { name: 'Aiguilles',       icon: '🌵', desc: 'Tire sur l\'ennemi le plus proche', maxLevel: 8 },
-    aura:      { name: 'Aura d\'Épines',  icon: '✨', desc: 'Blesse les ennemis proches',        maxLevel: 8 },
-    boomerang: { name: 'Cactus Boomerang',icon: '🌱', desc: 'Cactus qui revient vers toi',       maxLevel: 8 },
-    lightning: { name: 'Foudre',          icon: '⚡', desc: 'Frappe plusieurs ennemis',          maxLevel: 8 },
-  };
-  const PASSIVE_DEFS = {
-    speed:    { name: 'Vitesse',       icon: '💨', maxLevel: 5, desc: '+12% vitesse' },
-    maxHp:    { name: 'Robustesse',    icon: '❤️', maxLevel: 5, desc: '+20 PV max' },
-    damage:   { name: 'Force',         icon: '💪', maxLevel: 5, desc: '+15% dégâts' },
-    cooldown: { name: 'Agilité',       icon: '⚡', maxLevel: 5, desc: '-10% recharge' },
-    magnet:   { name: 'Aimant',        icon: '🧲', maxLevel: 5, desc: '+30% aimant' },
-    regen:    { name: 'Régénération',  icon: '🌿', maxLevel: 5, desc: '+0.5 PV/s' },
+    needle:    { name: 'Aiguilles',        icon: '🌵', maxLevel: 8 },
+    aura:      { name: 'Aura d\'Épines',   icon: '✨', maxLevel: 8 },
+    boomerang: { name: 'Cactus Boomerang', icon: '🌱', maxLevel: 8 },
+    lightning: { name: 'Foudre',           icon: '⚡', maxLevel: 8 },
   };
 
-  // ==================== DÉFINITIONS ENNEMIS ====================
+  // ==================== ENNEMIS ====================
   const ENEMY_DEFS = {
-    scorpion:   { hp: 12,  speed: 35, damage: 8,  xp: 1, size: 8,  frames: 2 },
-    tumbleweed: { hp: 8,   speed: 65, damage: 5,  xp: 1, size: 7,  frames: 2 },
-    snake:      { hp: 22,  speed: 45, damage: 10, xp: 2, size: 8,  frames: 2 },
-    lizard:     { hp: 40,  speed: 35, damage: 14, xp: 3, size: 9,  frames: 2 },
-    boss:       { hp: 400, speed: 25, damage: 22, xp: 40, size: 12, frames: 2, isBoss: true },
+    scorpion:   { hp: 12,  speed: 35, damage: 8,  xp: 1, size: 8,  isBoss: false },
+    tumbleweed: { hp: 8,   speed: 65, damage: 5,  xp: 1, size: 7,  isBoss: false },
+    snake:      { hp: 22,  speed: 45, damage: 10, xp: 2, size: 8,  isBoss: false },
+    lizard:     { hp: 40,  speed: 35, damage: 14, xp: 3, size: 9,  isBoss: false },
+    boss:       { hp: 400, speed: 25, damage: 22, xp: 40, size: 12, isBoss: true },
   };
 
   function spawnEnemy(type) {
@@ -186,7 +179,7 @@
     const e = {
       type, x: player.x + Math.cos(angle) * dist, y: player.y + Math.sin(angle) * dist,
       hp: def.hp, maxHp: def.hp, speed: def.speed, damage: def.damage, xp: def.xp,
-      size: def.size, isBoss: !!def.isBoss,
+      size: def.size, isBoss: def.isBoss,
       flashTimer: 0, hitCooldown: 0, animTime: Math.random() * 6.28,
     };
     enemies.push(e);
@@ -316,19 +309,40 @@
     return best;
   }
 
+  // ==================== GESTION DES TALENTS ====================
+  function updateTalentHud() {
+    const btn = document.getElementById('hud-talent-btn');
+    const countEl = document.getElementById('hud-talent-points');
+    if (countEl) countEl.textContent = String(talentPoints);
+    if (btn) btn.classList.toggle('has-points', talentPoints > 0);
+  }
+
+  function isTalentUnlocked(id) { return unlockedTalents.has(id); }
+
+  function buyTalent(talent) {
+    if (unlockedTalents.has(talent.id)) return;
+    if (talentPoints < talent.cost) return;
+    for (const req of talent.requires) if (!unlockedTalents.has(req)) return;
+    talentPoints -= talent.cost;
+    unlockedTalents.add(talent.id);
+    window.applyTalentEffect(player, talent);
+    updateTalentHud();
+    updateWeaponList();
+    updateHUD();
+    sfx.talent();
+  }
+
   // ==================== UPDATE ====================
   function update(dt) {
     if (state !== 'playing') return;
     gameTime += dt;
 
-    // Fin du niveau → victoire
     if (gameTime >= CFG.LEVEL_DURATION) {
       state = 'victory';
       showVictory();
       return;
     }
 
-    // Mouvement
     let dx = 0, dy = 0;
     if (keys.KeyW || keys.ArrowUp) dy -= 1;
     if (keys.KeyS || keys.ArrowDown) dy += 1;
@@ -446,11 +460,11 @@
           player.xp -= player.xpNext;
           player.level++;
           player.xpNext = Math.floor(CFG.XP.baseNext + player.level * CFG.XP.levelScale + Math.pow(player.level, CFG.XP.powerCurve));
-          pendingLevelUps++;
+          talentPoints++;
+          updateTalentHud();
         }
       }
     }
-    if (pendingLevelUps > 0 && state === 'playing') { showLevelUp(); return; }
 
     // Spawns
     spawnTimer -= dt;
@@ -466,12 +480,15 @@
       screenShake = 10;
     }
 
-    // Particules + poussière
+    // Particules
     for (let i = particles.length - 1; i >= 0; i--) {
       const pt = particles[i];
       pt.life -= dt;
       if (pt.life <= 0) { particles.splice(i, 1); continue; }
-      if (pt.type === 'hit') { pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.vx *= Math.pow(0.2, dt); pt.vy *= Math.pow(0.2, dt); }
+      if (pt.type === 'hit') {
+        pt.x += pt.vx * dt; pt.y += pt.vy * dt;
+        pt.vx *= Math.pow(0.2, dt); pt.vy *= Math.pow(0.2, dt);
+      }
     }
     for (const d of dust) {
       d.x += d.vx * dt; d.y += d.vy * dt;
@@ -576,7 +593,6 @@
     const top = camera.y - viewH / 2 - 30, bottom = camera.y + viewH / 2 + 30;
     for (const e of enemies) {
       if (e.x < left || e.x > right || e.y < top || e.y > bottom) continue;
-      // Ombre
       ctx.fillStyle = 'rgba(0,0,0,0.35)';
       ctx.beginPath(); ctx.ellipse(e.x, e.y + e.size * 0.7, e.size * 0.9, e.size * 0.4, 0, 0, Math.PI * 2); ctx.fill();
       const frame = Math.floor(e.animTime * 5) % 2;
@@ -585,7 +601,6 @@
       const w = spr && spr.img ? spr.img.width : (spr && spr.fallback ? spr.fallback.w : e.size * 2);
       const h = spr && spr.img ? spr.img.height : (spr && spr.fallback ? spr.fallback.h : e.size * 2);
       if (e.flashTimer > 0) {
-        // Flash blanc
         ctx.save();
         ctx.globalAlpha = 0.9;
         ctx.fillStyle = '#ffffff';
@@ -708,76 +723,7 @@
     ctx.restore();
   }
 
-  // ==================== LEVEL UP / UI ====================
-  function showLevelUp() {
-    state = 'levelup';
-    document.getElementById('levelup-sub').textContent = 'Niveau ' + player.level;
-    const choices = generateChoices();
-    const el = document.getElementById('choices');
-    el.innerHTML = '';
-    choices.forEach((c) => {
-      const btn = document.createElement('button');
-      btn.className = 'choice';
-      btn.innerHTML = `<div class="icon">${c.icon}</div><div class="name">${c.name}</div><div class="badge${c.isNew ? ' new' : ''}">${c.badge}</div><div class="desc">${c.desc}</div>`;
-      btn.onclick = () => applyChoice(c);
-      el.appendChild(btn);
-    });
-    document.getElementById('levelup-modal').classList.remove('hidden');
-    sfx.levelUp();
-  }
-
-  function generateChoices() {
-    const weaponOpts = [], passiveOpts = [];
-    for (const id in WEAPON_DEFS) {
-      const def = WEAPON_DEFS[id];
-      const owned = player.weapons.find(w => w.id === id);
-      if (!owned) {
-        if (player.weapons.length < 6) weaponOpts.push({ type: 'weapon', id, isNew: true, name: def.name, icon: def.icon, badge: 'NOUVEAU', desc: def.desc });
-      } else if (owned.level < def.maxLevel) {
-        weaponOpts.push({ type: 'weapon', id, isNew: false, name: def.name, icon: def.icon, badge: 'Nv ' + (owned.level + 1), desc: def.desc });
-      }
-    }
-    for (const id in PASSIVE_DEFS) {
-      const def = PASSIVE_DEFS[id];
-      const cur = player.passives[id] || 0;
-      if (cur < def.maxLevel) passiveOpts.push({ type: 'passive', id, isNew: cur === 0, name: def.name, icon: def.icon, badge: cur === 0 ? 'NOUVEAU' : 'Nv ' + (cur + 1), desc: def.desc });
-    }
-    shuffle(weaponOpts); shuffle(passiveOpts);
-    const choices = [];
-    if (weaponOpts[0]) choices.push(weaponOpts[0]);
-    if (weaponOpts[1]) choices.push(weaponOpts[1]);
-    if (passiveOpts[0]) choices.push(passiveOpts[0]);
-    let wi = 2, pi = 1;
-    while (choices.length < 3) {
-      if (weaponOpts[wi]) choices.push(weaponOpts[wi++]);
-      else if (passiveOpts[pi]) choices.push(passiveOpts[pi++]);
-      else break;
-    }
-    while (choices.length < 3) choices.push({ type: 'heal', name: 'Soin', icon: '💚', badge: '+30 PV', desc: 'Restaure 30 PV' });
-    return choices.slice(0, 3);
-  }
-
-  function applyChoice(c) {
-    if (c.type === 'weapon') {
-      const owned = player.weapons.find(w => w.id === c.id);
-      if (owned) owned.level++;
-      else player.weapons.push({ id: c.id, level: 1, timer: 0 });
-    } else if (c.type === 'passive') {
-      player.passives[c.id] = (player.passives[c.id] || 0) + 1;
-      if (c.id === 'maxHp') { player.maxHp += 20; player.hp = Math.min(player.maxHp, player.hp + 20); }
-    } else if (c.type === 'heal') {
-      player.hp = Math.min(player.maxHp, player.hp + 30);
-    }
-    pendingLevelUps--;
-    document.getElementById('levelup-modal').classList.add('hidden');
-    if (pendingLevelUps > 0) showLevelUp();
-    else state = 'playing';
-    updateWeaponList();
-    updateHUD();
-  }
-
-  function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } }
-
+  // ==================== HUD ====================
   function updateHUD() {
     if (!player) return;
     document.getElementById('hp-fill').style.width = Math.max(0, (player.hp / player.maxHp) * 100) + '%';
@@ -806,16 +752,6 @@
       slot.innerHTML = `${def.icon}<span class="lv">${w.level}</span>`;
       el.appendChild(slot);
     }
-    for (const id in player.passives) {
-      const lv = player.passives[id];
-      if (lv > 0) {
-        const def = PASSIVE_DEFS[id];
-        const slot = document.createElement('div');
-        slot.className = 'wslot';
-        slot.innerHTML = `${def.icon}<span class="lv">${lv}</span>`;
-        el.appendChild(slot);
-      }
-    }
   }
 
   function formatTime(s) {
@@ -836,7 +772,7 @@
     document.getElementById('victory-stats').innerHTML =
       `Tu as survécu <strong>20 minutes</strong> dans le désert !<br>Ennemis éliminés : <strong>${kills}</strong><br>Niveau atteint : <strong>${player.level}</strong>`;
     document.getElementById('victory-modal').classList.remove('hidden');
-    sfx.levelUp();
+    sfx.victory();
   }
 
   // ==================== START ====================
@@ -849,16 +785,19 @@
     player = createPlayer(character);
     enemies = []; projectiles = []; pickups = []; particles = []; damageNumbers = [];
     state = 'playing';
-    gameTime = 0; kills = 0; screenShake = 0; pendingLevelUps = 0;
+    gameTime = 0; kills = 0; screenShake = 0;
+    talentPoints = 1;
+    unlockedTalents.clear();
     spawnTimer = 0; nextBossTime = CFG.BOSS_INTERVAL; boss = null;
     camera.x = 0; camera.y = 0;
     document.getElementById('start-screen').classList.add('hidden');
-    document.getElementById('levelup-modal').classList.add('hidden');
     document.getElementById('gameover-modal').classList.add('hidden');
     document.getElementById('victory-modal').classList.add('hidden');
+    document.getElementById('talents-modal').classList.add('hidden');
     document.getElementById('hud').classList.add('is-visible');
     updateWeaponList();
     updateHUD();
+    updateTalentHud();
   }
 
   // ==================== PREVIEWS ====================
@@ -875,7 +814,6 @@
         const w = img.width * scale, h = img.height * scale;
         c.drawImage(img, (cv.width - w) / 2, (cv.height - h) / 2, w, h);
       } else {
-        // Fallback : simple rectangle
         c.fillStyle = id === 'drcactus' ? '#4a7c3a' : '#6b7d3a';
         c.fillRect(cv.width / 2 - 12, cv.height / 2 - 16, 24, 32);
       }
@@ -886,6 +824,17 @@
   window.addEventListener('keydown', (e) => {
     keys[e.code] = true;
     if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
+
+    // Échap = ouvrir/fermer l'arbre de talents
+    if (e.code === 'Escape') {
+      e.preventDefault();
+      if (state === 'playing') {
+        state = 'paused';
+        TalentsUI.open();
+      } else if (state === 'paused') {
+        TalentsUI.close();
+      }
+    }
   });
   window.addEventListener('keyup', (e) => { keys[e.code] = false; });
 
@@ -939,6 +888,35 @@
     state = 'menu';
   });
 
+  // Bouton HUD talents
+  const talentBtn = document.getElementById('hud-talent-btn');
+  if (talentBtn) {
+    talentBtn.addEventListener('click', function () {
+      if (state === 'playing') {
+        state = 'paused';
+        TalentsUI.open();
+      }
+    });
+  }
+
+  // Init de l'UI des talents
+  TalentsUI.init({
+    getPlayer: function () { return player; },
+    getTalentPoints: function () { return talentPoints; },
+    isUnlocked: isTalentUnlocked,
+    spendPoint: function (talent) { buyTalent(talent); },
+    onClose: function () {
+      if (state === 'paused') state = 'playing';
+    },
+    onBlocked: function (msg) {
+      const cv = document.getElementById('talents-canvas');
+      if (cv) {
+        cv.style.boxShadow = 'inset 0 0 40px rgba(255, 0, 0, 0.5)';
+        setTimeout(function () { cv.style.boxShadow = ''; }, 200);
+      }
+    },
+  });
+
   // ==================== RESIZE ====================
   function resize() {
     const dpr = window.devicePixelRatio || 1;
@@ -970,6 +948,7 @@
   resize();
   loadAllImages().then(() => {
     drawPreviews();
+    updateTalentHud();
     requestAnimationFrame(loop);
   });
 })();

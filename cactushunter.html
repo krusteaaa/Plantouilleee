@@ -58,16 +58,8 @@
     animation: fade-in 1s ease-out 0.1s both;
   }
 
-  .brand {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .brand-title-link {
-    text-decoration: none;
-    color: inherit;
-    display: inline-block;
-  }
+  .brand { display: flex; flex-direction: column; }
+  .brand-title-link { text-decoration: none; color: inherit; display: inline-block; }
 
   h1.wave-text {
     display: inline-flex;
@@ -83,17 +75,8 @@
     margin-bottom: 0.2rem;
   }
 
-  h1.wave-text .wave-letter {
-    display: inline-block;
-    font-style: normal;
-    will-change: transform;
-  }
-
-  /* 8ème lettre 'l' de "Plantouille" en bronze */
-  h1.wave-text .l-bronze {
-    color: #b8860b;
-    -webkit-text-fill-color: #b8860b;
-  }
+  h1.wave-text .wave-letter { display: inline-block; will-change: transform; }
+  h1.wave-text .l-bronze { color: #b8860b; -webkit-text-fill-color: #b8860b; }
 
   .subtitle {
     font-family: "Instrument Serif", Georgia, serif;
@@ -113,7 +96,7 @@
     font-style: normal !important;
   }
 
-  /* ----- Actions en haut à droite + Menu + sans cadre ----- */
+  /* ----- Actions + Menu sans cadre blanc ----- */
   .header-actions {
     position: relative;
     z-index: 80;
@@ -122,6 +105,7 @@
     align-items: flex-end;
     gap: 0.5rem;
     padding-top: 0.4rem;
+    background: transparent;
   }
 
   .plus-btn {
@@ -150,21 +134,15 @@
     transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
   }
 
-  .plus-btn:hover,
-  .plus-btn:focus {
-    color: var(--ch);
-  }
-
-  .plus-btn[aria-expanded="true"] .plus {
-    transform: rotate(45deg);
-  }
+  .plus-btn:hover, .plus-btn:focus { color: var(--ch); }
+  .plus-btn[aria-expanded="true"] .plus { transform: rotate(45deg); }
 
   .plus-menu {
     position: absolute;
     top: 100%;
     right: 0;
     margin-top: 0.45rem;
-    background: var(--bg);
+    background: transparent; /* ← PLUS DE CADRE BLANC */
     padding: 0.25rem 0;
     display: flex;
     flex-direction: column;
@@ -177,11 +155,7 @@
     transition: opacity 0.25s ease, transform 0.25s ease;
   }
 
-  .plus-menu.is-open {
-    opacity: 1;
-    pointer-events: auto;
-    transform: translateY(0);
-  }
+  .plus-menu.is-open { opacity: 1; pointer-events: auto; transform: translateY(0); }
 
   .menu-item-link {
     display: inline-block;
@@ -197,31 +171,11 @@
     transition: color 0.35s ease, opacity 0.8s ease, transform 0.8s ease;
   }
 
-  .menu-item-link:hover,
-  .menu-item-link:focus {
-    color: var(--ch);
-  }
-
-  .menu-item-link .word {
-    display: inline-flex;
-    align-items: baseline;
-  }
-
-  .menu-item-link .word > span {
-    display: inline-block;
-    will-change: transform;
-  }
-
-  .menu-item-link.is-fading {
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  .menu-item-link.is-leaving {
-    opacity: 0;
-    pointer-events: none;
-    transform: translateY(-14px);
-  }
+  .menu-item-link:hover, .menu-item-link:focus { color: var(--ch); }
+  .menu-item-link .word { display: inline-flex; align-items: baseline; }
+  .menu-item-link .word > span { display: inline-block; will-change: transform; }
+  .menu-item-link.is-fading { opacity: 0; pointer-events: none; }
+  .menu-item-link.is-leaving { opacity: 0; pointer-events: none; transform: translateY(-14px); }
 
   /* ===================== LOGO ===================== */
   .brand-logo-wrap {
@@ -278,9 +232,7 @@
     font-variant-numeric: tabular-nums;
   }
 
-  .hunter-counter span {
-    color: var(--bronze);
-  }
+  .hunter-counter span { color: var(--bronze); }
 
   /* ----- Consignes d'observation éthique ----- */
   .guidelines-box {
@@ -309,10 +261,7 @@
     color: var(--cd);
   }
 
-  .guidelines-list li::before {
-    content: "— ";
-    color: var(--bronze);
-  }
+  .guidelines-list li::before { content: "— "; color: var(--bronze); }
 
   /* ----- Onglets de catégories ----- */
   .category-tabs {
@@ -337,11 +286,7 @@
     transition: color 0.25s ease;
   }
 
-  .cat-tab-btn:hover,
-  .cat-tab-btn:focus,
-  .cat-tab-btn.is-active {
-    color: var(--cd);
-  }
+  .cat-tab-btn:hover, .cat-tab-btn:focus, .cat-tab-btn.is-active { color: var(--cd); }
 
   .cat-tab-btn.is-active {
     color: var(--bronze);
@@ -374,9 +319,7 @@
     min-height: 1.4em;
   }
 
-  .map-hover-preview .preview-bronze {
-    color: var(--bronze);
-  }
+  .map-hover-preview .preview-bronze { color: var(--bronze); }
 
   .reset-selection-btn {
     background: none;
@@ -392,14 +335,8 @@
     transition: color 0.25s ease;
   }
 
-  .reset-selection-btn:hover,
-  .reset-selection-btn:focus {
-    color: var(--cd);
-  }
-
-  .reset-selection-btn[hidden] {
-    display: none;
-  }
+  .reset-selection-btn:hover, .reset-selection-btn:focus { color: var(--cd); }
+  .reset-selection-btn[hidden] { display: none; }
 
   .map-frame-wrap {
     position: relative;
@@ -407,16 +344,9 @@
     background: var(--parchment);
   }
 
-  #cactusMap {
-    width: 100%;
-    height: 360px;
-    z-index: 1;
-  }
+  #cactusMap { width: 100%; height: 360px; z-index: 1; }
 
-  .map-offline-fallback {
-    padding: 1.35rem;
-    background: var(--parchment);
-  }
+  .map-offline-fallback { padding: 1.35rem; background: var(--parchment); }
 
   .map-offline-title {
     font-family: "Instrument Serif", Georgia, serif;
@@ -451,9 +381,7 @@
     transition: color 0.25s ease, border-color 0.25s ease;
   }
 
-  .offline-pin-btn:hover,
-  .offline-pin-btn:focus,
-  .offline-pin-btn.is-selected {
+  .offline-pin-btn:hover, .offline-pin-btn:focus, .offline-pin-btn.is-selected {
     color: var(--bronze);
     border-bottom-color: var(--bronze);
   }
@@ -470,11 +398,7 @@
     color: var(--f);
   }
 
-  .legend-item {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-  }
+  .legend-item { display: inline-flex; align-items: center; gap: 0.45rem; }
 
   .legend-dot {
     width: 10px;
@@ -490,11 +414,7 @@
   .legend-dot.is-spotted { background: #b8860b; }
 
   /* ----- Cartes d'observations de spécimens ----- */
-  .observations-list {
-    display: flex;
-    flex-direction: column;
-    gap: 1.35rem;
-  }
+  .observations-list { display: flex; flex-direction: column; gap: 1.35rem; }
 
   .observation-card {
     padding-bottom: 1.25rem;
@@ -502,14 +422,8 @@
     transition: border-color 0.25s ease;
   }
 
-  .observation-card:last-child {
-    border-bottom: none;
-    padding-bottom: 0;
-  }
-
-  .observation-card.is-selected-pin {
-    border-bottom-color: var(--bronze);
-  }
+  .observation-card:last-child { border-bottom: none; padding-bottom: 0; }
+  .observation-card.is-selected-pin { border-bottom-color: var(--bronze); }
 
   .observation-top {
     display: flex;
@@ -529,11 +443,7 @@
     color: var(--cd);
   }
 
-  .observation-category {
-    font-size: 0.78rem;
-    color: var(--bronze);
-    letter-spacing: 0.03em;
-  }
+  .observation-category { font-size: 0.78rem; color: var(--bronze); letter-spacing: 0.03em; }
 
   .observation-meta {
     font-size: 0.78rem;
@@ -571,10 +481,7 @@
     transition: color 0.25s ease;
   }
 
-  .focus-pin-btn:hover,
-  .focus-pin-btn:focus {
-    color: var(--cd);
-  }
+  .focus-pin-btn:hover, .focus-pin-btn:focus { color: var(--cd); }
 
   .spot-toggle-btn {
     background: none;
@@ -590,14 +497,8 @@
     transition: color 0.25s ease;
   }
 
-  .spot-toggle-btn:hover,
-  .spot-toggle-btn:focus {
-    color: var(--ch);
-  }
-
-  .spot-toggle-btn.is-spotted {
-    color: var(--bronze);
-  }
+  .spot-toggle-btn:hover, .spot-toggle-btn:focus { color: var(--ch); }
+  .spot-toggle-btn.is-spotted { color: var(--bronze); }
 
   .empty-observations {
     font-family: "Instrument Serif", Georgia, serif;
@@ -619,10 +520,7 @@
       margin-right: calc(50% - 75vw);
       object-fit: contain;
     }
-
-    #cactusMap {
-      height: 300px;
-    }
+    #cactusMap { height: 300px; }
   }
 
   @media (max-width: 640px) {
@@ -635,10 +533,7 @@
 
   @keyframes san-pedro-fade-in { from { opacity: 0; } to { opacity: 1; } }
   @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
-  @keyframes fade-up {
-    from { opacity: 0; transform: translateY(12px); }
-    to   { opacity: 1; transform: translateY(0); }
-  }
+  @keyframes fade-up { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
 
   @media (prefers-reduced-motion: reduce) {
     .page-content, .header, .hunter-section, .brand-logo-wrap { animation: none !important; opacity: 1; transform: none; }
@@ -715,6 +610,12 @@
             <span>C</span><span>a</span><span>c</span><span>t</span><span>u</span><span>s</span><span>-</span><span>H</span><span>u</span><span>n</span><span>t</span><span>e</span><span>r</span><span>&nbsp;</span><span>X</span>
           </span>
         </a>
+        <!-- ⭐ NOUVEAU : lien vers Cactus Survivor ⭐ -->
+        <a href="cactus-survivor/index.html" class="menu-item-link">
+          <span class="word" aria-label="Cactus Survivor">
+            <span>C</span><span>a</span><span>c</span><span>t</span><span>u</span><span>s</span><span>&nbsp;</span><span>S</span><span>u</span><span>r</span><span>v</span><span>i</span><span>v</span><span>o</span><span>r</span>
+          </span>
+        </a>
       </nav>
     </div>
   </header>
@@ -729,7 +630,6 @@
       <p class="hunter-counter">Repérages notés : <span id="spottedCount">0</span></p>
     </div>
 
-    <!-- Consignes d'observation éthique -->
     <section class="guidelines-box" aria-label="Consignes d'observation">
       <h3 class="guidelines-title">Consignes</h3>
       <ul class="guidelines-list">
@@ -740,14 +640,12 @@
       </ul>
     </section>
 
-    <!-- Onglets de catégories -->
     <div class="category-tabs" role="tablist" aria-label="Catégories de repérages">
       <button type="button" class="cat-tab-btn is-active" data-category="Tous">Tous</button>
       <button type="button" class="cat-tab-btn" data-category="Plantouille">Plantouille</button>
       <button type="button" class="cat-tab-btn" data-category="Non Plantouille">Non Plantouille</button>
     </div>
 
-    <!-- Carte interactive en ligne (Leaflet) -->
     <section class="map-block" aria-label="Carte des repérages de spécimens">
       <div class="map-toolbar">
         <p class="map-hover-preview" id="mapHoverPreview">Survolez ou sélectionnez un repère sur la carte.</p>
@@ -769,7 +667,6 @@
       </div>
     </section>
 
-    <!-- Liste des observations de spécimens -->
     <section aria-label="Observations de spécimens">
       <div class="observations-list" id="observationsList"></div>
     </section>
@@ -859,7 +756,6 @@ document.querySelectorAll('.wave-text').forEach(function (el) { initWave(el); })
       if (phaseStart === null) phaseStart = now;
       amplitude += (targetAmplitude - amplitude) * EASING;
       if (Math.abs(targetAmplitude - amplitude) < EPSILON) amplitude = targetAmplitude;
-
       var elapsed = now - phaseStart;
       for (var i = 0; i < spans.length; i++) {
         var phase = ((elapsed - i * STAGGER) / PERIOD) * Math.PI * 2;
@@ -899,13 +795,8 @@ document.querySelectorAll('.wave-text').forEach(function (el) { initWave(el); })
         if (other !== item) other.classList.add('is-fading');
       });
 
-      setTimeout(function () {
-        item.classList.add('is-leaving');
-      }, 450);
-
-      setTimeout(function () {
-        window.location.href = href;
-      }, 1150);
+      setTimeout(function () { item.classList.add('is-leaving'); }, 450);
+      setTimeout(function () { window.location.href = href; }, 1150);
     });
   });
 })();
@@ -977,7 +868,6 @@ document.querySelectorAll('.wave-text').forEach(function (el) { initWave(el); })
     }
   ];
 
-  // Éléments DOM
   var spottedCountEl = document.getElementById('spottedCount');
   var categoryButtons = document.querySelectorAll('.cat-tab-btn[data-category]');
   var mapHoverPreviewEl = document.getElementById('mapHoverPreview');
@@ -989,17 +879,13 @@ document.querySelectorAll('.wave-text').forEach(function (el) { initWave(el); })
   var spottedIds = [];
   var activeCategory = 'Tous';
   var selectedSpecimenId = null;
-
   var mapInstance = null;
   var markerById = {};
 
   function escapeHtml(str) {
     return String(str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
 
   function loadSpotted() {
@@ -1011,20 +897,14 @@ document.querySelectorAll('.wave-text').forEach(function (el) { initWave(el); })
       }
       localStorage.setItem(STORAGE_KEY, JSON.stringify([]));
       return [];
-    } catch (e) {
-      return [];
-    }
+    } catch (e) { return []; }
   }
 
   function saveSpotted() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(spottedIds));
-    } catch (e) {}
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(spottedIds)); } catch (e) {}
   }
 
-  function isSpotted(id) {
-    return spottedIds.indexOf(id) !== -1;
-  }
+  function isSpotted(id) { return spottedIds.indexOf(id) !== -1; }
 
   function findSpecimen(id) {
     for (var i = 0; i < SPECIMENS.length; i++) {
@@ -1034,9 +914,7 @@ document.querySelectorAll('.wave-text').forEach(function (el) { initWave(el); })
   }
 
   function updateSpottedCounter() {
-    if (spottedCountEl) {
-      spottedCountEl.textContent = String(spottedIds.length);
-    }
+    if (spottedCountEl) spottedCountEl.textContent = String(spottedIds.length);
   }
 
   function updatePreviewAndReset() {
@@ -1076,9 +954,7 @@ document.querySelectorAll('.wave-text').forEach(function (el) { initWave(el); })
         opacity: inCategory ? 1 : 0.45
       });
 
-      if (spotted || isSelected) {
-        marker.bringToFront();
-      }
+      if (spotted || isSelected) marker.bringToFront();
     });
   }
 
@@ -1167,21 +1043,15 @@ document.querySelectorAll('.wave-text').forEach(function (el) { initWave(el); })
 
     try {
       mapInstance = L.map('cactusMap', {
-        center: [10, -45],
-        zoom: 2,
-        minZoom: 2,
-        maxZoom: 12,
-        worldCopyJump: true
+        center: [10, -45], zoom: 2, minZoom: 2, maxZoom: 12, worldCopyJump: true
       });
 
       var satelliteLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-        attribution: 'Imagerie satellite · Esri World Imagery',
-        maxZoom: 17
+        attribution: 'Imagerie satellite · Esri World Imagery', maxZoom: 17
       });
 
       var fallbackStreetLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '© OpenStreetMap',
-        maxZoom: 18
+        attribution: '© OpenStreetMap', maxZoom: 18
       });
 
       var tileErrors = 0;
@@ -1196,31 +1066,19 @@ document.querySelectorAll('.wave-text').forEach(function (el) { initWave(el); })
 
       SPECIMENS.forEach(function (spec) {
         var marker = L.circleMarker([spec.lat, spec.lng], {
-          radius: 8,
-          color: '#ffffff',
-          weight: 1.8,
-          fillColor: getMarkerColor(spec),
-          fillOpacity: 0.95
+          radius: 8, color: '#ffffff', weight: 1.8,
+          fillColor: getMarkerColor(spec), fillOpacity: 0.95
         }).addTo(mapInstance);
 
-        marker.bindTooltip(spec.name + ' (' + spec.category + ')', {
-          direction: 'top',
-          offset: [0, -6]
-        });
+        marker.bindTooltip(spec.name + ' (' + spec.category + ')', { direction: 'top', offset: [0, -6] });
 
         marker.on('mouseover', function () {
           mapHoverPreviewEl.innerHTML =
             '<span class="preview-bronze">' + escapeHtml(spec.name) + '</span> · ' +
             escapeHtml(spec.category) + ' · ' + escapeHtml(spec.altitude);
         });
-
-        marker.on('mouseout', function () {
-          updatePreviewAndReset();
-        });
-
-        marker.on('click', function () {
-          selectSpecimen(spec.id, true);
-        });
+        marker.on('mouseout', function () { updatePreviewAndReset(); });
+        marker.on('click', function () { selectSpecimen(spec.id, true); });
 
         markerById[spec.id] = marker;
       });
@@ -1231,7 +1089,6 @@ document.querySelectorAll('.wave-text').forEach(function (el) { initWave(el); })
     }
   }
 
-  // ----- Événements catégories -----
   categoryButtons.forEach(function (btn) {
     btn.addEventListener('click', function () {
       categoryButtons.forEach(function (b) { b.classList.remove('is-active'); });
@@ -1244,33 +1101,24 @@ document.querySelectorAll('.wave-text').forEach(function (el) { initWave(el); })
     });
   });
 
-  // ----- Réinitialisation sélection -----
-  resetSelectionBtn.addEventListener('click', function () {
-    selectSpecimen(null, true);
-  });
+  resetSelectionBtn.addEventListener('click', function () { selectSpecimen(null, true); });
 
-  // ----- Repli hors connexion -----
   if (offlinePinsGridEl) {
     offlinePinsGridEl.addEventListener('click', function (e) {
       var pinBtn = e.target.closest('[data-offline-pin]');
       if (!pinBtn) return;
-      var id = pinBtn.getAttribute('data-offline-pin');
-      selectSpecimen(id, false);
+      selectSpecimen(pinBtn.getAttribute('data-offline-pin'), false);
     });
   }
 
-  // ----- Actions sur les cartes d'observations -----
   observationsListEl.addEventListener('click', function (e) {
     var spotBtn = e.target.closest('[data-spot-id]');
     if (spotBtn) {
       var id = spotBtn.getAttribute('data-spot-id');
       if (!id) return;
       var idx = spottedIds.indexOf(id);
-      if (idx === -1) {
-        spottedIds.push(id);
-      } else {
-        spottedIds.splice(idx, 1);
-      }
+      if (idx === -1) spottedIds.push(id);
+      else spottedIds.splice(idx, 1);
       saveSpotted();
       updateSpottedCounter();
       refreshMapMarkers();
@@ -1284,13 +1132,10 @@ document.querySelectorAll('.wave-text').forEach(function (el) { initWave(el); })
       if (!focusId) return;
       selectSpecimen(focusId, true);
       var mapWrap = document.querySelector('.map-frame-wrap');
-      if (mapWrap) {
-        mapWrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      }
+      if (mapWrap) mapWrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
   });
 
-  // ----- Initialisation -----
   spottedIds = loadSpotted();
   updateSpottedCounter();
   updatePreviewAndReset();

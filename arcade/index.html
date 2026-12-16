@@ -104,10 +104,10 @@
   window.addEventListener('pointerdown', lockLandscape, { once: true });
   window.addEventListener('touchstart',  lockLandscape, { once: true });
 
-  // Bouton Jouer
+  // Bouton Jouer → redirection vers menu.html
   document.getElementById('btn-jouer').addEventListener('click', async () => {
     await lockLandscape();
-    // 👉 lance ton jeu ici (ex : window.location.href = "jeu.html")
+    window.location.href = "menu.html";
   });
 </script>
 </body>

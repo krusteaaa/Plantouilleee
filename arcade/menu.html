@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Menu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  html, body {
+    width:100%; height:100%;
+    overflow:hidden;
+    background:#000;
+  }
+
+  /* Scène : toujours visuellement en paysage */
+  #stage {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+  }
+
+  /* Si le téléphone est physiquement en portrait → on fait pivoter */
+  @media (orientation: portrait) {
+    #stage {
+      inset: auto;
+      width: 100vh;
+      height: 100vw;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%,-50%) rotate(90deg);
+      transform-origin: center;
+    }
+  }
+
+  /* Fond = photo/presentation.jpeg */
+  #fond {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 0;
+  }
+
+  /* ===== Menu : 3 boutons texte alignés à gauche, plus petits ===== */
+  #menu {
+    position: absolute;
+    top: 50%;
+    left: clamp(2rem, 6vw, 5rem);
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: clamp(0.8rem, 2.5vh, 1.8rem);
+    z-index: 10;
+  }
+
+  .btn-menu {
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-weight: 500;
+    font-size: clamp(1.4rem, 3.5vw, 2.4rem);
+    letter-spacing: 2px;
+    color: #fff;
+    text-shadow: 0 4px 30px rgba(0,0,0,.45);
+    transition: letter-spacing .35s ease, opacity .35s ease, transform .2s ease;
+    animation: breathe 3s ease-in-out infinite;
+  }
+  .btn-menu:hover  { letter-spacing: 6px; opacity: .85; }
+  .btn-menu:active { transform: scale(.97); }
+
+  @keyframes breathe {
+    0%,100% { opacity: 1;  text-shadow: 0 4px 30px rgba(0,0,0,.45); }
+    50%     { opacity: .8; text-shadow: 0 4px 40px rgba(0,0,0,.65); }
+  }
+</style>
+</head>
+<body>
+
+  <div id="stage">
+    <img id="fond" src="photo/presentation.jpeg" alt="">
+
+    <div id="menu">
+      <button class="btn-menu" data-href="jouer.html">Jouer</button>
+      <button class="btn-menu" data-href="option.html">Option</button>
+      <button class="btn-menu" data-href="credit.html">Crédit</button>
+    </div>
+  </div>
+
+<script>
+  let locked = false;
+
+  async function lockLandscape() {
+    if (locked) return;
+    locked = true;
+    const el = document.documentElement;
+    try { await el.requestFullscreen?.(); } catch(e){}
+    try { await screen.orientation?.lock?.('landscape'); } catch(e){}
+    try {
+      if (screen.lockOrientation)         screen.lockOrientation('landscape');
+      else if (screen.mozLockOrientation) screen.mozLockOrientation('landscape');
+      else if (screen.msLockOrientation)  screen.msLockOrientation('landscape');
+    } catch(e){}
+  }
+
+  window.addEventListener('pointerdown', lockLandscape, { once: true });
+  window.addEventListener('touchstart',  lockLandscape, { once: true });
+
+  document.querySelectorAll('.btn-menu').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      await lockLandscape();
+      window.location.href = btn.dataset.href;
+    });
+  });
+</script>
+</body>
+</html>

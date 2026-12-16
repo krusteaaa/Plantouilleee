@@ -4,6 +4,13 @@
 
 window.CONFIG = {
 
+  // ⭐ Facteur d'échelle des sprites
+  //   1.0  = comportement actuel (source = taille de rendu)
+  //   0.5  = source 2× plus grande que le rendu (Option B : plus de détail)
+  //   0.75 = source 1.33× plus grande
+  //   0.25 = source 4× plus grande (ultra détaillé)
+  SPRITE_SCALE: 0.5,
+
   IMAGES: {
     // --- Joueur : Dr-Cactus (8 images) ---
     'player_drcactus_down_0':   'assets/drcactus_down_0.png',
@@ -103,6 +110,9 @@ window.CONFIG = {
 
 // ==================== FALLBACKS ====================
 // Utilisés si une image n'est pas chargée (le jeu reste jouable).
+// ⚠️ Avec SPRITE_SCALE = 0.5, les fallbacks sont aussi réduits de moitié.
+// Les valeurs ci-dessous restent les tailles "affichées à l'écran" — le code
+// les utilise telles quelles (pas de multiplication par SPRITE_SCALE).
 
 window.SPRITE_FALLBACKS = {
   'player_drcactus_down_0':  { color: '#4a7c3a', shape: 'rect',    w: 20, h: 24 },

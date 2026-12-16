@@ -420,7 +420,6 @@
     img.src = AVATAR_DIR + fichier;
     img.alt = fichier;
     img.onerror = () => {
-      // Si l'image n'existe pas, on remplace par un placeholder
       div.innerHTML = '';
       div.classList.add('placeholder');
       div.textContent = '?';
@@ -456,7 +455,7 @@
   window.addEventListener('touchstart',  lockLandscape, { once: true });
 
   /* ============================================================
-     VALIDATION DU FORMULAIRE
+     VALIDATION DU FORMULAIRE → arbre.html
      ============================================================ */
   document.getElementById('form-perso').addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -473,7 +472,7 @@
     localStorage.setItem('personnage', JSON.stringify(perso));
     console.log('Personnage créé :', perso);
 
-    // 👉 window.location.href = "jeu.html";
+    window.location.href = "arbre.html";
   });
 </script>
 </body>

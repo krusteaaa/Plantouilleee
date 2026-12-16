@@ -16,16 +16,14 @@
     background:#000;
   }
 
-  /* ===== Scène : toujours visuellement en paysage ===== */
+  /* Scène : toujours visuellement en paysage */
   #stage {
     position: fixed;
     inset: 0;
     overflow: hidden;
   }
 
-  /* Si le téléphone est physiquement en portrait → on fait pivoter
-     la scène pour qu'elle reste en paysage (utile sur iOS où
-     orientation.lock n'existe pas). */
+  /* Si le téléphone est physiquement en portrait → on fait pivoter */
   @media (orientation: portrait) {
     #stage {
       inset: auto;
@@ -38,17 +36,17 @@
     }
   }
 
-  /* ===== Ton fond = photo/presentation.jpeg ===== */
-  #stage::before {
-    content: "";
+  /* Fond = photo/presentation.jpeg */
+  #fond {
     position: absolute;
     inset: 0;
-    background: url("photo/presentation.jpeg") center / cover no-repeat;
-    background-color: #000;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
     z-index: 0;
   }
 
-  /* ===== "Jouer" : écriture élégante, sans cadre, sans fond ===== */
+  /* "Jouer" : écriture élégante, sans cadre, sans fond */
   #btn-jouer {
     position: absolute;
     inset: 0;
@@ -82,6 +80,7 @@
 <body>
 
   <div id="stage">
+    <img id="fond" src="photo/presentation.jpeg" alt="">
     <button id="btn-jouer">Jouer</button>
   </div>
 
@@ -101,7 +100,7 @@
     } catch(e){}
   }
 
-  // Verrouillage au premier contact (n'importe où)
+  // Verrouillage paysage au premier contact
   window.addEventListener('pointerdown', lockLandscape, { once: true });
   window.addEventListener('touchstart',  lockLandscape, { once: true });
 

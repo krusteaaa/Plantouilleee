@@ -2,85 +2,144 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Cactuland — Présentation</title>
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Jouer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-
+  * { margin:0; padding:0; box-sizing:border-box; }
   html, body {
-    height: 100%;
-    background: #F4E4C1;
-    font-family: 'Trebuchet MS', sans-serif;
+    width:100%; height:100%; overflow:hidden;
+    background:#000;
+  }
+
+  /* ============ SCÈNE : contient tout, toujours en paysage ============ */
+  #stage {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
     overflow: hidden;
   }
 
-  body {
-    display: flex;
-    align-items: center;
-    justify-content: center;
+  /* Si l'appareil est physiquement en portrait ET que le lock OS a échoué,
+     on fait pivoter la scène pour qu'elle reste visuellement en paysage. */
+  @media (orientation: portrait) {
+    #stage {
+      width: 100vh;
+      height: 100vw;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(90deg);
+      transform-origin: center center;
+    }
   }
 
-  .presentation {
-    position: relative;
-    max-width: 900px;
-    width: 90%;
-    text-align: center;
-    opacity: 0;
-    animation: fadeIn 1.5s ease forwards;
-  }
-
-  @keyframes fadeIn {
-    from { opacity: 0; }
-    to   { opacity: 1; }
-  }
-
-  .presentation img {
-    width: 100%;
-    height: auto;
-    display: block;
-    border: 4px solid #2E4A32;
-    box-shadow: 8px 8px 0 #A85D3A;
-  }
-
-  .btn-entree {
+  /* Ton fond = presentation.html */
+  #fond {
     position: absolute;
-    left: 50%;
-    bottom: 12%;
-    transform: translateX(-50%);
-    padding: 16px 28px;
-    font-family: 'Press Start 2P', monospace;
-    font-size: 12px;
-    color: #F4E4C1;
-    background: #4A7C4E;
-    border: 4px solid #2E4A32;
-    box-shadow: 6px 6px 0 #2E4A32;
-    text-decoration: none;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: none;
+  }
+
+  /* "Jouer" : écriture élégante, sans cadre, sans fond */
+  #btn-jouer {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: fit-content;
+    height: fit-content;
+    background: none;
+    border: none;
+    padding: 0;
     cursor: pointer;
-    transition: transform 0.1s, box-shadow 0.1s;
-    opacity: 0;
-    animation: fadeIn 1s ease 1s forwards;
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-weight: 500;
+    font-size: clamp(2.8rem, 9vw, 6rem);
+    letter-spacing: 2px;
+    color: #fff;
+    text-shadow: 0 4px 30px rgba(0,0,0,.45);
+    transition: letter-spacing .35s ease, opacity .35s ease, transform .35s ease;
+    animation: breathe 3s ease-in-out infinite;
+    z-index: 10;
   }
+  #btn-jouer:hover  { letter-spacing: 8px; opacity: .85; }
+  #btn-jouer:active { transform: scale(.97); }
 
-  .btn-entree:hover {
-    transform: translate(-2px, -2px) translateX(-50%);
-    box-shadow: 8px 8px 0 #2E4A32;
-  }
-
-  .btn-entree:active {
-    transform: translate(2px, 2px) translateX(-50%);
-    box-shadow: 2px 2px 0 #2E4A32;
-  }
-
-  @media (max-width: 600px) {
-    .btn-entree { font-size: 10px; padding: 14px 22px; }
+  @keyframes breathe {
+    0%,100% { opacity:1;   text-shadow: 0 4px 30px rgba(0,0,0,.45); }
+    50%     { opacity:.8;  text-shadow: 0 4px 40px rgba(0,0,0,.65); }
   }
 </style>
 </head>
 <body>
-  <div class="presentation">
-    <img src="photo/presentation.jpeg" alt="Cactuland — Présentation du jeu">
-    <a href="menu.html" class="btn-entree">Entrée</a>
+
+  <div id="stage">
+    <iframe id="fond" src="presentation.html" allowfullscreen></iframe>
+    <button id="btn-jouer">Jouer</button>
   </div>
+
+<script>
+/* ============================================================
+   1) VERROUILLAGE PAYSAGE (au premier contact)
+   ------------------------------------------------------------
+   Le navigateur exige un geste utilisateur pour :
+   - passer en plein écran
+   - verrouiller l'orientation (screen.orientation.lock)
+   On le déclenche donc dès le PREMIER toucher/clic, où qu'il soit.
+   ============================================================ */
+let locked = false;
+
+async function lockLandscape() {
+  if (locked) return;
+  locked = true;
+
+  const el = document.documentElement;
+
+  // a) plein écran
+  try {
+    if (el.requestFullscreen)            await el.requestFullscreen();
+    else if (el.webkitRequestFullscreen) await el.webkitRequestFullscreen();
+    else if (el.msRequestFullscreen)     await el.msRequestFullscreen();
+  } catch (e) {}
+
+  // b) verrouillage orientation paysage
+  try {
+    if (screen.orientation && screen.orientation.lock) {
+      await screen.orientation.lock('landscape');
+    }
+  } catch (e) {}
+
+  // c) ancienne API (certains navigateurs Android)
+  try {
+    if (screen.lockOrientation) {
+      screen.lockOrientation('landscape');
+    } else if (screen.mozLockOrientation) {
+      screen.mozLockOrientation('landscape');
+    } else if (screen.msLockOrientation) {
+      screen.msLockOrientation('landscape');
+    }
+  } catch (e) {}
+}
+
+// Déclenché au premier geste utilisateur, peu importe où
+window.addEventListener('pointerdown', lockLandscape, { once: true });
+window.addEventListener('touchstart',  lockLandscape, { once: true });
+window.addEventListener('click',       lockLandscape, { once: true });
+
+/* ============================================================
+   2) BOUTON JOUER
+   ============================================================ */
+document.getElementById('btn-jouer').addEventListener('click', async () => {
+  await lockLandscape();
+  // 👉 ici tu lances ton jeu (ex : redirection)
+  // window.location.href = "jeu.html";
+});
+</script>
 </body>
 </html>

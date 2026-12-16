@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Création du personnage</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  :root {
+    --bg:        #0a0d1a;
+    --surface:   rgba(15, 18, 35, 0.62);
+    --border:    rgba(255, 255, 255, 0.10);
+    --border-2:  rgba(255, 255, 255, 0.18);
+    --text:      #eef1f8;
+    --muted:     #9aa3c2;
+    --accent-1:  #7dd3fc;
+    --accent-2:  #c4b5fd;
+    --accent-3:  #f9a8d4;
+  }
+
+  html, body {
+    width:100%; height:100%;
+    overflow:hidden;
+    background: var(--bg);
+    font-family: 'Inter', sans-serif;
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ===== Scène ===== */
+  #stage {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+  }
+
+  /* Si l'appareil est physiquement en portrait → on fait pivoter */
+  @media (orientation: portrait) {
+    #stage {
+      inset: auto;
+      width: 100vh;
+      height: 100vw;
+      top: 50%; left: 50%;
+      transform: translate(-50%,-50%) rotate(90deg);
+      transform-origin: center;
+    }
+  }
+
+  /* ===== Fond : ton image, légèrement floutée ===== */
+  #fond {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: blur(6px) brightness(.78);
+    transform: scale(1.05);
+    z-index: 0;
+  }
+
+  /* Vignette douce pour la lisibilité */
+  #stage::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at center,
+      rgba(0,0,0,0) 50%,
+      rgba(0,0,0,.4) 100%);
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  /* ===== Fenêtre ===== */
+  #fenetre {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: min(92%, 940px);
+    max-height: 90%;
+    overflow-y: auto;
+    padding: clamp(24px, 3.5vw, 44px) clamp(24px, 4vw, 56px);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 28px;
+    backdrop-filter: blur(24px) saturate(1.4);
+    -webkit-backdrop-filter: blur(24px) saturate(1.4);
+    box-shadow:
+      0 30px 80px rgba(0,0,0,.55),
+      inset 0 1px 0 rgba(255,255,255,.08),
+      0 0 80px rgba(196,181,253,.08);
+    z-index: 10;
+    animation: enter .7s cubic-bezier(.16,1,.3,1) both;
+  }
+  @keyframes enter {
+    from { opacity:0; transform: translate(-50%, -46%); }
+    to   { opacity:1; transform: translate(-50%, -50%); }
+  }
+
+  #fenetre::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 15%; right: 15%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent-2), transparent);
+    opacity: .7;
+  }
+
+  /* Titre */
+  #fenetre h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-weight: 500;
+    font-size: clamp(1.9rem, 3.6vw, 2.8rem);
+    letter-spacing: 1px;
+    text-align: center;
+    margin-bottom: clamp(6px, 1vh, 10px);
+  }
+  #fenetre h1 em {
+    background: linear-gradient(135deg, var(--accent-1) 0%, var(--accent-2) 50%, var(--accent-3) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    padding: 0 4px;
+  }
+  .sous-titre {
+    text-align: center;
+    font-size: .78rem;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: clamp(20px, 3.5vh, 32px);
+  }
+
+  /* ===== Grille de champs ===== */
+  .grille {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px 28px;
+  }
+  .full { grid-column: 1 / -1; }
+
+  .champ label,
+  .section-label {
+    display: block;
+    font-size: .72rem;
+    letter-spacing: 2.2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+    font-weight: 500;
+  }
+
+  input[type="text"],
+  input[type="date"],
+  textarea {
+    width: 100%;
+    padding: 12px 2px 10px 2px;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.15rem;
+    font-weight: 500;
+    color: var(--text);
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid var(--border-2);
+    outline: none;
+    transition: border-color .3s ease;
+  }
+  input[type="text"]::placeholder,
+  textarea::placeholder {
+    color: rgba(154,163,194,.55);
+    font-style: italic;
+  }
+  input:focus,
+  textarea:focus {
+    border-bottom-color: var(--accent-2);
+  }
+  input[type="date"] {
+    color-scheme: dark;
+  }
+  textarea {
+    resize: vertical;
+    min-height: 80px;
+    line-height: 1.4;
+    padding-top: 10px;
+  }
+
+  /* ===== Sexe : pilules ===== */
+  .sexe { display: flex; gap: 10px; }
+  .sexe label {
+    flex: 1;
+    padding: 11px 0;
+    text-align: center;
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 1.05rem;
+    font-weight: 500;
+    color: var(--muted);
+    background: rgba(255,255,255,.03);
+    border: 1px solid var(--border-2);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all .25s ease;
+    letter-spacing: .5px;
+  }
+  .sexe input { display: none; }
+  .sexe label:hover { color: var(--text); border-color: rgba(255,255,255,.35); }
+  .sexe label:has(input:checked) {
+    color: #0a0d1a;
+    background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+    border-color: transparent;
+    box-shadow: 0 6px 20px rgba(196,181,253,.35);
+  }
+
+  /* ===== Avatars ===== */
+  .avatars {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+    gap: 12px;
+  }
+  .avatar {
+    position: relative;
+    aspect-ratio: 1;
+    border-radius: 16px;
+    overflow: hidden;
+    background: rgba(255,255,255,.05);
+    border: 1.5px solid var(--border);
+    cursor: pointer;
+    transition: all .28s cubic-bezier(.16,1,.3,1);
+  }
+  .avatar img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform .4s ease;
+  }
+  .avatar:hover {
+    border-color: rgba(255,255,255,.4);
+    transform: translateY(-3px);
+  }
+  .avatar:hover img { transform: scale(1.06); }
+  .avatar.selected {
+    border-color: var(--accent-2);
+    box-shadow:
+      0 0 0 3px rgba(196,181,253,.22),
+      0 8px 24px rgba(196,181,253,.35);
+  }
+  .avatar.selected img { transform: scale(1.02); }
+  .avatar.selected::after {
+    content: "";
+    position: absolute;
+    top: 6px; right: 6px;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+    box-shadow: 0 2px 8px rgba(0,0,0,.4);
+  }
+  .avatar.selected::before {
+    content: "✓";
+    position: absolute;
+    top: 6px; right: 6px;
+    width: 22px; height: 22px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: .75rem;
+    font-weight: 700;
+    color: #0a0d1a;
+    z-index: 2;
+  }
+  .avatar.placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+    font-size: .7rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* ===== Bouton Valider ===== */
+  .actions {
+    margin-top: clamp(22px, 3.5vh, 32px);
+    display: flex;
+    justify-content: center;
+  }
+  #btn-valider {
+    padding: 14px 60px;
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 1.25rem;
+    letter-spacing: 2px;
+    color: #0a0d1a;
+    background: linear-gradient(135deg, var(--accent-1) 0%, var(--accent-2) 100%);
+    border: none;
+    border-radius: 999px;
+    cursor: pointer;
+    box-shadow:
+      0 10px 30px rgba(196,181,253,.4),
+      inset 0 1px 0 rgba(255,255,255,.5);
+    transition: transform .2s ease, box-shadow .3s ease;
+  }
+  #btn-valider:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      0 14px 38px rgba(196,181,253,.55),
+      inset 0 1px 0 rgba(255,255,255,.5);
+  }
+  #btn-valider:active { transform: translateY(0) scale(.98); }
+
+  /* ===== Scrollbar ===== */
+  #fenetre::-webkit-scrollbar { width: 6px; }
+  #fenetre::-webkit-scrollbar-track { background: transparent; }
+  #fenetre::-webkit-scrollbar-thumb {
+    background: rgba(255,255,255,.18);
+    border-radius: 3px;
+  }
+  #fenetre::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,.32); }
+
+  /* ===== Écrans courts (paysage mobile) ===== */
+  @media (max-height: 480px) {
+    #fenetre { padding: 18px 28px; border-radius: 20px; }
+    #fenetre h1 { font-size: 1.5rem; }
+    .sous-titre { margin-bottom: 14px; font-size: .68rem; }
+    .grille { gap: 14px 20px; }
+    .champ label, .section-label { margin-bottom: 6px; font-size: .65rem; }
+    input[type="text"], input[type="date"], textarea { font-size: 1rem; padding: 8px 2px 6px; }
+    textarea { min-height: 56px; }
+    .avatars { grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 8px; }
+    .avatar.selected::before,
+    .avatar.selected::after { width: 18px; height: 18px; font-size: .65rem; top: 4px; right: 4px; }
+    .sexe label { padding: 8px 0; font-size: .95rem; }
+    #btn-valider { padding: 10px 44px; font-size: 1.05rem; }
+  }
+</style>
+</head>
+<body>
+
+  <div id="stage">
+    <img id="fond" src="photo/presentation.jpeg" alt="">
+
+    <div id="fenetre">
+      <h1>Création <em>du personnage</em></h1>
+      <p class="sous-titre">Donne vie à ton héros</p>
+
+      <form id="form-perso">
+        <div class="grille">
+
+          <!-- Sexe -->
+          <div class="champ">
+            <label>Sexe</label>
+            <div class="sexe">
+              <label><input type="radio" name="sexe" value="F" checked> Femme</label>
+              <label><input type="radio" name="sexe" value="H"> Homme</label>
+              <label><input type="radio" name="sexe" value="A"> Autre</label>
+            </div>
+          </div>
+
+          <!-- Nom -->
+          <div class="champ">
+            <label for="nom">Nom</label>
+            <input type="text" id="nom" name="nom" placeholder="Ton nom…" maxlength="30" required>
+          </div>
+
+          <!-- Date de naissance -->
+          <div class="champ">
+            <label for="naissance">Date de naissance</label>
+            <input type="date" id="naissance" name="naissance" required>
+          </div>
+
+          <!-- Présentation -->
+          <div class="champ full">
+            <label for="presentation">Présentation</label>
+            <textarea id="presentation" name="presentation" placeholder="Quelques mots sur toi…" maxlength="300"></textarea>
+          </div>
+
+          <!-- Avatars -->
+          <div class="full">
+            <label class="section-label">Avatar</label>
+            <div class="avatars" id="avatars"></div>
+          </div>
+
+        </div>
+
+        <div class="actions">
+          <button type="submit" id="btn-valider">Valider</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+<script>
+  /* ============================================================
+     AVATARS — ajoute tes PNG ici (ils doivent être dans photo/)
+     ============================================================ */
+  const AVATARS = [
+    "perso1.png",
+    "perso2.png",
+    "perso3.png",
+    "perso4.png",
+    "perso5.png",
+    "perso6.png"
+  ];
+  const AVATAR_DIR = "photo/";
+
+  /* ============================================================
+     GÉNÉRATION DE LA GRILLE
+     ============================================================ */
+  const avatarsEl = document.getElementById('avatars');
+  let avatarChoisi = null;
+
+  AVATARS.forEach((fichier) => {
+    const div = document.createElement('div');
+    div.className = 'avatar';
+    div.dataset.fichier = fichier;
+
+    const img = new Image();
+    img.src = AVATAR_DIR + fichier;
+    img.alt = fichier;
+    img.onerror = () => {
+      // Si l'image n'existe pas, on remplace par un placeholder
+      div.innerHTML = '';
+      div.classList.add('placeholder');
+      div.textContent = '?';
+    };
+    div.appendChild(img);
+
+    div.addEventListener('click', () => {
+      document.querySelectorAll('.avatar').forEach(a => a.classList.remove('selected'));
+      div.classList.add('selected');
+      avatarChoisi = fichier;
+    });
+
+    avatarsEl.appendChild(div);
+  });
+
+  /* ============================================================
+     PLEIN ÉCRAN + PAYSAGE
+     ============================================================ */
+  let locked = false;
+  async function lockLandscape() {
+    if (locked) return;
+    locked = true;
+    const el = document.documentElement;
+    try { await el.requestFullscreen?.(); } catch(e){}
+    try { await screen.orientation?.lock?.('landscape'); } catch(e){}
+    try {
+      if (screen.lockOrientation)         screen.lockOrientation('landscape');
+      else if (screen.mozLockOrientation) screen.mozLockOrientation('landscape');
+      else if (screen.msLockOrientation)  screen.msLockOrientation('landscape');
+    } catch(e){}
+  }
+  window.addEventListener('pointerdown', lockLandscape, { once: true });
+  window.addEventListener('touchstart',  lockLandscape, { once: true });
+
+  /* ============================================================
+     VALIDATION DU FORMULAIRE
+     ============================================================ */
+  document.getElementById('form-perso').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    await lockLandscape();
+
+    const perso = {
+      sexe: document.querySelector('input[name="sexe"]:checked')?.value || null,
+      nom: document.getElementById('nom').value.trim(),
+      naissance: document.getElementById('naissance').value,
+      presentation: document.getElementById('presentation').value.trim(),
+      avatar: avatarChoisi
+    };
+
+    localStorage.setItem('personnage', JSON.stringify(perso));
+    console.log('Personnage créé :', perso);
+
+    // 👉 window.location.href = "jeu.html";
+  });
+</script>
+</body>
+</html>

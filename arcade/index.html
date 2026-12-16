@@ -38,12 +38,12 @@
     }
   }
 
-  /* ===== Ton fond = photo/présentation.jpeg ===== */
+  /* ===== Ton fond = photo/presentation.jpeg ===== */
   #stage::before {
     content: "";
     position: absolute;
     inset: 0;
-    background: url("photo/présentation.jpeg") center / cover no-repeat;
+    background: url("photo/presentation.jpeg") center / cover no-repeat;
     background-color: #000;
     z-index: 0;
   }
@@ -95,7 +95,7 @@
     try { await el.requestFullscreen?.(); } catch(e){}
     try { await screen.orientation?.lock?.('landscape'); } catch(e){}
     try {
-      if (screen.lockOrientation)      screen.lockOrientation('landscape');
+      if (screen.lockOrientation)         screen.lockOrientation('landscape');
       else if (screen.mozLockOrientation) screen.mozLockOrientation('landscape');
       else if (screen.msLockOrientation)  screen.msLockOrientation('landscape');
     } catch(e){}

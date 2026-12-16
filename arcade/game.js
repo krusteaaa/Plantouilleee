@@ -24,7 +24,7 @@
 
   // ==================== ÉTAT GLOBAL ====================
   let viewW = 480, viewH = 270;
-  let state = 'menu'; // 'menu' | 'playing' | 'paused' | 'gameover' | 'victory'
+  let state = 'menu';
   let gameTime = 0;
   let kills = 0;
   let screenShake = 0;
@@ -45,6 +45,11 @@
   let boss = null;
   let nextBossTime = CFG.BOSS_INTERVAL;
   let spawnTimer = 0;
+
+  // ==================== ÉCHELLE DES SPRITES ====================
+  // Récupéré depuis config.js. Multiplie la taille des images (source).
+  // 0.5 → source 2× plus grande que la taille affichée à l'écran.
+  const SRC_SCALE = (CFG.SPRITE_SCALE || 1);
 
   // ==================== AUDIO ====================
   let audioCtx = null;
@@ -372,7 +377,6 @@
     camera.x += (player.x - camera.x) * Math.min(1, dt * CFG.CAMERA.followLerp);
     camera.y += (player.y - camera.y) * Math.min(1, dt * CFG.CAMERA.followLerp);
 
-    // Armes
     for (const w of player.weapons) {
       w.timer -= dt;
       if (w.timer <= 0) {
@@ -387,7 +391,6 @@
     }
     updateAura(dt);
 
-    // Projectiles
     for (let i = projectiles.length - 1; i >= 0; i--) {
       const p = projectiles[i];
       p.life -= dt;
@@ -415,7 +418,6 @@
       }
     }
 
-    // Ennemis
     for (let i = enemies.length - 1; i >= 0; i--) {
       const e = enemies[i];
       e.animTime += dt;
@@ -437,7 +439,6 @@
     if (player.iframe > 0) player.iframe = Math.max(0, player.iframe - dt);
     if (player.passives.regen > 0) player.hp = Math.min(player.maxHp, player.hp + player.passives.regen * 0.5 * dt);
 
-    // Pickups
     const magnet = getMagnetRange();
     for (let i = pickups.length - 1; i >= 0; i--) {
       const pk = pickups[i];
@@ -466,7 +467,6 @@
       }
     }
 
-    // Spawns
     spawnTimer -= dt;
     const spawnRate = Math.max(CFG.SPAWN.minRate, CFG.SPAWN.baseRate - gameTime / CFG.SPAWN.rateRampDuration);
     if (spawnTimer <= 0) {
@@ -480,7 +480,6 @@
       screenShake = 10;
     }
 
-    // Particules
     for (let i = particles.length - 1; i >= 0; i--) {
       const pt = particles[i];
       pt.life -= dt;
@@ -549,6 +548,7 @@
     }
   }
 
+  // ============ PATCH 4 : DÉCORS — applique SRC_SCALE ============
   function drawDecor(left, right, top, bottom) {
     const grid = CFG.WORLD.decorGridSize;
     const sx = Math.floor((left - grid) / grid) * grid;
@@ -567,13 +567,15 @@
         const key = decoTypes[typeIdx];
         const spr = getSprite(key);
         if (!spr) continue;
-        const w = spr.img ? spr.img.width : (spr.fallback ? spr.fallback.w : 8);
-        const hh = spr.img ? spr.img.height : (spr.fallback ? spr.fallback.h : 8);
+        // ⭐ Multiplié par SRC_SCALE → décor 2× plus grand en source mais même taille à l'écran
+        const w = spr.img ? spr.img.width * SRC_SCALE : (spr.fallback ? spr.fallback.w : 8);
+        const hh = spr.img ? spr.img.height * SRC_SCALE : (spr.fallback ? spr.fallback.h : 8);
         drawSprite(spr, Math.round(x - w / 2), Math.round(y - hh / 2), w, hh);
       }
     }
   }
 
+  // ============ PATCH 3 : PICKUPS — applique SRC_SCALE ============
   function drawPickups() {
     for (const pk of pickups) {
       const pulse = 0.85 + 0.15 * Math.sin(pk.age * 5);
@@ -582,12 +584,14 @@
       ctx.beginPath(); ctx.arc(pk.x, pk.y, pk.size * 1.8 * pulse, 0, Math.PI * 2); ctx.fill();
       ctx.globalAlpha = 1;
       const spr = getSprite(pk.key);
-      const w = spr && spr.img ? spr.img.width : pk.size * 2;
-      const h = spr && spr.img ? spr.img.height : pk.size * 2;
+      // ⭐ Multiplié par SRC_SCALE
+      const w = spr && spr.img ? spr.img.width * SRC_SCALE : pk.size * 2;
+      const h = spr && spr.img ? spr.img.height * SRC_SCALE : pk.size * 2;
       drawSprite(spr, pk.x - w / 2, pk.y - h / 2, w, h);
     }
   }
 
+  // ============ PATCH 2 : ENNEMIS — applique SRC_SCALE ============
   function drawEnemies(t) {
     const left = camera.x - viewW / 2 - 30, right = camera.x + viewW / 2 + 30;
     const top = camera.y - viewH / 2 - 30, bottom = camera.y + viewH / 2 + 30;
@@ -598,8 +602,9 @@
       const frame = Math.floor(e.animTime * 5) % 2;
       const key = `enemy_${e.type}_${frame}`;
       const spr = getSprite(key);
-      const w = spr && spr.img ? spr.img.width : (spr && spr.fallback ? spr.fallback.w : e.size * 2);
-      const h = spr && spr.img ? spr.img.height : (spr && spr.fallback ? spr.fallback.h : e.size * 2);
+      // ⭐ Multiplié par SRC_SCALE
+      const w = spr && spr.img ? spr.img.width * SRC_SCALE : (spr && spr.fallback ? spr.fallback.w : e.size * 2);
+      const h = spr && spr.img ? spr.img.height * SRC_SCALE : (spr && spr.fallback ? spr.fallback.h : e.size * 2);
       if (e.flashTimer > 0) {
         ctx.save();
         ctx.globalAlpha = 0.9;
@@ -612,6 +617,7 @@
     }
   }
 
+  // ============ PATCH 1 : JOUEUR — applique SRC_SCALE ============
   function drawPlayer(t) {
     if (!player) return;
     ctx.fillStyle = 'rgba(0,0,0,0.45)';
@@ -630,8 +636,9 @@
 
     const frame = player.walkTime > 0 ? Math.floor(player.walkTime * 10) % 2 : 0;
     const spr = getPlayerSprite(player.character, player.facing, frame);
-    const w = spr && spr.img ? spr.img.width : 20;
-    const h = spr && spr.img ? spr.img.height : 24;
+    // ⭐ Multiplié par SRC_SCALE
+    const w = spr && spr.img ? spr.img.width * SRC_SCALE : 20;
+    const h = spr && spr.img ? spr.img.height * SRC_SCALE : 24;
     const bob = player.walkTime > 0 ? Math.round(Math.sin(player.walkTime * 15)) : 0;
     drawSprite(spr, Math.round(player.x - w / 2), Math.round(player.y - h / 2 + bob), w, h);
   }
@@ -825,7 +832,6 @@
     keys[e.code] = true;
     if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
 
-    // Échap = ouvrir/fermer l'arbre de talents
     if (e.code === 'Escape') {
       e.preventDefault();
       if (state === 'playing') {
@@ -888,7 +894,6 @@
     state = 'menu';
   });
 
-  // Bouton HUD talents
   const talentBtn = document.getElementById('hud-talent-btn');
   if (talentBtn) {
     talentBtn.addEventListener('click', function () {
@@ -899,7 +904,6 @@
     });
   }
 
-  // Init de l'UI des talents
   TalentsUI.init({
     getPlayer: function () { return player; },
     getTalentPoints: function () { return talentPoints; },

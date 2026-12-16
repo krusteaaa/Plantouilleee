@@ -17,6 +17,8 @@
     --accent-1: #7dd3fc;
     --accent-2: #c4b5fd;
     --accent-3: #f9a8d4;
+    --leaf-1: #86efac;
+    --leaf-2: #4ade80;
   }
 
   html, body {
@@ -29,7 +31,6 @@
     user-select: none;
   }
 
-  /* ===== Scène ===== */
   #stage { position:fixed; inset:0; overflow:hidden; }
 
   @media (orientation: portrait) {
@@ -75,15 +76,15 @@
 
   /* Liens */
   .lien {
-    stroke: rgba(255,255,255,.14);
+    stroke: rgba(134,239,172,.18);
     stroke-width: 1.8;
     fill: none;
     transition: all .3s ease;
   }
   .lien.active {
-    stroke: rgba(196,181,253,.75);
-    stroke-width: 2.4;
-    filter: drop-shadow(0 0 5px rgba(196,181,253,.6));
+    stroke: rgba(134,239,172,.85);
+    stroke-width: 2.6;
+    filter: drop-shadow(0 0 6px rgba(134,239,172,.7));
   }
 
   /* Noeuds */
@@ -104,28 +105,28 @@
     pointer-events: none;
   }
   .noeud text.icon {
-    font-size: 20px;
+    font-size: 22px;
     text-anchor: middle;
     pointer-events: none;
   }
 
   .noeud.unlocked circle {
     fill: url(#gradUnlocked);
-    stroke: rgba(255,255,255,.7);
+    stroke: rgba(255,255,255,.75);
     stroke-width: 2;
-    filter: drop-shadow(0 0 14px rgba(196,181,253,.85));
+    filter: drop-shadow(0 0 14px rgba(134,239,172,.85));
   }
   .noeud.unlocked text.label { fill: #0a0d1a; font-weight: 600; }
 
   .noeud.available circle {
-    fill: rgba(125,211,252,.15);
-    stroke: rgba(125,211,252,.85);
+    fill: rgba(134,239,172,.18);
+    stroke: rgba(134,239,172,.9);
     stroke-width: 2;
     animation: pulse 2.4s ease-in-out infinite;
   }
   .noeud.available:hover circle {
-    fill: rgba(125,211,252,.3);
-    stroke: #7dd3fc;
+    fill: rgba(134,239,172,.35);
+    stroke: var(--leaf-1);
   }
 
   .noeud.locked circle {
@@ -138,7 +139,7 @@
   .noeud.locked text.icon { opacity: .5; }
 
   @keyframes pulse {
-    0%, 100% { stroke-opacity: .85; }
+    0%, 100% { stroke-opacity: .9; }
     50%      { stroke-opacity: .35; }
   }
 
@@ -175,23 +176,54 @@
     transform: translateY(-1px);
   }
 
+  /* ===== Bouton OK ===== */
+  #btn-ok {
+    position: absolute;
+    bottom: clamp(14px, 2vw, 24px);
+    right: clamp(14px, 2vw, 24px);
+    padding: 12px 44px;
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-weight: 500;
+    font-size: clamp(1.15rem, 1.8vw, 1.4rem);
+    letter-spacing: 2px;
+    color: #0a0d1a;
+    background: linear-gradient(135deg, var(--leaf-1) 0%, var(--leaf-2) 100%);
+    border: none;
+    border-radius: 999px;
+    cursor: pointer;
+    box-shadow:
+      0 10px 30px rgba(134,239,172,.45),
+      inset 0 1px 0 rgba(255,255,255,.5);
+    transition: transform .2s ease, box-shadow .3s ease;
+    z-index: 20;
+  }
+  #btn-ok:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      0 14px 38px rgba(134,239,172,.6),
+      inset 0 1px 0 rgba(255,255,255,.5);
+  }
+  #btn-ok:active { transform: translateY(0) scale(.98); }
+
   /* ===== Info card ===== */
   #info {
     position: absolute;
-    bottom: clamp(14px, 2vw, 24px);
+    bottom: clamp(80px, 10vh, 110px);
     left: 50%;
     transform: translateX(-50%) translateY(20px);
     min-width: 280px;
     max-width: min(90%, 440px);
-    padding: 18px 26px;
-    background: rgba(15,18,35,.75);
-    border: 1px solid rgba(255,255,255,.15);
+    padding: 16px 26px;
+    background: rgba(15,18,35,.78);
+    border: 1px solid rgba(134,239,172,.25);
     border-radius: 20px;
     backdrop-filter: blur(24px);
     -webkit-backdrop-filter: blur(24px);
     box-shadow:
       0 20px 60px rgba(0,0,0,.5),
-      inset 0 1px 0 rgba(255,255,255,.08);
+      inset 0 1px 0 rgba(255,255,255,.08),
+      0 0 40px rgba(134,239,172,.12);
     opacity: 0;
     pointer-events: none;
     transition: all .3s cubic-bezier(.16,1,.3,1);
@@ -207,25 +239,25 @@
     font-family: 'Cormorant Garamond', serif;
     font-style: italic;
     font-weight: 500;
-    font-size: 1.6rem;
+    font-size: 1.5rem;
     margin-bottom: 4px;
   }
   #info .state {
     font-size: .68rem;
     letter-spacing: 2px;
     text-transform: uppercase;
-    margin-bottom: 10px;
+    margin-bottom: 8px;
   }
   #info .state.unlocked  { color: #86efac; }
   #info .state.available { color: var(--accent-1); }
   #info .state.locked    { color: var(--muted); }
   #info p.desc {
-    font-size: .9rem;
+    font-size: .88rem;
     color: #cbd5e1;
     line-height: 1.5;
   }
 
-  /* ===== Hint pan ===== */
+  /* ===== Hint ===== */
   #hint {
     position: absolute;
     top: clamp(14px, 2vw, 24px);
@@ -237,14 +269,16 @@
     z-index: 20;
     pointer-events: none;
     opacity: .65;
+    text-align: right;
+    line-height: 1.5;
   }
 
-  /* ===== Écrans courts ===== */
   @media (max-height: 480px) {
-    #info { padding: 12px 20px; min-width: 240px; }
-    #info h2 { font-size: 1.3rem; }
-    #info p.desc { font-size: .8rem; }
+    #info { padding: 12px 20px; min-width: 240px; bottom: 70px; }
+    #info h2 { font-size: 1.25rem; }
+    #info p.desc { font-size: .78rem; }
     #retour { padding: 8px 18px; font-size: .95rem; }
+    #btn-ok { padding: 10px 34px; font-size: 1.1rem; }
     #hint { font-size: .6rem; }
   }
 </style>
@@ -257,9 +291,9 @@
     <svg id="arbre" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid meet">
       <defs>
         <linearGradient id="gradUnlocked" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%"   stop-color="#7dd3fc"/>
-          <stop offset="50%"  stop-color="#c4b5fd"/>
-          <stop offset="100%" stop-color="#f9a8d4"/>
+          <stop offset="0%"   stop-color="#86efac"/>
+          <stop offset="50%"  stop-color="#7dd3fc"/>
+          <stop offset="100%" stop-color="#c4b5fd"/>
         </linearGradient>
       </defs>
       <g id="pan">
@@ -269,31 +303,32 @@
     </svg>
 
     <button id="retour">Retour</button>
-    <div id="hint">Glisse pour explorer</div>
+    <div id="hint">Glisse pour explorer<br>Molette / pince pour zoomer</div>
     <div id="info"></div>
+    <button id="btn-ok">OK</button>
   </div>
 
 <script>
   /* ============================================================
-     DONNÉES DE L'ARBRE
+     ARBRE DES TALENTS — THÈME JARDINAGE & COLLECTION DE PLANTES
      ============================================================ */
   const NODES = [
-    { id:'root', x:600, y:560, r:48, label:'Éveil', icon:'✦', state:'unlocked', branch:'root', desc:"Le point de départ de ta légende." },
+    { id:'root', x:600, y:560, r:52, label:'Graine', icon:'🌱', state:'unlocked', branch:'root', desc:"Tout commence par une graine. Ta légende végétale débute ici." },
 
-    // Force (gauche)
-    { id:'f1', x:450, y:420, r:38, label:'Puissance', icon:'⚔', state:'available', branch:'force', parent:'root', desc:"Augmente la force brute de 10%." },
-    { id:'f2', x:320, y:300, r:38, label:'Colosse',   icon:'🛡', state:'locked',    branch:'force', parent:'f1',   desc:"Réduit les dégâts subis de 15%." },
-    { id:'f3', x:420, y:180, r:38, label:'Fureur',    icon:'🔥', state:'locked',    branch:'force', parent:'f2',   desc:"Débloque les attaques critiques." },
+    // Branche Botanique (gauche)
+    { id:'b1', x:440, y:430, r:40, label:'Botanique',  icon:'🌿', state:'available', branch:'botanique', parent:'root', desc:"Identifie plus facilement les plantes rares." },
+    { id:'b2', x:290, y:310, r:40, label:'Herbier',    icon:'📖', state:'locked',    branch:'botanique', parent:'b1',   desc:"Les plantes découvertes rapportent plus de graines." },
+    { id:'b3', x:400, y:180, r:40, label:'Pollinisation', icon:'🐝', state:'locked',  branch:'botanique', parent:'b2',   desc:"Les fleurs produisent des graines deux fois plus vite." },
 
-    // Agilité (haut)
-    { id:'a1', x:600, y:420, r:38, label:'Vivacité',  icon:'🌪', state:'available', branch:'agilite', parent:'root', desc:"Augmente la vitesse de 10%." },
-    { id:'a2', x:600, y:290, r:38, label:'Ombre',     icon:'👤', state:'locked',    branch:'agilite', parent:'a1',   desc:"Esquive automatiquement certaines attaques." },
-    { id:'a3', x:600, y:160, r:38, label:'Reflexe',   icon:'⚡', state:'locked',    branch:'agilite', parent:'a2',   desc:"Double les attaques rapides." },
+    // Branche Culture (haut)
+    { id:'c1', x:600, y:420, r:40, label:'Culture',    icon:'🌻', state:'available', branch:'culture', parent:'root', desc:"Les plantes poussent 10% plus vite." },
+    { id:'c2', x:600, y:290, r:40, label:'Serre',      icon:'🏡', state:'locked',    branch:'culture', parent:'c1',   desc:"Débloque une serre pour cultiver hors saison." },
+    { id:'c3', x:600, y:160, r:40, label:'Floraison',  icon:'🌸', state:'locked',    branch:'culture', parent:'c2',   desc:"Les plantes fleurissent plus tôt et davantage." },
 
-    // Esprit (droite)
-    { id:'e1', x:750, y:420, r:38, label:'Lucidité',  icon:'✦', state:'available', branch:'esprit', parent:'root', desc:"Augmente les points de magie." },
-    { id:'e2', x:880, y:300, r:38, label:'Arcane',    icon:'🔮', state:'locked',    branch:'esprit', parent:'e1',   desc:"Débloque les sorts puissants." },
-    { id:'e3', x:780, y:180, r:38, label:'Sagesse',   icon:'📖', state:'locked',    branch:'esprit', parent:'e2',   desc:"Réduit le coût des sorts de 20%." },
+    // Branche Alchimie (droite)
+    { id:'a1', x:760, y:430, r:40, label:'Alchimie',   icon:'⚗', state:'available', branch:'alchimie', parent:'root', desc:"Transforme les plantes en élixirs." },
+    { id:'a2', x:910, y:310, r:40, label:'Extrait',    icon:'🧪', state:'locked',    branch:'alchimie', parent:'a1',   desc:"Obtiens davantage d'élixirs par plante." },
+    { id:'a3', x:800, y:180, r:40, label:'Mutations',  icon:'🧬', state:'locked',    branch:'alchimie', parent:'a2',   desc:"Débloque les plantes mutantes et rares." },
   ];
 
   /* ============================================================
@@ -305,7 +340,7 @@
   const nodeById = {};
   NODES.forEach(n => nodeById[n.id] = n);
 
-  let moved = false;   // true si l'utilisateur a glissé (évite de cliquer)
+  let moved = false;
 
   // Lignes
   NODES.forEach(n => {
@@ -336,7 +371,7 @@
 
     const icon = document.createElementNS(SVG_NS, 'text');
     icon.setAttribute('x', n.x);
-    icon.setAttribute('y', n.y - n.r * 0.1);
+    icon.setAttribute('y', n.y - n.r * 0.12);
     icon.setAttribute('class', 'icon');
     icon.setAttribute('dominant-baseline', 'middle');
     icon.textContent = n.icon;
@@ -344,7 +379,7 @@
 
     const label = document.createElementNS(SVG_NS, 'text');
     label.setAttribute('x', n.x);
-    label.setAttribute('y', n.y + n.r * 0.68);
+    label.setAttribute('y', n.y + n.r * 0.7);
     label.setAttribute('class', 'label');
     label.setAttribute('dominant-baseline', 'middle');
     label.textContent = n.label;
@@ -353,7 +388,7 @@
     noeudsEl.appendChild(g);
 
     g.addEventListener('click', (e) => {
-      if (moved) return;         // c'était un glissement
+      if (moved) return;
       e.stopPropagation();
       selectNode(n);
     });
@@ -378,7 +413,6 @@
     infoEl.classList.add('active');
   }
 
-  // Clic dans le vide → fermer
   document.getElementById('arbre').addEventListener('click', () => {
     if (moved) return;
     infoEl.classList.remove('active');
@@ -386,65 +420,131 @@
   });
 
   /* ============================================================
-     PAN (glisser-déplacer)
+     PAN + ZOOM
      ============================================================ */
   const arbreEl = document.getElementById('arbre');
   const panEl   = document.getElementById('pan');
-  let panX = 0, panY = 0;
-  let startX = 0, startY = 0;
-  let dragStart = null;
+
+  let panX = 0, panY = 0;      // translation en px
+  let scale = 1;               // niveau de zoom
+  const MIN_SCALE = 0.5;
+  const MAX_SCALE = 3;
+
+  // Pour le drag
   let dragging  = false;
+  let startX = 0, startY = 0;
+  let dragStartX = 0, dragStartY = 0;
 
-  function applyPan() {
-    panEl.style.transform = `translate(${panX}px, ${panY}px)`;
+  // Pour le pinch (2 doigts)
+  const pointers = new Map();
+  let pinchStartDist = 0;
+  let pinchStartScale = 1;
+  let pinchMidX = 0, pinchMidY = 0;
+
+  function applyTransform() {
+    panEl.setAttribute('transform',
+      `translate(${panX}, ${panY}) scale(${scale})`
+    );
+    // On translate vers le centre du point de vue pour que le zoom soit centré
+    panEl.style.transformOrigin = 'center';
   }
 
-  function clampPan() {
-    panX = Math.max(-450, Math.min(450, panX));
-    panY = Math.max(-280, Math.min(280, panY));
-  }
-
+  // --- Pointer events : drag 1 doigt + pinch 2 doigts ---
   arbreEl.addEventListener('pointerdown', (e) => {
-    dragging  = true;
-    moved     = false;
-    startX    = e.clientX;
-    startY    = e.clientY;
-    dragStart = { x: panX, y: panY };
-    arbreEl.classList.add('dragging');
     arbreEl.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (pointers.size === 1) {
+      dragging  = true;
+      moved     = false;
+      startX    = e.clientX;
+      startY    = e.clientY;
+      dragStartX = panX;
+      dragStartY = panY;
+      arbreEl.classList.add('dragging');
+    } else if (pointers.size === 2) {
+      // Début du pinch
+      dragging = false;
+      const [p1, p2] = [...pointers.values()];
+      pinchStartDist  = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+      pinchStartScale = scale;
+      pinchMidX = (p1.x + p2.x) / 2;
+      pinchMidY = (p1.y + p2.y) / 2;
+    }
   });
 
   arbreEl.addEventListener('pointermove', (e) => {
-    if (!dragging) return;
-    const dx = e.clientX - startX;
-    const dy = e.clientY - startY;
-    if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
-    panX = dragStart.x + dx;
-    panY = dragStart.y + dy;
-    clampPan();
-    applyPan();
+    if (!pointers.has(e.pointerId)) return;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (pointers.size === 1 && dragging) {
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
+      panX = dragStartX + dx;
+      panY = dragStartY + dy;
+      clampPan();
+      applyTransform();
+    } else if (pointers.size === 2) {
+      const [p1, p2] = [...pointers.values()];
+      const dist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+      if (pinchStartDist > 0) {
+        const ratio = dist / pinchStartDist;
+        scale = Math.max(MIN_SCALE, Math.min(MAX_SCALE, pinchStartScale * ratio));
+        applyTransform();
+      }
+    }
   });
 
-  arbreEl.addEventListener('pointerup', () => {
-    dragging = false;
-    arbreEl.classList.remove('dragging');
-  });
-  arbreEl.addEventListener('pointercancel', () => {
-    dragging = false;
-    arbreEl.classList.remove('dragging');
-  });
+  function endPointer(e) {
+    pointers.delete(e.pointerId);
+    if (pointers.size === 0) {
+      dragging = false;
+      arbreEl.classList.remove('dragging');
+    }
+    if (pointers.size < 2) {
+      pinchStartDist = 0;
+    }
+  }
+  arbreEl.addEventListener('pointerup',     endPointer);
+  arbreEl.addEventListener('pointercancel', endPointer);
 
-  // Double-clic → recentrer
+  // --- Molette (desktop) ---
+  arbreEl.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const factor = e.deltaY < 0 ? 1.12 : 0.9;
+    scale = Math.max(MIN_SCALE, Math.min(MAX_SCALE, scale * factor));
+    applyTransform();
+  }, { passive: false });
+
+  // --- Double-clic : recentrer + reset zoom ---
   arbreEl.addEventListener('dblclick', () => {
-    panX = 0; panY = 0;
-    applyPan();
+    panX = 0; panY = 0; scale = 1;
+    applyTransform();
   });
+
+  // --- Limites de pan (adaptées au zoom) ---
+  function clampPan() {
+    const limitX = 450 * scale;
+    const limitY = 280 * scale;
+    panX = Math.max(-limitX, Math.min(limitX, panX));
+    panY = Math.max(-limitY, Math.min(limitY, panY));
+  }
+
+  applyTransform();
 
   /* ============================================================
-     RETOUR → menu.html
+     NAVIGATION
      ============================================================ */
   document.getElementById('retour').addEventListener('click', () => {
     window.location.href = "menu.html";
+  });
+
+  document.getElementById('btn-ok').addEventListener('click', async () => {
+    // (Re)verrouille plein écran + paysage à l'occasion
+    try { await document.documentElement.requestFullscreen?.(); } catch(e){}
+    try { await screen.orientation?.lock?.('landscape'); } catch(e){}
+    window.location.href = "jeu.html";
   });
 </script>
 </body>

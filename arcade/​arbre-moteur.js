@@ -1,4 +1,9 @@
 (function() {
+  if (!window.CACTULAND_DATA) {
+    console.error("talents-data.js n'est pas chargé !");
+    return;
+  }
+
   const { MAX_POINTS, ICONS, ROLE_LABELS, BIOMES, BRIDGES, evaluateTree } = window.CACTULAND_DATA;
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const CX = 800, CY = 800;
@@ -88,7 +93,7 @@
       id: br.id,
       x: pos.x,
       y: pos.y,
-      r: 21,
+      r: 22,
       role: 'bridge',
       name: br.name,
       icon: br.id === 'br_pereskiopsis_trichocereus' ? 'graft' : 'bridge',
@@ -104,12 +109,10 @@
   const allocated = new Set(['center']);
   let pointsSpent = 0;
 
-  // État simulé du jardin & gestes actifs
   const gardenState = {
     hydration: 75,
     growthProgress: 20,
     harvests: 0,
-    activeBuffs: { growth: 0, hydration: 0, yield: 0, defense: 0 },
     gestureCooldowns: {}
   };
 
@@ -168,54 +171,70 @@
     return `M ${a.x} ${a.y} Q ${cx} ${cy} ${b.x} ${b.y}`;
   }
 
+  function createSvgEl(tag, attrs) {
+    const el = document.createElementNS(SVG_NS, tag);
+    if (attrs) {
+      Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+    }
+    return el;
+  }
+
   const edgesGroup = document.getElementById('edges');
   const nodesGroup = document.getElementById('nodes');
 
   edges.forEach((e, idx) => {
     const a = nodes[e.from], b = nodes[e.to];
-    const p = document.createElementNS(SVG_NS, 'path');
-    p.setAttribute('d', bezierPath(a, b, e.curve));
-    p.setAttribute('fill', 'none');
-    p.setAttribute('stroke', e.bridge ? '#4A7C4E' : (e.cross ? '#C97B4A' : '#A85D3A'));
-    p.setAttribute('stroke-width', e.bridge ? '2.6' : (e.cross ? '2.2' : '3.5'));
-    p.setAttribute('stroke-linecap', 'round');
-    if (e.bridge || e.cross) p.setAttribute('stroke-dasharray', '6 6');
-    p.setAttribute('class', 'edge');
-    p.id = 'edge_' + idx;
-    edgesGroup.appendChild(p);
+    if (!a || !b) return;
+    const attrs = {
+      d: bezierPath(a, b, e.curve),
+      fill: 'none',
+      stroke: e.bridge ? '#4A7C4E' : (e.cross ? '#C97B4A' : '#A85D3A'),
+      'stroke-width': e.bridge ? '2.8' : (e.cross ? '2.2' : '3.5'),
+      'stroke-linecap': 'round',
+      class: 'edge',
+      id: 'edge_' + idx
+    };
+    if (e.bridge || e.cross) attrs['stroke-dasharray'] = '6 6';
+    edgesGroup.appendChild(createSvgEl('path', attrs));
   });
 
   Object.values(nodes).forEach(n => {
-    const g = document.createElementNS(SVG_NS, 'g');
-    g.setAttribute('class', 'node');
-    g.setAttribute('data-id', n.id);
+    const g = createSvgEl('g', {
+      class: 'node',
+      'data-id': n.id
+    });
 
-    const halo = document.createElementNS(SVG_NS, 'circle');
-    halo.setAttribute('cx', n.x);
-    halo.setAttribute('cy', n.y);
-    halo.setAttribute('r', n.r + 6);
-    halo.setAttribute('fill', 'none');
-    halo.setAttribute('stroke', '#F5B841');
-    halo.setAttribute('stroke-width', n.role === 'keystone' || n.role === 'notable' ? '2.6' : '1.8');
-    if (n.role === 'bridge') halo.setAttribute('stroke-dasharray', '4 3');
-    halo.setAttribute('class', 'halo');
-    g.appendChild(halo);
+    // Halo
+    const haloAttrs = {
+      cx: n.x,
+      cy: n.y,
+      r: n.r + 6,
+      fill: 'none',
+      stroke: '#F5B841',
+      'stroke-width': (n.role === 'keystone' || n.role === 'notable') ? '2.8' : '1.8',
+      class: 'halo'
+    };
+    if (n.role === 'bridge') haloAttrs['stroke-dasharray'] = '4 3';
+    g.appendChild(createSvgEl('circle', haloAttrs));
 
+    // Forme principale
     let shape;
     if (n.role === 'keystone') {
       const s = n.r * 1.42;
-      shape = document.createElementNS(SVG_NS, 'rect');
-      shape.setAttribute('x', n.x - s / 2);
-      shape.setAttribute('y', n.y - s / 2);
-      shape.setAttribute('width', s);
-      shape.setAttribute('height', s);
-      shape.setAttribute('rx', '5');
-      shape.setAttribute('transform', `rotate(45 ${n.x} ${n.y})`);
+      shape = createSvgEl('rect', {
+        x: n.x - s / 2,
+        y: n.y - s / 2,
+        width: s,
+        height: s,
+        rx: '5',
+        transform: `rotate(45 ${n.x} ${n.y})`
+      });
     } else {
-      shape = document.createElementNS(SVG_NS, 'circle');
-      shape.setAttribute('cx', n.x);
-      shape.setAttribute('cy', n.y);
-      shape.setAttribute('r', n.r);
+      shape = createSvgEl('circle', {
+        cx: n.x,
+        cy: n.y,
+        r: n.r
+      });
     }
     shape.setAttribute('fill', n.color || '#F4E4C1');
     shape.setAttribute('stroke', '#2C1810');
@@ -223,39 +242,59 @@
     shape.setAttribute('class', 'shape');
     g.appendChild(shape);
 
-    const iconPx = n.role === 'center' ? 30 : (n.role === 'gateway' ? 23 : (n.role === 'minor' ? 14 : 18));
-    const ic = document.createElementNS(SVG_NS, 'g');
-    ic.setAttribute('transform', `translate(${n.x - iconPx / 2}, ${n.y - iconPx / 2}) scale(${iconPx / 24})`);
-    ic.setAttribute('color', '#FFF8E7');
-    ic.setAttribute('pointer-events', 'none');
-    ic.innerHTML = ICONS[n.icon] || ICONS.seed;
+    // Icône vectorielle (compatibilité 100% SVG, sans dépendre de currentColor)
+    const iconPx = n.role === 'center' ? 32 : (n.role === 'gateway' ? 24 : (n.role === 'minor' ? 14 : 19));
+    const iconMarkup = (ICONS[n.icon] || ICONS.seed).replace(/currentColor/g, '#FFF8E7');
+    const ic = createSvgEl('g', {
+      transform: `translate(${n.x - iconPx / 2}, ${n.y - iconPx / 2}) scale(${iconPx / 24})`,
+      'pointer-events': 'none'
+    });
+    ic.innerHTML = iconMarkup;
     g.appendChild(ic);
 
+    // Étiquette de famille ou badge de niveau
     if (n.role === 'gateway') {
-      const lbl = document.createElementNS(SVG_NS, 'text');
-      lbl.setAttribute('x', n.x);
-      lbl.setAttribute('y', n.y - n.r - 12);
-      lbl.setAttribute('text-anchor', 'middle');
-      lbl.setAttribute('font-family', 'Press Start 2P, monospace');
-      lbl.setAttribute('font-size', '9');
-      lbl.setAttribute('fill', '#2C1810');
-      lbl.setAttribute('stroke', '#F4E4C1');
-      lbl.setAttribute('stroke-width', '3');
-      lbl.setAttribute('paint-order', 'stroke');
+      const lbl = createSvgEl('text', {
+        x: n.x,
+        y: n.y - n.r - 12,
+        'text-anchor': 'middle',
+        'font-family': 'Press Start 2P, monospace',
+        'font-size': '10',
+        fill: '#2C1810',
+        stroke: '#F4E4C1',
+        'stroke-width': '3.5',
+        'paint-order': 'stroke'
+      });
       lbl.textContent = n.name.toUpperCase();
       g.appendChild(lbl);
+    } else if (n.role === 'bridge') {
+      const lbl = createSvgEl('text', {
+        x: n.x,
+        y: n.y + n.r + 14,
+        'text-anchor': 'middle',
+        'font-family': 'Trebuchet MS, sans-serif',
+        'font-size': '10',
+        'font-weight': '700',
+        fill: '#2E4A32',
+        stroke: '#F4E4C1',
+        'stroke-width': '3',
+        'paint-order': 'stroke'
+      });
+      lbl.textContent = n.id === 'br_pereskiopsis_trichocereus' ? 'Pereskiopsis ↔ Trichocereus' : n.name;
+      g.appendChild(lbl);
     } else if (n.niv) {
-      const badge = document.createElementNS(SVG_NS, 'text');
-      badge.setAttribute('x', n.x);
-      badge.setAttribute('y', n.y + n.r + 14);
-      badge.setAttribute('text-anchor', 'middle');
-      badge.setAttribute('font-family', 'Trebuchet MS, sans-serif');
-      badge.setAttribute('font-size', '10');
-      badge.setAttribute('font-weight', '700');
-      badge.setAttribute('fill', '#2C1810');
-      badge.setAttribute('stroke', '#F4E4C1');
-      badge.setAttribute('stroke-width', '2.5');
-      badge.setAttribute('paint-order', 'stroke');
+      const badge = createSvgEl('text', {
+        x: n.x,
+        y: n.y + n.r + 14,
+        'text-anchor': 'middle',
+        'font-family': 'Trebuchet MS, sans-serif',
+        'font-size': '10',
+        'font-weight': '700',
+        fill: '#2C1810',
+        stroke: '#F4E4C1',
+        'stroke-width': '2.5',
+        'paint-order': 'stroke'
+      });
       badge.textContent = 'Niv.' + n.niv;
       g.appendChild(badge);
     }
@@ -265,7 +304,6 @@
 
   function triggerGesture(gesture) {
     if ((gardenState.gestureCooldowns[gesture.id] || 0) > 0) return;
-
     gardenState.gestureCooldowns[gesture.id] = gesture.cooldown;
     gardenState.hydration = Math.min(100, gardenState.hydration + (gesture.hydrationBoost || 0));
 
@@ -280,7 +318,6 @@
       const gain = Math.max(1, Math.round(cycles * (1 + totalYield / 100)));
       gardenState.harvests += gain;
     }
-
     update();
   }
 
@@ -288,14 +325,10 @@
     const evaluation = evaluateTree(allocated, nodes);
     const s = evaluation.stats;
 
-    // Décrément des temps de recharge des gestes actifs
     Object.keys(gardenState.gestureCooldowns).forEach(k => {
-      if (gardenState.gestureCooldowns[k] > 0) {
-        gardenState.gestureCooldowns[k]--;
-      }
+      if (gardenState.gestureCooldowns[k] > 0) gardenState.gestureCooldowns[k]--;
     });
 
-    // Consommation d'eau atténuée par l'économie d'eau
     const waterLoss = Math.max(4, 16 - Math.floor(s.water / 5));
     gardenState.hydration = Math.max(0, Math.min(100, gardenState.hydration - waterLoss + (s.water >= 40 ? 4 : 0)));
 
@@ -308,7 +341,6 @@
       const bonusYield = Math.max(1, Math.round(cycles * (1 + s.yield / 100)));
       gardenState.harvests += bonusYield;
     }
-
     update();
   }
 
@@ -327,9 +359,12 @@
       ['Récoltes', `${gardenState.harvests}`]
     ];
 
-    document.getElementById('bonus-summary').innerHTML = statsRows
-      .map(([k, v]) => `<div class="bonus-line"><span>${k}</span><strong>${v}</strong></div>`)
-      .join('');
+    const bonusEl = document.getElementById('bonus-summary');
+    if (bonusEl) {
+      bonusEl.innerHTML = statsRows
+        .map(([k, v]) => `<div class="bonus-line"><span>${k}</span><strong>${v}</strong></div>`)
+        .join('');
+    }
 
     const barsEl = document.getElementById('garden-bars');
     if (barsEl) {
@@ -348,7 +383,7 @@
     const gesturesEl = document.getElementById('gestures-list');
     if (gesturesEl) {
       if (!evaluation.unlockedGestures.length) {
-        gesturesEl.innerHTML = '<div class="empty-note">Débloque un savoir notable, une clé ou une passerelle pour activer un geste.</div>';
+        gesturesEl.innerHTML = '<div class="empty-note">Débloque un savoir notable, une clé ou la passerelle Pereskiopsis ↔ Trichocereus.</div>';
       } else {
         gesturesEl.innerHTML = '';
         evaluation.unlockedGestures.forEach(g => {
@@ -402,13 +437,13 @@
         shape.setAttribute('stroke-width', '3.5');
         shape.setAttribute('opacity', '0.96');
         shape.removeAttribute('filter');
-        halo.setAttribute('opacity', '0.75');
+        halo.setAttribute('opacity', '0.78');
       } else {
         shape.setAttribute('stroke', '#2C1810');
         shape.setAttribute('stroke-width', '2.5');
-        shape.setAttribute('opacity', '0.5');
+        shape.setAttribute('opacity', '0.58');
         shape.removeAttribute('filter');
-        halo.setAttribute('opacity', '0.12');
+        halo.setAttribute('opacity', '0.14');
       }
     });
 
@@ -425,17 +460,18 @@
       } else if (one) {
         p.setAttribute('stroke', '#C97B4A');
         p.setAttribute('stroke-width', '3.5');
-        p.setAttribute('opacity', '0.9');
+        p.setAttribute('opacity', '0.92');
         p.removeAttribute('filter');
       } else {
         p.setAttribute('stroke', e.bridge ? '#4A7C4E' : (e.cross ? '#C97B4A' : '#A85D3A'));
-        p.setAttribute('stroke-width', e.bridge ? '2.5' : (e.cross ? '2.2' : '3.2'));
-        p.setAttribute('opacity', '0.45');
+        p.setAttribute('stroke-width', e.bridge ? '2.8' : (e.cross ? '2.2' : '3.2'));
+        p.setAttribute('opacity', '0.48');
         p.removeAttribute('filter');
       }
     });
 
-    document.getElementById('points').textContent = 'Points : ' + pointsSpent + ' / ' + MAX_POINTS;
+    const ptsEl = document.getElementById('points');
+    if (ptsEl) ptsEl.textContent = 'Points : ' + pointsSpent + ' / ' + MAX_POINTS;
     renderGardenPanel();
   }
 
@@ -474,21 +510,22 @@
   });
   nodesGroup.addEventListener('pointerleave', () => { tooltip.style.display = 'none'; });
 
-  document.getElementById('reset').addEventListener('click', () => {
-    allocated.clear();
-    allocated.add('center');
-    pointsSpent = 0;
-    gardenState.hydration = 75;
-    gardenState.growthProgress = 20;
-    gardenState.harvests = 0;
-    gardenState.gestureCooldowns = {};
-    update();
-  });
+  const resetBtn = document.getElementById('reset');
+  if (resetBtn) {
+    resetBtn.addEventListener('click', () => {
+      allocated.clear();
+      allocated.add('center');
+      pointsSpent = 0;
+      gardenState.hydration = 75;
+      gardenState.growthProgress = 20;
+      gardenState.harvests = 0;
+      gardenState.gestureCooldowns = {};
+      update();
+    });
+  }
 
   const stepBtn = document.getElementById('step-cycle');
-  if (stepBtn) {
-    stepBtn.addEventListener('click', advanceGardenCycle);
-  }
+  if (stepBtn) stepBtn.addEventListener('click', advanceGardenCycle);
 
   const viewport = document.getElementById('viewport');
   const wrap = document.getElementById('wrap');

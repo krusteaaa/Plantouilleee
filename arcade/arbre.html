@@ -46,7 +46,7 @@
     font-size: 18px;
     color: var(--cactus-fonce);
     text-shadow: 2px 2px 0 var(--sable-fonce);
-    margin-bottom: 6px;
+    margin-bottom: 5px;
   }
 
   header p {
@@ -66,191 +66,115 @@
     align-items: flex-end;
   }
 
-  .hud-badge {
+  .points-box {
     display: flex;
     align-items: center;
-    gap: 10px;
-    background: linear-gradient(180deg, #FFE082 0%, var(--soleil) 100%);
-    color: var(--nuit);
-    border: 3px solid var(--nuit);
-    padding: 9px 14px;
-    box-shadow: 0 4px 0 var(--nuit), inset 0 2px 0 rgba(255,255,255,0.55);
-    border-radius: 4px;
+    gap: 9px;
     font-family: 'Press Start 2P', monospace;
     font-size: 10px;
+    color: var(--nuit);
+    background: linear-gradient(180deg, #FFE28A 0%, var(--soleil) 100%);
+    padding: 9px 13px;
+    border: 3px solid var(--nuit);
+    border-radius: 5px;
+    box-shadow: 0 4px 0 var(--nuit), inset 0 2px 0 rgba(255,255,255,0.6);
   }
 
-  .hud-badge svg {
-    width: 18px;
-    height: 18px;
+  .points-box .ico {
+    width: 16px;
+    height: 16px;
     flex-shrink: 0;
   }
 
-  .hud-badge .points-num {
-    color: var(--cactus-fonce);
-  }
-
-  .btn-reset {
+  .controls button {
     display: flex;
     align-items: center;
     gap: 8px;
     font-family: 'Press Start 2P', monospace;
     font-size: 9px;
     padding: 10px 14px;
-    background: linear-gradient(180deg, #5F9663 0%, var(--cactus) 100%);
+    background: linear-gradient(180deg, #629B66 0%, var(--cactus) 100%);
     color: var(--sable);
     border: 3px solid var(--nuit);
-    border-radius: 4px;
+    border-radius: 5px;
     cursor: pointer;
-    box-shadow: 0 4px 0 var(--nuit), inset 0 2px 0 rgba(255,255,255,0.28);
+    box-shadow: 0 4px 0 var(--nuit), inset 0 2px 0 rgba(255,255,255,0.25);
     transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.15s ease;
   }
 
-  .btn-reset svg {
-    width: 14px;
-    height: 14px;
-    transition: transform 0.35s ease;
-  }
-
-  .btn-reset:hover {
+  .controls button:hover {
     background: linear-gradient(180deg, var(--cactus-clair) 0%, #588F5C 100%);
   }
 
-  .btn-reset:hover svg {
-    transform: rotate(-180deg);
-  }
-
-  .btn-reset:active {
+  .controls button:active {
     transform: translateY(3px);
     box-shadow: 0 1px 0 var(--nuit);
   }
 
-  .stats-panel {
+  .controls button .ico {
+    width: 14px;
+    height: 14px;
+  }
+
+  .hud-left {
     position: absolute;
-    top: 16px;
+    bottom: 16px;
     left: 20px;
     z-index: 20;
-    width: 215px;
     background: rgba(244, 228, 193, 0.94);
     border: 3px solid var(--nuit);
-    border-radius: 4px;
+    border-radius: 5px;
+    padding: 10px 12px;
     box-shadow: 4px 4px 0 rgba(44, 24, 16, 0.25);
-    overflow: hidden;
-  }
-
-  .stats-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 8px 10px;
-    background: var(--cactus-fonce);
-    color: var(--sable);
-    font-family: 'Press Start 2P', monospace;
-    font-size: 8px;
-  }
-
-  .stats-toggle {
-    background: var(--soleil);
-    color: var(--nuit);
-    border: 2px solid var(--nuit);
-    font-family: 'Press Start 2P', monospace;
-    font-size: 8px;
-    padding: 2px 6px;
-    cursor: pointer;
-    border-radius: 2px;
-  }
-
-  .stats-list {
-    padding: 8px 10px;
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
+    max-width: 245px;
     font-size: 11px;
+    line-height: 1.4;
   }
 
-  .stats-panel.collapsed .stats-list {
-    display: none;
+  .hud-left .title {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+    color: var(--cactus-fonce);
+    margin-bottom: 6px;
   }
 
-  .stat-item {
+  .hud-left .bonus-line {
     display: flex;
     justify-content: space-between;
-    align-items: center;
-    border-bottom: 1px dashed rgba(44, 24, 16, 0.2);
-    padding-bottom: 3px;
+    gap: 10px;
+    padding: 2px 0;
+    border-bottom: 1px dashed rgba(44, 24, 16, 0.18);
   }
 
-  .stat-item:last-child {
-    border-bottom: none;
-    padding-bottom: 0;
-  }
+  .hud-left .bonus-line:last-child { border-bottom: none; }
+  .hud-left .bonus-line strong { color: var(--terre-fonce); }
 
-  .stat-item strong {
-    color: var(--cactus-fonce);
-    font-weight: 700;
-  }
-
-  .zoom-controls {
+  .zoom-bar {
     position: absolute;
-    bottom: 18px;
+    bottom: 16px;
     right: 20px;
     z-index: 20;
     display: flex;
     gap: 6px;
   }
 
-  .zoom-btn {
-    width: 34px;
-    height: 34px;
+  .zoom-bar button {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 11px;
+    width: 32px;
+    height: 32px;
     display: grid;
     place-items: center;
-    font-family: 'Press Start 2P', monospace;
-    font-size: 12px;
     background: var(--sable);
-    color: var(--cactus-fonce);
+    color: var(--nuit);
     border: 3px solid var(--nuit);
-    border-radius: 4px;
+    border-radius: 5px;
     cursor: pointer;
     box-shadow: 0 3px 0 var(--nuit);
   }
 
-  .zoom-btn:hover { background: #FFF8E7; }
-  .zoom-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--nuit); }
-
-  .legend {
-    position: absolute;
-    bottom: 18px;
-    left: 20px;
-    z-index: 20;
-    background: rgba(244, 228, 193, 0.92);
-    border: 3px solid var(--nuit);
-    box-shadow: 3px 3px 0 rgba(44, 24, 16, 0.25);
-    border-radius: 4px;
-    padding: 8px 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-    font-size: 11px;
-    color: var(--nuit);
-  }
-
-  .legend-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .legend-dot {
-    width: 12px;
-    height: 12px;
-    border: 2px solid var(--nuit);
-    display: inline-block;
-  }
-
-  .legend-dot.small { border-radius: 50%; background: var(--sable-fonce); }
-  .legend-dot.notable { border-radius: 50%; background: var(--soleil); transform: scale(1.1); }
-  .legend-dot.keystone { border-radius: 2px; background: var(--terre); transform: rotate(45deg) scale(0.95); }
-  .legend-dot.bridge { border-radius: 50%; background: var(--cactus-clair); border-style: dashed; }
+  .zoom-bar button:hover { background: #FFF8E7; }
+  .zoom-bar button:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--nuit); }
 
   .canvas-wrap {
     width: 100vw;
@@ -258,7 +182,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 66px 10px 10px;
+    padding: 68px 10px 10px;
     background: radial-gradient(circle at center, #FFF8E7 0%, var(--sable) 55%, var(--sable-fonce) 100%);
     cursor: grab;
   }
@@ -272,33 +196,26 @@
     overflow: visible;
   }
 
-  @keyframes pulseRing {
-    0%, 100% { stroke-opacity: 0.45; transform: scale(1); }
-    50% { stroke-opacity: 1; transform: scale(1.09); }
+  @keyframes pulseAvailable {
+    0%, 100% { opacity: 0.45; }
+    50% { opacity: 1; }
   }
 
   .node { cursor: pointer; }
   .node.locked { cursor: not-allowed; }
-  .node .ring { transform-box: fill-box; transform-origin: center; }
-  .node.available .ring {
-    animation: pulseRing 1.6s ease-in-out infinite;
-  }
-  .node:hover .main {
-    filter: brightness(1.12);
-  }
+  .node.available .halo { animation: pulseAvailable 1.6s ease-in-out infinite; }
+  .node:hover .shape { filter: brightness(1.1); }
 
-  .edge {
-    transition: stroke 0.2s ease, stroke-width 0.2s ease, opacity 0.2s ease;
-  }
+  .edge { transition: stroke 0.2s ease, stroke-width 0.2s ease, opacity 0.2s ease; }
 
   #tooltip {
     position: fixed;
     display: none;
     background: var(--cactus-fonce);
     color: var(--sable);
-    padding: 12px 14px;
+    padding: 11px 14px;
     border: 3px solid var(--nuit);
-    border-radius: 4px;
+    border-radius: 5px;
     font-size: 12px;
     max-width: 270px;
     pointer-events: none;
@@ -307,12 +224,11 @@
     box-shadow: 4px 4px 0 rgba(44, 24, 16, 0.35);
   }
 
-  #tooltip .tt-tier {
+  #tooltip .kind {
     font-family: 'Press Start 2P', monospace;
     font-size: 7px;
-    letter-spacing: 0.5px;
-    text-transform: uppercase;
     color: #B7E0AE;
+    text-transform: uppercase;
     margin-bottom: 5px;
   }
 
@@ -325,28 +241,24 @@
     line-height: 1.35;
   }
 
-  #tooltip .tt-desc {
-    margin-bottom: 6px;
-  }
-
-  #tooltip .tt-meta {
-    font-size: 11px;
+  #tooltip em {
+    display: block;
+    margin-top: 6px;
     color: var(--soleil);
-    border-top: 1px solid rgba(244, 228, 193, 0.25);
-    padding-top: 5px;
+    font-style: normal;
+    font-size: 11px;
   }
 
-  @media (max-width: 850px) {
-    .stats-panel { display: none; }
+  @media (max-width: 750px) {
+    .hud-left { display: none; }
   }
 
   @media (max-width: 700px) {
     header h1 { font-size: 12px; }
     header p { font-size: 10px; }
     .controls { top: 10px; right: 10px; gap: 6px; }
-    .hud-badge { font-size: 8px; padding: 6px 9px; }
-    .btn-reset { font-size: 8px; padding: 7px 10px; }
-    .legend { display: none; }
+    .points-box { font-size: 8px; padding: 7px 10px; }
+    .controls button { font-size: 8px; padding: 8px 10px; }
   }
 </style>
 </head>
@@ -354,48 +266,37 @@
 
 <header>
   <h1>Arbre des talents</h1>
-  <p>Clic gauche : débloquer · Clic droit : retirer · 50 points disponibles</p>
+  <p>Clic gauche : débloquer · Clic droit : retirer · 50 points · Molette / glisser pour naviguer</p>
 </header>
 
-<aside class="stats-panel" id="stats-panel">
-  <div class="stats-header">
-    <span>Effets Jardin</span>
-    <button class="stats-toggle" id="toggle-stats" type="button">_</button>
-  </div>
-  <div class="stats-list" id="stats-list"></div>
+<aside class="hud-left" id="hud-left">
+  <div class="title">SYNTHÈSE DU JARDIN</div>
+  <div id="bonus-summary"></div>
 </aside>
 
 <div class="controls">
-  <div class="hud-badge" id="points-badge">
-    <svg viewBox="0 0 24 24" fill="none" stroke="#2C1810" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M12 2L14.9 8.6L22 9.3L16.6 14L18.2 21L12 17.3L5.8 21L7.4 14L2 9.3L9.1 8.6L12 2Z" fill="#FFF3C4"/>
+  <div class="points-box">
+    <svg class="ico" viewBox="0 0 24 24" fill="#FFF3C4" stroke="#2C1810" stroke-width="2.2">
+      <path d="M12 2l2.9 6.2L22 9.2l-5.1 4.9 1.2 6.9L12 17.7 5.9 21l1.2-6.9L2 9.2l7.1-1L12 2z"/>
     </svg>
-    <span id="points">Points : <span class="points-num">0 / 50</span></span>
+    <span id="points">Points : 0 / 50</span>
   </div>
-  <button class="btn-reset" id="reset" type="button">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
-      <path d="M3 3v5h5"/>
+  <button id="reset" type="button">
+    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>
     </svg>
     Réinitialiser
   </button>
 </div>
 
-<div class="legend">
-  <div class="legend-row"><span class="legend-dot small"></span> Mineur (+stat base)</div>
-  <div class="legend-row"><span class="legend-dot notable"></span> Notable (bonus clé)</div>
-  <div class="legend-row"><span class="legend-dot keystone"></span> Clé de voûte (évolution)</div>
-  <div class="legend-row"><span class="legend-dot bridge"></span> Pont de synergie (hybride)</div>
-</div>
-
-<div class="zoom-controls">
-  <button class="zoom-btn" id="zoom-in" title="Zoomer">+</button>
-  <button class="zoom-btn" id="zoom-out" title="Dézoomer">−</button>
-  <button class="zoom-btn" id="zoom-reset" title="Centrer">⌂</button>
+<div class="zoom-bar">
+  <button id="zoom-in" type="button" title="Zoom +">+</button>
+  <button id="zoom-out" type="button" title="Zoom −">−</button>
+  <button id="zoom-reset" type="button" title="Recentrer">⌂</button>
 </div>
 
 <div class="canvas-wrap" id="wrap">
-  <svg id="tree" viewBox="0 0 1400 1400" xmlns="http://www.w3.org/2000/svg">
+  <svg id="tree" viewBox="0 0 1500 1500" xmlns="http://www.w3.org/2000/svg">
     <defs>
       <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
         <feGaussianBlur stdDeviation="4" result="blur"/>
@@ -404,20 +305,21 @@
           <feMergeNode in="SourceGraphic"/>
         </feMerge>
       </filter>
-      <radialGradient id="coreGrad" cx="50%" cy="40%" r="60%">
-        <stop offset="0%" stop-color="#699B6B"/>
-        <stop offset="100%" stop-color="#2E4A32"/>
-      </radialGradient>
     </defs>
 
     <g id="viewport">
-      <g id="rings" opacity="0.28" pointer-events="none">
-        <circle cx="700" cy="700" r="155" fill="none" stroke="#A85D3A" stroke-width="1.5" stroke-dasharray="6 8"/>
-        <circle cx="700" cy="700" r="285" fill="none" stroke="#A85D3A" stroke-width="1.5" stroke-dasharray="4 10"/>
-        <circle cx="700" cy="700" r="415" fill="none" stroke="#A85D3A" stroke-width="1.5" stroke-dasharray="8 10"/>
-        <circle cx="700" cy="700" r="545" fill="none" stroke="#A85D3A" stroke-width="2" stroke-dasharray="2 12"/>
-        <circle cx="700" cy="700" r="635" fill="none" stroke="#C97B4A" stroke-width="1.5"/>
+      <g id="backdrop" pointer-events="none" opacity="0.32">
+        <circle cx="750" cy="750" r="165" fill="none" stroke="#A85D3A" stroke-width="1.5" stroke-dasharray="5 7"/>
+        <circle cx="750" cy="750" r="305" fill="none" stroke="#A85D3A" stroke-width="1.5" stroke-dasharray="8 8"/>
+        <circle cx="750" cy="750" r="445" fill="none" stroke="#A85D3A" stroke-width="1.5" stroke-dasharray="3 9"/>
+        <circle cx="750" cy="750" r="575" fill="none" stroke="#4A7C4E" stroke-width="2" stroke-dasharray="12 10"/>
+        <line x1="750" y1="750" x2="750" y2="110" stroke="#C97B4A" stroke-width="1" stroke-dasharray="4 8"/>
+        <line x1="750" y1="750" x2="1359" y2="552" stroke="#C97B4A" stroke-width="1" stroke-dasharray="4 8"/>
+        <line x1="750" y1="750" x2="1126" y2="1267" stroke="#C97B4A" stroke-width="1" stroke-dasharray="4 8"/>
+        <line x1="750" y1="750" x2="374" y2="1267" stroke="#C97B4A" stroke-width="1" stroke-dasharray="4 8"/>
+        <line x1="750" y1="750" x2="141" y2="552" stroke="#C97B4A" stroke-width="1" stroke-dasharray="4 8"/>
       </g>
+
       <g id="edges"></g>
       <g id="nodes"></g>
     </g>

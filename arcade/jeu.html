@@ -28,11 +28,11 @@
     height: 100vh;
     max-width: 1280px;
     max-height: 760px;
-    background: #0d1710;
+    background: #09110c;
     border: 2px solid rgba(255, 255, 255, 0.08);
     border-radius: 12px;
     overflow: hidden;
-    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8);
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85);
   }
   canvas {
     display: block;
@@ -56,7 +56,7 @@
     align-items: center;
   }
   .hud-pill {
-    background: rgba(10, 19, 13, 0.78);
+    background: rgba(10, 19, 13, 0.8);
     backdrop-filter: blur(6px);
     border: 1px solid rgba(255, 255, 255, 0.14);
     padding: 8px 14px;
@@ -117,7 +117,7 @@
     max-width: 600px;
   }
   .ctrl-item {
-    background: rgba(18, 34, 23, 0.82);
+    background: rgba(18, 34, 23, 0.85);
     border: 1px solid rgba(255, 255, 255, 0.12);
     padding: 8px 14px;
     border-radius: 10px;
@@ -126,7 +126,7 @@
   }
   .ctrl-key {
     display: inline-block;
-    background: rgba(7, 13, 9, 0.9);
+    background: rgba(7, 13, 9, 0.92);
     border: 1px solid rgba(255, 255, 255, 0.22);
     border-radius: 5px;
     padding: 2px 7px;
@@ -154,7 +154,7 @@
     margin-bottom: 22px;
   }
   .stat-box {
-    background: rgba(18, 34, 23, 0.82);
+    background: rgba(18, 34, 23, 0.85);
     border: 1px solid rgba(255, 255, 255, 0.12);
     padding: 12px 20px;
     border-radius: 12px;
@@ -343,14 +343,14 @@
     if (soundEnabled) playTone(520, 0.1, 'triangle', 0.05, 740);
   }
 
-  const STORAGE_KEY = 'zelda_garden_best_v1';
+  const STORAGE_KEY = 'iso_zelda_best_v1';
   let bestScore = Number(localStorage.getItem(STORAGE_KEY) || 0);
   hudBest.textContent = bestScore;
 
-  // 'black_screen' -> écran noir d'ouverture qui s'efface doucement -> 'menu' -> 'playing' -> 'paused' -> 'gameover'
+  // 'black_screen' -> écran noir d'ouverture qui disparaît tranquillement -> 'menu' -> 'playing' -> 'paused' -> 'gameover'
   let state = 'black_screen';
   let introTimer = 0;
-  const INTRO_DURATION = 1.6;
+  const INTRO_DURATION = 1.5;
 
   let score = 0;
   let harvestedCount = 0;
@@ -358,142 +358,130 @@
   let worldTime = 0;
   let lastFrameTime = performance.now();
 
+  // Monde en coordonnées logiques (gx, gy) projeté en isométrique (sx, sy)
+  // ratio 2:1 classique isométrique (tileW = 64, tileH = 32)
+  const TILE_W = 64;
+  const TILE_H = 32;
+  const ORIGIN_X = W * 0.5;
+  const ORIGIN_Y = 175;
+
+  function isoToScreen(gx, gy, gz = 0) {
+    return {
+      x: ORIGIN_X + (gx - gy) * (TILE_W * 0.5),
+      y: ORIGIN_Y + (gx + gy) * (TILE_H * 0.5) - gz
+    };
+  }
+
+  function screenToIso(sx, sy) {
+    const dx = sx - ORIGIN_X;
+    const dy = sy - ORIGIN_Y;
+    const gx = (dx / (TILE_W * 0.5) + dy / (TILE_H * 0.5)) * 0.5;
+    const gy = (dy / (TILE_H * 0.5) - dx / (TILE_W * 0.5)) * 0.5;
+    return { gx, gy };
+  }
+
+  // Grille isométrique avec chemins droits et coudes à angle droit (style isométrique Zelda)
+  // 0 = herbe, 1 = chemin droit pavé/terre, 2 = eau (source), 3 = buisson/rocher
+  const GRID_SIZE = 13;
+  const baseMap = [
+    [3, 3, 0, 0, 0, 1, 0, 0, 0, 0, 0, 3, 3],
+    [3, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 3],
+    [0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 3, 0, 1, 0, 0, 3, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0],
+    [1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 0, 0],
+    [0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0],
+    [0, 0, 2, 2, 0, 1, 0, 0, 3, 0, 1, 0, 0],
+    [0, 0, 2, 2, 0, 1, 1, 1, 1, 1, 1, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 3, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0],
+    [3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3],
+    [3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3]
+  ];
+
   const CROPS = [
     { color: '#ef4444', leaf: '#22c55e', points: 40, growTime: 6.0 },
     { color: '#f97316', leaf: '#4ade80', points: 35, growTime: 5.0 },
     { color: '#eab308', leaf: '#16a34a', points: 65, growTime: 8.0 }
   ];
 
-  // Chemins de terre sinueux style Zelda
-  const pathPoints = [
-    { x: 0, y: 400 },
-    { x: 260, y: 390 },
-    { x: 460, y: 310 },
-    { x: 660, y: 360 },
-    { x: 880, y: 460 },
-    { x: 1080, y: 430 },
-    { x: W, y: 445 }
-  ];
-
-  const branchPathPoints = [
-    { x: 460, y: 310 },
-    { x: 520, y: 200 },
-    { x: 680, y: 170 },
-    { x: 840, y: 210 }
-  ];
-
-  let grassTufts = [];
-  let bushes = [];
   let plants = [];
   let pests = [];
   let droplets = [];
   let particles = [];
 
-  const spring = { x: 220, y: 575, r: 42 };
-
-  // Déplacement fluide 8 directions type Zelda
   const player = {
-    x: 460,
-    y: 340,
-    vx: 0,
-    vy: 0,
-    r: 17,
-    maxSpeed: 285,
-    accel: 1900,
-    friction: 1500,
+    gx: 5.5,
+    gy: 5.5,
+    gz: 0,
+    speed: 4.3,
     dirX: 0,
     dirY: 1,
     stepPhase: 0
   };
 
-  function isOnPath(x, y) {
-    for (let i = 0; i < pathPoints.length - 1; i++) {
-      const a = pathPoints[i];
-      const b = pathPoints[i + 1];
-      if (distToSegment(x, y, a.x, a.y, b.x, b.y) < 34) return true;
-    }
-    for (let i = 0; i < branchPathPoints.length - 1; i++) {
-      const a = branchPathPoints[i];
-      const b = branchPathPoints[i + 1];
-      if (distToSegment(x, y, a.x, a.y, b.x, b.y) < 28) return true;
+  function isWalkable(gx, gy) {
+    const ix = Math.floor(gx);
+    const iy = Math.floor(gy);
+    if (ix < 0 || iy < 0 || ix >= GRID_SIZE || iy >= GRID_SIZE) return false;
+    const t = baseMap[iy][ix];
+    return t === 0 || t === 1;
+  }
+
+  function nearWater(gx, gy) {
+    for (let dy = -1; dy <= 1; dy++) {
+      for (let dx = -1; dx <= 1; dx++) {
+        const ix = Math.floor(gx) + dx;
+        const iy = Math.floor(gy) + dy;
+        if (ix >= 0 && iy >= 0 && ix < GRID_SIZE && iy < GRID_SIZE && baseMap[iy][ix] === 2) {
+          return true;
+        }
+      }
     }
     return false;
   }
 
-  function distToSegment(px, py, x1, y1, x2, y2) {
-    const dx = x2 - x1;
-    const dy = y2 - y1;
-    const lenSq = dx * dx + dy * dy || 1;
-    const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / lenSq));
-    const projX = x1 + t * dx;
-    const projY = y1 + t * dy;
-    return Math.hypot(px - projX, py - projY);
-  }
-
   function initWorld() {
-    grassTufts = [];
-    for (let i = 0; i < 180; i++) {
-      const gx = 30 + Math.random() * (W - 60);
-      const gy = 95 + Math.random() * (H - 130);
-      if (isOnPath(gx, gy)) continue;
-      grassTufts.push({
-        x: gx,
-        y: gy,
-        scale: 0.7 + Math.random() * 0.7,
-        shade: Math.random() < 0.5 ? '#2d6a32' : '#3a7d38'
-      });
-    }
-
-    bushes = [
-      { x: 110, y: 170, r: 26 },
-      { x: 330, y: 150, r: 24 },
-      { x: 960, y: 165, r: 28 },
-      { x: 1150, y: 250, r: 26 },
-      { x: 1120, y: 610, r: 30 },
-      { x: 760, y: 630, r: 25 }
-    ];
-
     plants = [
-      { x: 360, y: 255, type: CROPS[0], growth: 1, moisture: 0.85 },
-      { x: 610, y: 245, type: CROPS[1], growth: 0.65, moisture: 0.75 },
-      { x: 770, y: 285, type: CROPS[2], growth: 0.4, moisture: 0.7 },
-      { x: 560, y: 475, type: CROPS[1], growth: 1, moisture: 0.8 },
-      { x: 930, y: 545, type: CROPS[0], growth: 0.3, moisture: 0.65 }
+      { gx: 3.5, gy: 4.5, type: CROPS[0], growth: 1, moisture: 0.85 },
+      { gx: 7.5, gy: 3.5, type: CROPS[1], growth: 0.65, moisture: 0.75 },
+      { gx: 8.5, gy: 6.5, type: CROPS[2], growth: 0.4, moisture: 0.7 },
+      { gx: 4.5, gy: 8.5, type: CROPS[1], growth: 1, moisture: 0.8 },
+      { gx: 9.5, gy: 9.5, type: CROPS[0], growth: 0.3, moisture: 0.65 }
     ];
-
     pests = [];
     droplets = [];
     particles = [];
-    player.x = 460;
-    player.y = 340;
-    player.vx = 0;
-    player.vy = 0;
+    player.gx = 5.5;
+    player.gy = 5.5;
+    player.dirX = 0;
+    player.dirY = 1;
   }
 
   function spawnPest() {
     const edge = Math.floor(Math.random() * 4);
-    let x = W * 0.5;
-    let y = H * 0.5;
-    if (edge === 0) { x = -24; y = 130 + Math.random() * (H - 180); }
-    else if (edge === 1) { x = W + 24; y = 130 + Math.random() * (H - 180); }
-    else if (edge === 2) { x = 100 + Math.random() * (W - 200); y = 85; }
-    else { x = 100 + Math.random() * (W - 200); y = H + 24; }
+    let gx = 6, gy = 6;
+    if (edge === 0) { gx = 0.2; gy = 1 + Math.random() * (GRID_SIZE - 2); }
+    else if (edge === 1) { gx = GRID_SIZE - 0.2; gy = 1 + Math.random() * (GRID_SIZE - 2); }
+    else if (edge === 2) { gx = 1 + Math.random() * (GRID_SIZE - 2); gy = 0.2; }
+    else { gx = 1 + Math.random() * (GRID_SIZE - 2); gy = GRID_SIZE - 0.2; }
 
     pests.push({
-      x,
-      y,
-      r: 14,
-      speed: 78 + Math.random() * 24,
+      gx,
+      gy,
+      speed: 1.35 + Math.random() * 0.45,
       nibTimer: 0
     });
   }
 
-  function spawnParticles(x, y, color, count = 10) {
+  function spawnParticlesAtGrid(gx, gy, color, count = 10) {
+    const pos = isoToScreen(gx, gy, 10);
     for (let i = 0; i < count; i++) {
       const a = Math.random() * Math.PI * 2;
-      const spd = 25 + Math.random() * 105;
+      const spd = 25 + Math.random() * 100;
       particles.push({
-        x, y,
+        x: pos.x,
+        y: pos.y,
         vx: Math.cos(a) * spd,
         vy: Math.sin(a) * spd,
         life: 0.35 + Math.random() * 0.25,
@@ -549,11 +537,11 @@
     playTone(230, 0.28, 'sawtooth', 0.06, 110);
   }
 
-  function findNearbyPlant(maxDist = 54) {
+  function findNearbyPlant(maxDist = 1.05) {
     let best = null;
     let bestD = maxDist;
     for (const pl of plants) {
-      const d = Math.hypot(player.x - pl.x, player.y - pl.y);
+      const d = Math.hypot(player.gx - pl.gx, player.gy - pl.gy);
       if (d < bestD) {
         bestD = d;
         best = pl;
@@ -563,7 +551,7 @@
   }
 
   function actionSeedOrHarvest() {
-    const near = findNearbyPlant(52);
+    const near = findNearbyPlant(1.05);
     if (near) {
       if (near.growth >= 1) {
         score += near.type.points;
@@ -573,35 +561,34 @@
           localStorage.setItem(STORAGE_KEY, String(bestScore));
         }
         updateHud();
-        spawnParticles(near.x, near.y, near.type.color, 13);
+        spawnParticlesAtGrid(near.gx, near.gy, near.type.color, 13);
         plants.splice(plants.indexOf(near), 1);
         playTone(587, 0.12, 'triangle', 0.06, 880);
       }
       return;
     }
 
-    if (Math.hypot(player.x - spring.x, player.y - spring.y) < spring.r + 34) return;
     if (plants.length >= 24) return;
+    const spotGx = Math.max(0.6, Math.min(GRID_SIZE - 0.6, player.gx + player.dirX * 0.55));
+    const spotGy = Math.max(0.6, Math.min(GRID_SIZE - 0.6, player.gy + player.dirY * 0.55));
+    if (!isWalkable(spotGx, spotGy)) return;
 
-    const spotX = Math.max(80, Math.min(W - 80, player.x + player.dirX * 24));
-    const spotY = Math.max(130, Math.min(H - 70, player.y + player.dirY * 24));
     const type = CROPS[harvestedCount % CROPS.length];
-
     plants.push({
-      x: spotX,
-      y: spotY,
+      gx: spotGx,
+      gy: spotGy,
       type,
       growth: 0.08,
       moisture: 0.7
     });
-    spawnParticles(spotX, spotY, '#86efac', 8);
+    spawnParticlesAtGrid(spotGx, spotGy, '#86efac', 8);
     playTone(392, 0.09, 'sine', 0.05, 523);
   }
 
   function actionWaterOrRepel() {
     for (let i = pests.length - 1; i >= 0; i--) {
-      if (Math.hypot(player.x - pests[i].x, player.y - pests[i].y) < 76) {
-        spawnParticles(pests[i].x, pests[i].y, '#fde047', 10);
+      if (Math.hypot(player.gx - pests[i].gx, player.gy - pests[i].gy) < 1.35) {
+        spawnParticlesAtGrid(pests[i].gx, pests[i].gy, '#fde047', 10);
         pests.splice(i, 1);
         score += 15;
         if (score > bestScore) {
@@ -618,20 +605,21 @@
     water = Math.max(0, water - 5);
     updateHud();
 
-    const targetX = player.x + player.dirX * 26;
-    const targetY = player.y + player.dirY * 26;
+    const targetGx = player.gx + player.dirX * 0.6;
+    const targetGy = player.gy + player.dirY * 0.6;
 
     for (const pl of plants) {
-      if (Math.hypot(pl.x - targetX, pl.y - targetY) < 64) {
+      if (Math.hypot(pl.gx - targetGx, pl.gy - targetGy) < 1.25) {
         pl.moisture = 1;
         if (pl.growth < 1) pl.growth = Math.min(1, pl.growth + 0.2);
       }
     }
 
+    const basePos = isoToScreen(targetGx, targetGy, 14);
     for (let i = 0; i < 8; i++) {
       droplets.push({
-        x: targetX + (Math.random() - 0.5) * 36,
-        y: targetY - 14 + (Math.random() - 0.5) * 14,
+        x: basePos.x + (Math.random() - 0.5) * 32,
+        y: basePos.y + (Math.random() - 0.5) * 14,
         vy: 85 + Math.random() * 55,
         life: 0.35
       });
@@ -705,62 +693,42 @@
 
     if (state !== 'playing') return;
 
-    // Mouvement fluide type Zelda (accélération + friction + normalisation diagonale)
-    let ix = 0;
-    let iy = 0;
-    if (keys['ArrowLeft'] || keys['KeyA']) ix -= 1;
-    if (keys['ArrowRight'] || keys['KeyD']) ix += 1;
-    if (keys['ArrowUp'] || keys['KeyW']) iy -= 1;
-    if (keys['ArrowDown'] || keys['KeyS']) iy += 1;
+    // Direction écran -> vecteur grille isométrique
+    let sx = 0;
+    let sy = 0;
+    if (keys['ArrowLeft'] || keys['KeyA']) sx -= 1;
+    if (keys['ArrowRight'] || keys['KeyD']) sx += 1;
+    if (keys['ArrowUp'] || keys['KeyW']) sy -= 1;
+    if (keys['ArrowDown'] || keys['KeyS']) sy += 1;
 
-    if (ix !== 0 || iy !== 0) {
-      const len = Math.hypot(ix, iy);
-      ix /= len;
-      iy /= len;
-      player.dirX = ix;
-      player.dirY = iy;
-      player.vx += ix * player.accel * dt;
-      player.vy += iy * player.accel * dt;
-      const spd = Math.hypot(player.vx, player.vy);
-      if (spd > player.maxSpeed) {
-        player.vx = (player.vx / spd) * player.maxSpeed;
-        player.vy = (player.vy / spd) * player.maxSpeed;
-      }
-      player.stepPhase += dt * (8 + (spd / player.maxSpeed) * 6);
+    let dgx = 0;
+    let dgy = 0;
+    if (sx !== 0 || sy !== 0) {
+      const len = Math.hypot(sx, sy);
+      sx /= len;
+      sy /= len;
+      // Conversion écran vers axes isométriques
+      dgx = sx + sy;
+      dgy = sy - sx;
+      const gLen = Math.hypot(dgx, dgy) || 1;
+      dgx /= gLen;
+      dgy /= gLen;
+
+      player.dirX = dgx;
+      player.dirY = dgy;
+      player.stepPhase += dt * 11;
     } else {
-      const spd = Math.hypot(player.vx, player.vy);
-      if (spd > 0) {
-        const drop = Math.min(spd, player.friction * dt);
-        player.vx -= (player.vx / spd) * drop;
-        player.vy -= (player.vy / spd) * drop;
-      }
       player.stepPhase = 0;
     }
 
-    let nextX = Math.max(44, Math.min(W - 44, player.x + player.vx * dt));
-    let nextY = Math.max(115, Math.min(H - 44, player.y + player.vy * dt));
+    const nextGx = player.gx + dgx * player.speed * dt;
+    const nextGy = player.gy + dgy * player.speed * dt;
+    if (isWalkable(nextGx, player.gy)) player.gx = nextGx;
+    if (isWalkable(player.gx, nextGy)) player.gy = nextGy;
 
-    // Collision douce avec les buissons
-    for (const b of bushes) {
-      const dx = nextX - b.x;
-      const dy = nextY - b.y;
-      const d = Math.hypot(dx, dy) || 0.001;
-      const minD = player.r + b.r * 0.72;
-      if (d < minD) {
-        nextX = b.x + (dx / d) * minD;
-        nextY = b.y + (dy / d) * minD;
-      }
-    }
-
-    player.x = nextX;
-    player.y = nextY;
-
-    // Recharge à la source
-    if (Math.hypot(player.x - spring.x, player.y - spring.y) < spring.r + 34) {
-      if (water < 100) {
-        water = Math.min(100, water + 30 * dt);
-        updateHud();
-      }
+    if (nearWater(player.gx, player.gy) && water < 100) {
+      water = Math.min(100, water + 32 * dt);
+      updateHud();
     }
 
     for (const pl of plants) {
@@ -777,33 +745,33 @@
 
     for (let i = pests.length - 1; i >= 0; i--) {
       const pest = pests[i];
-      let targetX = player.x;
-      let targetY = player.y;
+      let targetGx = player.gx;
+      let targetGy = player.gy;
       if (plants.length > 0) {
         let closest = plants[0];
-        let bestD = Math.hypot(pest.x - closest.x, pest.y - closest.y);
+        let bestD = Math.hypot(pest.gx - closest.gx, pest.gy - closest.gy);
         for (const pl of plants) {
-          const d = Math.hypot(pest.x - pl.x, pest.y - pl.y);
+          const d = Math.hypot(pest.gx - pl.gx, pest.gy - pl.gy);
           if (d < bestD) { bestD = d; closest = pl; }
         }
-        targetX = closest.x;
-        targetY = closest.y;
-        if (bestD < 16) {
+        targetGx = closest.gx;
+        targetGy = closest.gy;
+        if (bestD < 0.45) {
           pest.nibTimer += dt;
           if (pest.nibTimer >= 2.2) {
             pest.nibTimer = 0;
             closest.growth = Math.max(0.15, closest.growth - 0.3);
-            spawnParticles(closest.x, closest.y, '#f87171', 6);
+            spawnParticlesAtGrid(closest.gx, closest.gy, '#f87171', 6);
           }
           continue;
         }
       }
 
-      const dx = targetX - pest.x;
-      const dy = targetY - pest.y;
+      const dx = targetGx - pest.gx;
+      const dy = targetGy - pest.gy;
       const dist = Math.hypot(dx, dy) || 1;
-      pest.x += (dx / dist) * pest.speed * dt;
-      pest.y += (dy / dist) * pest.speed * dt;
+      pest.gx += (dx / dist) * pest.speed * dt;
+      pest.gy += (dy / dist) * pest.speed * dt;
     }
 
     water = Math.max(0, water - 0.65 * dt);
@@ -811,197 +779,249 @@
     if (water <= 0) triggerGameOver();
   }
 
-  function drawSplinePath(pts, width, color) {
-    ctx.save();
-    ctx.strokeStyle = color;
-    ctx.lineWidth = width;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.beginPath();
-    ctx.moveTo(pts[0].x, pts[0].y);
-    for (let i = 1; i < pts.length - 1; i++) {
-      const midX = (pts[i].x + pts[i + 1].x) * 0.5;
-      const midY = (pts[i].y + pts[i + 1].y) * 0.5;
-      ctx.quadraticCurveTo(pts[i].x, pts[i].y, midX, midY);
+  function drawIsoDiamond(gx, gy, topColor, sideColor = null, height = 0) {
+    const pTop = isoToScreen(gx, gy, height);
+    const pRight = isoToScreen(gx + 1, gy, height);
+    const pBottom = isoToScreen(gx + 1, gy + 1, height);
+    const pLeft = isoToScreen(gx, gy + 1, height);
+
+    if (height > 0 && sideColor) {
+      // Face gauche surélevée
+      ctx.fillStyle = sideColor;
+      ctx.beginPath();
+      ctx.moveTo(pLeft.x, pLeft.y);
+      ctx.lineTo(pBottom.x, pBottom.y);
+      ctx.lineTo(pBottom.x, pBottom.y + height);
+      ctx.lineTo(pLeft.x, pLeft.y + height);
+      ctx.closePath();
+      ctx.fill();
+
+      // Face droite surélevée
+      ctx.fillStyle = '#0f2613';
+      ctx.beginPath();
+      ctx.moveTo(pBottom.x, pBottom.y);
+      ctx.lineTo(pRight.x, pRight.y);
+      ctx.lineTo(pRight.x, pRight.y + height);
+      ctx.lineTo(pBottom.x, pBottom.y + height);
+      ctx.closePath();
+      ctx.fill();
     }
-    const last = pts[pts.length - 1];
-    ctx.lineTo(last.x, last.y);
+
+    ctx.fillStyle = topColor;
+    ctx.beginPath();
+    ctx.moveTo(pTop.x, pTop.y);
+    ctx.lineTo(pRight.x, pRight.y);
+    ctx.lineTo(pBottom.x, pBottom.y);
+    ctx.lineTo(pLeft.x, pLeft.y);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = 'rgba(0, 0, 0, 0.14)';
+    ctx.lineWidth = 1;
     ctx.stroke();
+  }
+
+  function drawIsoBush(gx, gy) {
+    const pos = isoToScreen(gx + 0.5, gy + 0.5, 0);
+    ctx.save();
+    ctx.translate(pos.x, pos.y);
+
+    // Ombre isométrique
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
+    ctx.beginPath();
+    ctx.ellipse(0, 2, 18, 9, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Buisson volumétrique
+    ctx.fillStyle = '#14532d';
+    ctx.beginPath();
+    ctx.arc(0, -10, 15, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#16a34a';
+    ctx.beginPath();
+    ctx.arc(-4, -13, 10, 0, Math.PI * 2);
+    ctx.arc(5, -11, 9, 0, Math.PI * 2);
+    ctx.fill();
+
     ctx.restore();
   }
 
-  function drawWorld() {
-    // Pelouse
-    const grad = ctx.createRadialGradient(W * 0.5, H * 0.5, 90, W * 0.5, H * 0.5, W * 0.7);
-    grad.addColorStop(0, '#29632c');
-    grad.addColorStop(0.7, '#1f4e22');
-    grad.addColorStop(1, '#153618');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, W, H);
+  function drawIsoPlant(pl, highlight) {
+    const pos = isoToScreen(pl.gx, pl.gy, 0);
+    const scale = 0.4 + pl.growth * 0.6;
+    ctx.save();
+    ctx.translate(pos.x, pos.y);
 
-    // Bordure de chemin puis chemin de terre sinueux style Zelda
-    drawSplinePath(pathPoints, 64, '#5c4028');
-    drawSplinePath(pathPoints, 52, '#9c7349');
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
+    ctx.beginPath();
+    ctx.ellipse(0, 2, 13 * scale, 6.5 * scale, 0, 0, Math.PI * 2);
+    ctx.fill();
 
-    drawSplinePath(branchPathPoints, 50, '#5c4028');
-    drawSplinePath(branchPathPoints, 40, '#9c7349');
-
-    // Touffes d'herbe
-    for (const g of grassTufts) {
-      const sway = Math.sin(worldTime * 2.2 + g.x * 0.02 + g.y * 0.02) * 3;
-      ctx.save();
-      ctx.translate(g.x, g.y);
-      ctx.scale(g.scale, g.scale);
-      ctx.strokeStyle = g.shade;
-      ctx.lineWidth = 2.2;
+    if (highlight) {
+      ctx.strokeStyle = '#fef08a';
+      ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.quadraticCurveTo(-4 + sway, -8, -7 + sway, -13);
-      ctx.moveTo(0, 0);
-      ctx.quadraticCurveTo(0 + sway, -9, 0 + sway, -15);
-      ctx.moveTo(0, 0);
-      ctx.quadraticCurveTo(4 + sway, -8, 7 + sway, -13);
+      ctx.ellipse(0, 0, 19, 10, 0, 0, Math.PI * 2);
       ctx.stroke();
-      ctx.restore();
     }
 
-    // Source d'eau
-    ctx.save();
-    ctx.translate(spring.x, spring.y);
-    ctx.fillStyle = '#3d5a45';
+    ctx.fillStyle = pl.type.leaf;
     ctx.beginPath();
-    ctx.ellipse(0, 2, spring.r + 7, spring.r * 0.74 + 5, 0.15, 0, Math.PI * 2);
+    ctx.ellipse(-8 * scale, -8 * scale, 8 * scale, 4.5 * scale, -0.4, 0, Math.PI * 2);
+    ctx.ellipse(8 * scale, -8 * scale, 8 * scale, 4.5 * scale, 0.4, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.fillStyle = '#0ea5e9';
+    ctx.fillStyle = pl.type.color;
     ctx.beginPath();
-    ctx.ellipse(0, 0, spring.r, spring.r * 0.7, 0.15, 0, Math.PI * 2);
+    ctx.arc(0, -6 * scale, 9.5 * scale, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.strokeStyle = 'rgba(224, 242, 254, 0.45)';
-    ctx.lineWidth = 2;
-    const ripple = (worldTime * 14) % 18;
-    ctx.beginPath();
-    ctx.ellipse(0, 0, 11 + ripple, (11 + ripple) * 0.68, 0.15, 0, Math.PI * 2);
-    ctx.stroke();
     ctx.restore();
-
-    // Buissons
-    for (const b of bushes) {
-      ctx.save();
-      ctx.translate(b.x, b.y);
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
-      ctx.beginPath();
-      ctx.ellipse(0, b.r * 0.65, b.r * 0.9, b.r * 0.35, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = '#1b5e20';
-      ctx.beginPath();
-      ctx.arc(0, 0, b.r, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = '#2e7d32';
-      ctx.beginPath();
-      ctx.arc(-b.r * 0.3, -b.r * 0.25, b.r * 0.62, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    }
   }
 
-  function drawPlants() {
-    const near = state === 'playing' ? findNearbyPlant(52) : null;
+  function drawIsoPest(pest) {
+    const pos = isoToScreen(pest.gx, pest.gy, 0);
+    ctx.save();
+    ctx.translate(pos.x, pos.y);
 
-    for (const pl of plants) {
-      const scale = 0.35 + pl.growth * 0.65;
-      ctx.save();
-      ctx.translate(pl.x, pl.y);
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
+    ctx.beginPath();
+    ctx.ellipse(0, 2, 12, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
 
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
-      ctx.beginPath();
-      ctx.ellipse(0, 8, 14 * scale, 6 * scale, 0, 0, Math.PI * 2);
-      ctx.fill();
+    ctx.fillStyle = '#991b1b';
+    ctx.beginPath();
+    ctx.arc(0, -8, 12, 0, Math.PI * 2);
+    ctx.fill();
 
-      if (near === pl) {
-        ctx.strokeStyle = '#fef08a';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(0, 0, 22, 0, Math.PI * 2);
-        ctx.stroke();
-      }
+    ctx.fillStyle = '#fca5a5';
+    ctx.beginPath();
+    ctx.arc(-3.5, -10, 2.5, 0, Math.PI * 2);
+    ctx.arc(3.5, -10, 2.5, 0, Math.PI * 2);
+    ctx.fill();
 
-      ctx.fillStyle = pl.type.leaf;
-      ctx.beginPath();
-      ctx.ellipse(-10 * scale, -3 * scale, 10 * scale, 5.5 * scale, -0.45, 0, Math.PI * 2);
-      ctx.ellipse(10 * scale, -3 * scale, 10 * scale, 5.5 * scale, 0.45, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = pl.type.color;
-      ctx.beginPath();
-      ctx.arc(0, 3 * scale, 11 * scale, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.restore();
-    }
+    ctx.restore();
   }
 
-  function drawPests() {
-    for (const pest of pests) {
-      ctx.save();
-      ctx.translate(pest.x, pest.y);
-      ctx.fillStyle = '#991b1b';
-      ctx.beginPath();
-      ctx.arc(0, 0, pest.r, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = '#fca5a5';
-      ctx.beginPath();
-      ctx.arc(-4, -3, 2.8, 0, Math.PI * 2);
-      ctx.arc(4, -3, 2.8, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    }
-  }
-
-  function drawPlayer() {
+  function drawIsoPlayer() {
     if (state === 'black_screen' || state === 'menu' || state === 'gameover') return;
+    const pos = isoToScreen(player.gx, player.gy, 0);
     const bob = Math.sin(player.stepPhase) * 2.5;
-    const lookX = player.dirX * 3.5;
-    const lookY = player.dirY * 2.5;
 
     ctx.save();
-    ctx.translate(player.x, player.y + bob);
+    ctx.translate(pos.x, pos.y - bob);
 
     ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
     ctx.beginPath();
-    ctx.ellipse(0, 15 - bob, 13, 5.5, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 2 + bob, 13, 6.5, 0, 0, Math.PI * 2);
     ctx.fill();
 
     // Tunique
     ctx.fillStyle = '#16a34a';
     ctx.beginPath();
-    ctx.arc(0, 4, player.r * 0.85, 0, Math.PI * 2);
+    ctx.arc(0, -10, 12, 0, Math.PI * 2);
     ctx.fill();
 
     // Tête
     ctx.fillStyle = '#fed7aa';
     ctx.beginPath();
-    ctx.arc(0, -9, 10.5, 0, Math.PI * 2);
+    ctx.arc(0, -22, 10, 0, Math.PI * 2);
     ctx.fill();
 
-    // Yeux orientés selon la direction
-    ctx.fillStyle = '#0f172a';
-    ctx.beginPath();
-    ctx.arc(-3.5 + lookX, -9 + lookY, 1.8, 0, Math.PI * 2);
-    ctx.arc(3.5 + lookX, -9 + lookY, 1.8, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Bonnet / capuche
+    // Capuche
     ctx.fillStyle = '#15803d';
     ctx.beginPath();
-    ctx.arc(0, -12, 11.5, Math.PI, 0);
+    ctx.arc(0, -25, 11, Math.PI, 0);
     ctx.fill();
 
     ctx.restore();
+  }
+
+  function drawIsoWorld() {
+    ctx.fillStyle = '#09110c';
+    ctx.fillRect(0, 0, W, H);
+
+    // Socle isométrique de la parcelle
+    const pN = isoToScreen(0, 0, 0);
+    const pE = isoToScreen(GRID_SIZE, 0, 0);
+    const pS = isoToScreen(GRID_SIZE, GRID_SIZE, 0);
+    const pW = isoToScreen(0, GRID_SIZE, 0);
+    const slabH = 18;
+
+    ctx.fillStyle = '#261b12';
+    ctx.beginPath();
+    ctx.moveTo(pW.x, pW.y);
+    ctx.lineTo(pS.x, pS.y);
+    ctx.lineTo(pS.x, pS.y + slabH);
+    ctx.lineTo(pW.x, pW.y + slabH);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = '#38271a';
+    ctx.beginPath();
+    ctx.moveTo(pS.x, pS.y);
+    ctx.lineTo(pE.x, pE.y);
+    ctx.lineTo(pE.x, pE.y + slabH);
+    ctx.lineTo(pS.x, pS.y + slabH);
+    ctx.closePath();
+    ctx.fill();
+
+    // Tuiles : herbe, chemins droits isométriques et bassin d'eau
+    for (let y = 0; y < GRID_SIZE; y++) {
+      for (let x = 0; x < GRID_SIZE; x++) {
+        const cell = baseMap[y][x];
+        if (cell === 1) {
+          // Chemin droit isométrique
+          drawIsoDiamond(x, y, '#b88b5a');
+        } else if (cell === 2) {
+          const wave = Math.sin(worldTime * 3 + x + y) * 6;
+          drawIsoDiamond(x, y, wave > 0 ? '#0ea5e9' : '#0284c7');
+        } else {
+          const shade = (x + y) % 2 === 0 ? '#245c29' : '#29662e';
+          drawIsoDiamond(x, y, shade);
+        }
+      }
+    }
+
+    // Tri par profondeur isométrique (gx + gy) pour plantes, nuisibles, buissons et joueur
+    const nearPlant = state === 'playing' ? findNearbyPlant(1.05) : null;
+    const renderables = [];
+
+    for (let y = 0; y < GRID_SIZE; y++) {
+      for (let x = 0; x < GRID_SIZE; x++) {
+        if (baseMap[y][x] === 3) {
+          renderables.push({
+            depth: x + y + 1,
+            draw: () => drawIsoBush(x, y)
+          });
+        }
+      }
+    }
+
+    for (const pl of plants) {
+      renderables.push({
+        depth: pl.gx + pl.gy,
+        draw: () => drawIsoPlant(pl, nearPlant === pl)
+      });
+    }
+
+    for (const pest of pests) {
+      renderables.push({
+        depth: pest.gx + pest.gy,
+        draw: () => drawIsoPest(pest)
+      });
+    }
+
+    if (state !== 'black_screen' && state !== 'menu' && state !== 'gameover') {
+      renderables.push({
+        depth: player.gx + player.gy,
+        draw: drawIsoPlayer
+      });
+    }
+
+    renderables.sort((a, b) => a.depth - b.depth);
+    for (const item of renderables) item.draw();
   }
 
   function drawEffects() {
@@ -1023,7 +1043,7 @@
     }
   }
 
-  // Écran noir au début qui disparaît tranquillement
+  // Écran noir d'ouverture qui disparaît tranquillement
   function drawBlackScreenIntro() {
     if (state !== 'black_screen') return;
     const p = Math.min(1, introTimer / INTRO_DURATION);
@@ -1036,10 +1056,7 @@
 
   function render() {
     ctx.save();
-    drawWorld();
-    drawPlants();
-    drawPests();
-    drawPlayer();
+    drawIsoWorld();
     drawEffects();
     drawBlackScreenIntro();
     ctx.restore();

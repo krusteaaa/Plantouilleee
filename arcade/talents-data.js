@@ -26,17 +26,17 @@ window.CACTULAND_DATA = (function() {
     greffe_express: {
       id: 'greffe_express',
       name: 'Greffe Express (Pereskiopsis)',
-      cooldown: 12,
+      cooldown: 6,
       effectLabel: '+28% croissance & reprise des semis/greffes pendant un cycle',
       growthBoost: 28,
       hydrationBoost: 0,
       yieldBoost: 10,
       defenseBoost: 0
     },
-    ondée_brume: {
-      id: 'ondée_brume',
+    ondee_brume: {
+      id: 'ondee_brume',
       name: 'Ondée & Brume',
-      cooldown: 10,
+      cooldown: 5,
       effectLabel: '+35% hydratation et +12% croissance sur les parcelles',
       growthBoost: 12,
       hydrationBoost: 35,
@@ -46,7 +46,7 @@ window.CACTULAND_DATA = (function() {
     rempart_vegetal: {
       id: 'rempart_vegetal',
       name: 'Rempart Végétal',
-      cooldown: 14,
+      cooldown: 7,
       effectLabel: '+40% protection contre nuisibles/gel et +10% rendement',
       growthBoost: 5,
       hydrationBoost: 5,
@@ -56,7 +56,7 @@ window.CACTULAND_DATA = (function() {
     recolte_fertile: {
       id: 'recolte_fertile',
       name: 'Récolte Fertile',
-      cooldown: 12,
+      cooldown: 6,
       effectLabel: '+30% rendement immédiat sur cultures et vergers',
       growthBoost: 8,
       hydrationBoost: 5,
@@ -113,7 +113,7 @@ window.CACTULAND_DATA = (function() {
               code: 'n1', role: 'notable', name: 'Racines profondes', niv: 14, rFactor: 1.48,
               savoir: 'Favoriser un système racinaire profond par arrosages espacés et francs.',
               desc: '+1 emplacement désert et +20% économie d’eau ; débloque Ondée & Brume.',
-              bonus: { water: 20, slots: 1, unlockGesture: 'ondée_brume' }
+              bonus: { water: 20, slots: 1, unlockGesture: 'ondee_brume' }
             },
             {
               code: 'k1', role: 'keystone', name: 'Cœur sec', niv: 30, rFactor: 1.98,
@@ -518,7 +518,6 @@ window.CACTULAND_DATA = (function() {
     }
   ];
 
-  // Passerelle clé Désert <-> Tropicales (Pereskiopsis <-> Trichocereus) + passerelles entre biomes
   const BRIDGES = [
     {
       id: 'br_pereskiopsis_trichocereus',

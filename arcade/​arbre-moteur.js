@@ -1,7 +1,9 @@
 (function() {
-  const { MAX_POINTS, SVG_ICONS, KIND_TEXT, SPECS, RING_LINKS, computeTotals } = window.CACTULAND_DATA;
+  const { MAX_POINTS, ICONS, ROLE_LABELS, BIOMES, BRIDGES, evaluateTree } = window.CACTULAND_DATA;
   const SVG_NS = 'http://www.w3.org/2000/svg';
-  const CX = 750, CY = 750;
+  const CX = 800, CY = 800;
+  const RADII = [295, 435, 575];
+  const BASE_R = 13;
 
   const nodes = {};
   const edges = [];
@@ -12,89 +14,114 @@
   }
 
   nodes.center = {
-    id: 'center', x: CX, y: CY, r: 42,
-    type: 'center', name: 'Départ', icon: 'seed',
+    id: 'center',
+    x: CX,
+    y: CY,
+    r: 42,
+    role: 'center',
+    name: 'Graine Fondatrice',
+    icon: 'seed',
     color: '#2E4A32',
-    desc: 'Le point de départ de tous les jardiniers'
+    savoir: 'Observer le sol, la lumière et les besoins de chaque plante avant d’agir.',
+    desc: 'Racine commune du jardin : choisis ta première famille botanique.'
   };
 
-  SPECS.forEach(spec => {
-    const gwPos = polar(spec.angle, 165);
-    const gwId = 'gw_' + spec.id;
+  BIOMES.forEach(biome => {
+    const gwPos = polar(biome.angle, 165);
+    const gwId = 'gw_' + biome.id;
+
     nodes[gwId] = {
-      id: gwId, x: gwPos.x, y: gwPos.y, r: 28,
-      type: 'gateway', name: spec.name, icon: spec.icon,
-      desc: spec.name + ' — spécialisation',
-      color: spec.color, specId: spec.id
+      id: gwId,
+      x: gwPos.x,
+      y: gwPos.y,
+      r: 28,
+      role: 'gateway',
+      name: biome.name,
+      icon: biome.icon,
+      color: biome.color,
+      biomeId: biome.id,
+      desc: 'Famille ' + biome.name + ' : ouvre 3 sous-spécialités et clés de maîtrise.'
     };
-    edges.push({ from: 'center', to: gwId, curve: 14 });
+    edges.push({ from: 'center', to: gwId, curve: 10 });
 
-    spec.branches.forEach((branch, bi) => {
-      const branchAngle = spec.angle + (bi - 1) * 18;
-      const radii = [305, 445, 575];
-      const types = ['small', 'notable', 'keystone'];
-      const rsizes = [16, 22, 27];
+    biome.paths.forEach((pathObj, pi) => {
       let prevId = gwId;
+      pathObj.nodes.forEach((t, ti) => {
+        const spread = pathObj.offset * (ti === 0 ? 0.85 : (ti === 1 ? 1.15 : 1.0));
+        const pos = polar(biome.angle + spread, RADII[ti]);
+        const id = `${biome.id}_${pathObj.id}_${t.code}`;
 
-      branch.talents.forEach((talent, ti) => {
-        const pos = polar(branchAngle, radii[ti]);
-        const id = spec.id + '_b' + bi + '_' + ti;
         nodes[id] = {
-          id, x: pos.x, y: pos.y, r: rsizes[ti],
-          type: types[ti], name: talent.name,
-          desc: talent.desc, niv: talent.niv,
-          effect: talent.effect,
-          icon: types[ti] === 'keystone' ? 'crown' : spec.icon,
-          color: spec.color, branch: branch.name, specId: spec.id
+          id,
+          x: pos.x,
+          y: pos.y,
+          r: Math.round(BASE_R * t.rFactor),
+          role: t.role,
+          name: t.name,
+          niv: t.niv,
+          savoir: t.savoir,
+          desc: t.desc,
+          bonus: t.bonus,
+          icon: t.role === 'keystone' ? 'keystone' : biome.icon,
+          color: biome.color,
+          pathTitle: pathObj.title,
+          biomeId: biome.id
         };
-        edges.push({ from: prevId, to: id, curve: (bi - 1) * 8 });
+
+        edges.push({ from: prevId, to: id, curve: (pi - 1) * 9 });
         prevId = id;
       });
-
-      if (bi === 1 && spec.sideTalent) {
-        const st = spec.sideTalent;
-        const stPos = polar(spec.angle + st.angleOffset, st.r);
-        const stId = spec.id + '_side';
-        nodes[stId] = {
-          id: stId, x: stPos.x, y: stPos.y, r: 17,
-          type: 'notable', name: st.name,
-          desc: st.desc, niv: st.niv, effect: st.effect,
-          icon: spec.icon, color: spec.color,
-          branch: 'Synergie locale', specId: spec.id
-        };
-        edges.push({ from: spec.id + '_b1_1', to: stId, curve: -12 });
-      }
     });
 
-    edges.push({ from: spec.id + '_b0_1', to: spec.id + '_b1_1', curve: -16 });
-    edges.push({ from: spec.id + '_b1_1', to: spec.id + '_b2_1', curve: -16 });
+    (biome.crossLinks || []).forEach(([aCode, bCode, curve]) => {
+      const aId = `${biome.id}_${aCode}`;
+      const bId = `${biome.id}_${bCode}`;
+      if (nodes[aId] && nodes[bId]) {
+        edges.push({ from: aId, to: bId, curve, cross: true });
+      }
+    });
   });
 
-  RING_LINKS.forEach((lnk, i) => {
-    const pos = polar(lnk.angle, 575);
-    nodes[lnk.id] = {
-      id: lnk.id, x: pos.x, y: pos.y, r: 19,
-      type: 'link', name: lnk.name, desc: lnk.desc,
-      effect: lnk.effect, icon: 'link', color: lnk.color
+  BRIDGES.forEach(br => {
+    const pos = polar(br.angle, br.r);
+    nodes[br.id] = {
+      id: br.id,
+      x: pos.x,
+      y: pos.y,
+      r: 21,
+      role: 'bridge',
+      name: br.name,
+      icon: br.id === 'br_pereskiopsis_trichocereus' ? 'graft' : 'bridge',
+      color: br.color,
+      savoir: br.savoir,
+      desc: br.desc,
+      bonus: br.bonus
     };
-    const prevSpec = SPECS[i];
-    const nextSpec = SPECS[(i + 1) % SPECS.length];
-    edges.push({ from: prevSpec.id + '_b2_2', to: lnk.id, curve: 28, ring: true });
-    edges.push({ from: lnk.id, to: nextSpec.id + '_b2_2', curve: 28, ring: true });
+    edges.push({ from: br.from, to: br.id, curve: 24, bridge: true });
+    edges.push({ from: br.id, to: br.to, curve: 24, bridge: true });
   });
 
   const allocated = new Set(['center']);
   let pointsSpent = 0;
 
-  function getNeighbors(id) {
+  // État simulé du jardin & gestes actifs
+  const gardenState = {
+    hydration: 75,
+    growthProgress: 20,
+    harvests: 0,
+    activeBuffs: { growth: 0, hydration: 0, yield: 0, defense: 0 },
+    gestureCooldowns: {}
+  };
+
+  function neighborsOf(id) {
     return edges
       .filter(e => e.from === id || e.to === id)
-      .map(e => e.from === id ? e.to : e.from);
+      .map(e => (e.from === id ? e.to : e.from));
   }
 
   function canAllocate(id) {
     if (id === 'center' || allocated.has(id) || pointsSpent >= MAX_POINTS) return false;
-    return getNeighbors(id).some(n => allocated.has(n));
+    return neighborsOf(id).some(n => allocated.has(n));
   }
 
   function canDeallocate(id) {
@@ -102,13 +129,13 @@
     const rem = new Set(allocated);
     rem.delete(id);
     const seen = new Set(['center']);
-    const q = ['center'];
-    while (q.length) {
-      const curr = q.shift();
-      for (const nxt of getNeighbors(curr)) {
+    const queue = ['center'];
+    while (queue.length) {
+      const curr = queue.shift();
+      for (const nxt of neighborsOf(curr)) {
         if (rem.has(nxt) && !seen.has(nxt)) {
           seen.add(nxt);
-          q.push(nxt);
+          queue.push(nxt);
         }
       }
     }
@@ -129,11 +156,12 @@
     update();
   }
 
-  function pathBetween(a, b, curve) {
+  function bezierPath(a, b, curve) {
     if (!curve) return `M ${a.x} ${a.y} L ${b.x} ${b.y}`;
     const mx = (a.x + b.x) / 2;
     const my = (a.y + b.y) / 2;
-    const dx = b.x - a.x, dy = b.y - a.y;
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
     const len = Math.hypot(dx, dy) || 1;
     const cx = mx + (-dy / len) * curve;
     const cy = my + (dx / len) * curve;
@@ -146,12 +174,12 @@
   edges.forEach((e, idx) => {
     const a = nodes[e.from], b = nodes[e.to];
     const p = document.createElementNS(SVG_NS, 'path');
-    p.setAttribute('d', pathBetween(a, b, e.curve));
+    p.setAttribute('d', bezierPath(a, b, e.curve));
     p.setAttribute('fill', 'none');
-    p.setAttribute('stroke', e.ring ? '#4A7C4E' : '#A85D3A');
-    p.setAttribute('stroke-width', e.ring ? '2.5' : '3.5');
+    p.setAttribute('stroke', e.bridge ? '#4A7C4E' : (e.cross ? '#C97B4A' : '#A85D3A'));
+    p.setAttribute('stroke-width', e.bridge ? '2.6' : (e.cross ? '2.2' : '3.5'));
     p.setAttribute('stroke-linecap', 'round');
-    if (e.ring) p.setAttribute('stroke-dasharray', '7 6');
+    if (e.bridge || e.cross) p.setAttribute('stroke-dasharray', '6 6');
     p.setAttribute('class', 'edge');
     p.id = 'edge_' + idx;
     edgesGroup.appendChild(p);
@@ -168,14 +196,14 @@
     halo.setAttribute('r', n.r + 6);
     halo.setAttribute('fill', 'none');
     halo.setAttribute('stroke', '#F5B841');
-    halo.setAttribute('stroke-width', n.type === 'keystone' ? '3' : '2');
-    if (n.type === 'link') halo.setAttribute('stroke-dasharray', '4 3');
+    halo.setAttribute('stroke-width', n.role === 'keystone' || n.role === 'notable' ? '2.6' : '1.8');
+    if (n.role === 'bridge') halo.setAttribute('stroke-dasharray', '4 3');
     halo.setAttribute('class', 'halo');
     g.appendChild(halo);
 
     let shape;
-    if (n.type === 'keystone') {
-      const s = n.r * 1.45;
+    if (n.role === 'keystone') {
+      const s = n.r * 1.42;
       shape = document.createElementNS(SVG_NS, 'rect');
       shape.setAttribute('x', n.x - s / 2);
       shape.setAttribute('y', n.y - s / 2);
@@ -191,19 +219,19 @@
     }
     shape.setAttribute('fill', n.color || '#F4E4C1');
     shape.setAttribute('stroke', '#2C1810');
-    shape.setAttribute('stroke-width', '3');
+    shape.setAttribute('stroke-width', n.role === 'notable' ? '3.6' : '3');
     shape.setAttribute('class', 'shape');
     g.appendChild(shape);
 
-    const sz = n.type === 'center' ? 30 : (n.type === 'gateway' ? 23 : (n.type === 'small' ? 15 : 19));
+    const iconPx = n.role === 'center' ? 30 : (n.role === 'gateway' ? 23 : (n.role === 'minor' ? 14 : 18));
     const ic = document.createElementNS(SVG_NS, 'g');
-    ic.setAttribute('transform', `translate(${n.x - sz / 2}, ${n.y - sz / 2}) scale(${sz / 24})`);
+    ic.setAttribute('transform', `translate(${n.x - iconPx / 2}, ${n.y - iconPx / 2}) scale(${iconPx / 24})`);
     ic.setAttribute('color', '#FFF8E7');
     ic.setAttribute('pointer-events', 'none');
-    ic.innerHTML = SVG_ICONS[n.icon] || SVG_ICONS.seed;
+    ic.innerHTML = ICONS[n.icon] || ICONS.seed;
     g.appendChild(ic);
 
-    if (n.type === 'gateway') {
+    if (n.role === 'gateway') {
       const lbl = document.createElementNS(SVG_NS, 'text');
       lbl.setAttribute('x', n.x);
       lbl.setAttribute('y', n.y - n.r - 12);
@@ -235,21 +263,119 @@
     nodesGroup.appendChild(g);
   });
 
-  function renderSummary() {
-    const totals = computeTotals(allocated, nodes);
-    const items = [
-      ['Rendement', `+${totals.yield}%`],
-      ['Croissance', `+${totals.growth}%`],
-      ['Eau', `+${totals.water}%`],
-      ['Floraison', `+${totals.bloom}%`],
-      ['Esthétique', `+${totals.beauty}%`],
-      ['Défense', `+${totals.def}%`],
-      ['Emplacements', `+${totals.slots}`]
+  function triggerGesture(gesture) {
+    if ((gardenState.gestureCooldowns[gesture.id] || 0) > 0) return;
+
+    gardenState.gestureCooldowns[gesture.id] = gesture.cooldown;
+    gardenState.hydration = Math.min(100, gardenState.hydration + (gesture.hydrationBoost || 0));
+
+    const evaluation = evaluateTree(allocated, nodes);
+    const totalGrowth = evaluation.stats.growth + (gesture.growthBoost || 0);
+    const totalYield = evaluation.stats.yield + (gesture.yieldBoost || 0);
+
+    gardenState.growthProgress += 25 + Math.floor(totalGrowth / 6);
+    if (gardenState.growthProgress >= 100) {
+      const cycles = Math.floor(gardenState.growthProgress / 100);
+      gardenState.growthProgress %= 100;
+      const gain = Math.max(1, Math.round(cycles * (1 + totalYield / 100)));
+      gardenState.harvests += gain;
+    }
+
+    update();
+  }
+
+  function advanceGardenCycle() {
+    const evaluation = evaluateTree(allocated, nodes);
+    const s = evaluation.stats;
+
+    // Décrément des temps de recharge des gestes actifs
+    Object.keys(gardenState.gestureCooldowns).forEach(k => {
+      if (gardenState.gestureCooldowns[k] > 0) {
+        gardenState.gestureCooldowns[k]--;
+      }
+    });
+
+    // Consommation d'eau atténuée par l'économie d'eau
+    const waterLoss = Math.max(4, 16 - Math.floor(s.water / 5));
+    gardenState.hydration = Math.max(0, Math.min(100, gardenState.hydration - waterLoss + (s.water >= 40 ? 4 : 0)));
+
+    const growthStep = 15 + Math.floor(s.growth / 4) + (gardenState.hydration >= 40 ? 6 : 0);
+    gardenState.growthProgress += growthStep;
+
+    if (gardenState.growthProgress >= 100) {
+      const cycles = Math.floor(gardenState.growthProgress / 100);
+      gardenState.growthProgress %= 100;
+      const bonusYield = Math.max(1, Math.round(cycles * (1 + s.yield / 100)));
+      gardenState.harvests += bonusYield;
+    }
+
+    update();
+  }
+
+  function renderGardenPanel() {
+    const evaluation = evaluateTree(allocated, nodes);
+    const s = evaluation.stats;
+
+    const statsRows = [
+      ['Rendement', `+${s.yield}%`],
+      ['Croissance', `+${s.growth}%`],
+      ['Économie eau', `+${s.water}%`],
+      ['Floraison', `+${s.bloom}%`],
+      ['Esthétique', `+${s.beauty}%`],
+      ['Défense', `+${s.def}%`],
+      ['Emplacements', `+${s.slots}`],
+      ['Récoltes', `${gardenState.harvests}`]
     ];
 
-    document.getElementById('bonus-summary').innerHTML = items.map(([k, v]) =>
-      `<div class="bonus-line"><span>${k}</span><strong>${v}</strong></div>`
-    ).join('');
+    document.getElementById('bonus-summary').innerHTML = statsRows
+      .map(([k, v]) => `<div class="bonus-line"><span>${k}</span><strong>${v}</strong></div>`)
+      .join('');
+
+    const barsEl = document.getElementById('garden-bars');
+    if (barsEl) {
+      barsEl.innerHTML = `
+        <div class="bar-block">
+          <div class="bar-label"><span>Eau / Humidité</span><strong>${gardenState.hydration}%</strong></div>
+          <div class="bar-track"><div class="bar-fill water" style="width:${gardenState.hydration}%"></div></div>
+        </div>
+        <div class="bar-block">
+          <div class="bar-label"><span>Pousse / Maturation</span><strong>${gardenState.growthProgress}%</strong></div>
+          <div class="bar-track"><div class="bar-fill growth" style="width:${gardenState.growthProgress}%"></div></div>
+        </div>
+      `;
+    }
+
+    const gesturesEl = document.getElementById('gestures-list');
+    if (gesturesEl) {
+      if (!evaluation.unlockedGestures.length) {
+        gesturesEl.innerHTML = '<div class="empty-note">Débloque un savoir notable, une clé ou une passerelle pour activer un geste.</div>';
+      } else {
+        gesturesEl.innerHTML = '';
+        evaluation.unlockedGestures.forEach(g => {
+          const cd = gardenState.gestureCooldowns[g.id] || 0;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'gesture-btn' + (cd > 0 ? ' cooling' : '');
+          btn.disabled = cd > 0;
+          btn.title = g.effectLabel;
+          btn.innerHTML = `<span>${g.name}</span><strong>${cd > 0 ? cd + 't' : 'ACTIVER'}</strong>`;
+          btn.addEventListener('click', () => triggerGesture(g));
+          gesturesEl.appendChild(btn);
+        });
+      }
+    }
+
+    const knowHowEl = document.getElementById('knowhow-list');
+    if (knowHowEl) {
+      const recent = evaluation.knowHow.slice(-4).reverse();
+      if (!recent.length) {
+        knowHowEl.innerHTML = '<div class="empty-note">Aucun savoir débloqué pour l’instant.</div>';
+      } else {
+        knowHowEl.innerHTML = recent
+          .map(item => `<div class="knowhow-item"><strong>${item.name}</strong><span>${item.savoir}</span></div>`)
+          .join('');
+      }
+    }
   }
 
   function update() {
@@ -270,7 +396,7 @@
         shape.setAttribute('stroke-width', '4');
         shape.setAttribute('opacity', '1');
         shape.setAttribute('filter', 'url(#glow)');
-        halo.setAttribute('opacity', '0.9');
+        halo.setAttribute('opacity', '0.92');
       } else if (isAvail) {
         shape.setAttribute('stroke', '#F5B841');
         shape.setAttribute('stroke-width', '3.5');
@@ -302,15 +428,15 @@
         p.setAttribute('opacity', '0.9');
         p.removeAttribute('filter');
       } else {
-        p.setAttribute('stroke', e.ring ? '#4A7C4E' : '#A85D3A');
-        p.setAttribute('stroke-width', e.ring ? '2.5' : '3');
+        p.setAttribute('stroke', e.bridge ? '#4A7C4E' : (e.cross ? '#C97B4A' : '#A85D3A'));
+        p.setAttribute('stroke-width', e.bridge ? '2.5' : (e.cross ? '2.2' : '3.2'));
         p.setAttribute('opacity', '0.45');
         p.removeAttribute('filter');
       }
     });
 
     document.getElementById('points').textContent = 'Points : ' + pointsSpent + ' / ' + MAX_POINTS;
-    renderSummary();
+    renderGardenPanel();
   }
 
   nodesGroup.addEventListener('click', e => {
@@ -332,17 +458,19 @@
     const n = nodes[g.getAttribute('data-id')];
     if (!n) return;
     tooltip.style.display = 'block';
-    const info = [];
-    if (n.branch) info.push(n.branch);
-    if (n.niv) info.push('Niv. ' + n.niv);
+    const meta = [];
+    if (n.pathTitle) meta.push(n.pathTitle);
+    if (n.niv) meta.push('Niv. ' + n.niv);
+    const savoirHtml = n.savoir ? `<div class="tt-savoir">Savoir : ${n.savoir}</div>` : '';
     tooltip.innerHTML =
-      '<div class="kind">' + (KIND_TEXT[n.type] || '') + '</div>' +
+      '<div class="kind">' + (ROLE_LABELS[n.role] || '') + '</div>' +
       '<strong>' + n.name + '</strong>' +
-      n.desc +
-      (info.length ? '<em>' + info.join(' · ') + '</em>' : '');
+      savoirHtml +
+      '<div>' + n.desc + '</div>' +
+      (meta.length ? '<em>' + meta.join(' · ') + '</em>' : '');
 
-    tooltip.style.left = Math.min(e.clientX + 18, window.innerWidth - 290) + 'px';
-    tooltip.style.top = Math.min(e.clientY + 18, window.innerHeight - 140) + 'px';
+    tooltip.style.left = Math.min(e.clientX + 18, window.innerWidth - 300) + 'px';
+    tooltip.style.top = Math.min(e.clientY + 18, window.innerHeight - 170) + 'px';
   });
   nodesGroup.addEventListener('pointerleave', () => { tooltip.style.display = 'none'; });
 
@@ -350,8 +478,17 @@
     allocated.clear();
     allocated.add('center');
     pointsSpent = 0;
+    gardenState.hydration = 75;
+    gardenState.growthProgress = 20;
+    gardenState.harvests = 0;
+    gardenState.gestureCooldowns = {};
     update();
   });
+
+  const stepBtn = document.getElementById('step-cycle');
+  if (stepBtn) {
+    stepBtn.addEventListener('click', advanceGardenCycle);
+  }
 
   const viewport = document.getElementById('viewport');
   const wrap = document.getElementById('wrap');

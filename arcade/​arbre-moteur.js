@@ -1,7 +1,7 @@
 (function() {
-  const { MAX_POINTS, ICONS, TIER_LABEL, SPECS, BRIDGES, computeSummary } = window.CACTULAND_DATA;
+  const { MAX_POINTS, SVG_ICONS, KIND_TEXT, SPECS, RING_LINKS, computeTotals } = window.CACTULAND_DATA;
   const SVG_NS = 'http://www.w3.org/2000/svg';
-  const CX = 700, CY = 700;
+  const CX = 750, CY = 750;
 
   const nodes = {};
   const edges = [];
@@ -12,26 +12,26 @@
   }
 
   nodes.center = {
-    id: 'center', x: CX, y: CY, r: 40,
-    type: 'center', name: 'Cœur du Jardin', icon: 'seed',
+    id: 'center', x: CX, y: CY, r: 42,
+    type: 'center', name: 'Départ', icon: 'seed',
     color: '#2E4A32',
-    desc: 'Point de départ de tout jardinier. Choisis ta première spécialisation parmi les 5 biomes.'
+    desc: 'Le point de départ de tous les jardiniers'
   };
 
   SPECS.forEach(spec => {
-    const gwPos = polar(spec.angle, 155);
+    const gwPos = polar(spec.angle, 165);
     const gwId = 'gw_' + spec.id;
     nodes[gwId] = {
       id: gwId, x: gwPos.x, y: gwPos.y, r: 28,
       type: 'gateway', name: spec.name, icon: spec.icon,
-      desc: 'Spécialisation ' + spec.name + ' — ouvre 3 lignées d’évolution.',
+      desc: spec.name + ' — spécialisation',
       color: spec.color, specId: spec.id
     };
-    edges.push({ from: 'center', to: gwId, curve: 0 });
+    edges.push({ from: 'center', to: gwId, curve: 14 });
 
     spec.branches.forEach((branch, bi) => {
-      const branchAngle = spec.angle + (bi - 1) * 20;
-      const radii = [285, 415, 545];
+      const branchAngle = spec.angle + (bi - 1) * 18;
+      const radii = [305, 445, 575];
       const types = ['small', 'notable', 'keystone'];
       const rsizes = [16, 22, 27];
       let prevId = gwId;
@@ -42,32 +42,45 @@
         nodes[id] = {
           id, x: pos.x, y: pos.y, r: rsizes[ti],
           type: types[ti], name: talent.name,
-          desc: talent.desc,
-          niv: talent.niv,
-          stats: talent.stats,
-          icon: branch.icon,
-          color: spec.color,
-          branch: branch.name,
-          specId: spec.id
+          desc: talent.desc, niv: talent.niv,
+          effect: talent.effect,
+          icon: types[ti] === 'keystone' ? 'crown' : spec.icon,
+          color: spec.color, branch: branch.name, specId: spec.id
         };
-        edges.push({ from: prevId, to: id, curve: 0 });
+        edges.push({ from: prevId, to: id, curve: (bi - 1) * 8 });
         prevId = id;
       });
+
+      if (bi === 1 && spec.sideTalent) {
+        const st = spec.sideTalent;
+        const stPos = polar(spec.angle + st.angleOffset, st.r);
+        const stId = spec.id + '_side';
+        nodes[stId] = {
+          id: stId, x: stPos.x, y: stPos.y, r: 17,
+          type: 'notable', name: st.name,
+          desc: st.desc, niv: st.niv, effect: st.effect,
+          icon: spec.icon, color: spec.color,
+          branch: 'Synergie locale', specId: spec.id
+        };
+        edges.push({ from: spec.id + '_b1_1', to: stId, curve: -12 });
+      }
     });
 
-    edges.push({ from: spec.id + '_b0_1', to: spec.id + '_b1_1', curve: -18 });
-    edges.push({ from: spec.id + '_b1_1', to: spec.id + '_b2_1', curve: -18 });
+    edges.push({ from: spec.id + '_b0_1', to: spec.id + '_b1_1', curve: -16 });
+    edges.push({ from: spec.id + '_b1_1', to: spec.id + '_b2_1', curve: -16 });
   });
 
-  BRIDGES.forEach(b => {
-    const pos = polar(b.angle, b.r);
-    nodes[b.id] = {
-      id: b.id, x: pos.x, y: pos.y, r: 21,
-      type: 'bridge', name: b.name, icon: 'synergy',
-      color: b.color, desc: b.desc, stats: b.stats
+  RING_LINKS.forEach((lnk, i) => {
+    const pos = polar(lnk.angle, 575);
+    nodes[lnk.id] = {
+      id: lnk.id, x: pos.x, y: pos.y, r: 19,
+      type: 'link', name: lnk.name, desc: lnk.desc,
+      effect: lnk.effect, icon: 'link', color: lnk.color
     };
-    edges.push({ from: b.fromNode, to: b.id, curve: 22, bridge: true });
-    edges.push({ from: b.id, to: b.toNode, curve: 22, bridge: true });
+    const prevSpec = SPECS[i];
+    const nextSpec = SPECS[(i + 1) % SPECS.length];
+    edges.push({ from: prevSpec.id + '_b2_2', to: lnk.id, curve: 28, ring: true });
+    edges.push({ from: lnk.id, to: nextSpec.id + '_b2_2', curve: 28, ring: true });
   });
 
   const allocated = new Set(['center']);
@@ -86,20 +99,20 @@
 
   function canDeallocate(id) {
     if (id === 'center' || !allocated.has(id)) return false;
-    const remaining = new Set(allocated);
-    remaining.delete(id);
-    const visited = new Set(['center']);
-    const queue = ['center'];
-    while (queue.length > 0) {
-      const curr = queue.shift();
-      for (const next of getNeighbors(curr)) {
-        if (remaining.has(next) && !visited.has(next)) {
-          visited.add(next);
-          queue.push(next);
+    const rem = new Set(allocated);
+    rem.delete(id);
+    const seen = new Set(['center']);
+    const q = ['center'];
+    while (q.length) {
+      const curr = q.shift();
+      for (const nxt of getNeighbors(curr)) {
+        if (rem.has(nxt) && !seen.has(nxt)) {
+          seen.add(nxt);
+          q.push(nxt);
         }
       }
     }
-    return visited.size === remaining.size;
+    return seen.size === rem.size;
   }
 
   function allocate(id) {
@@ -116,16 +129,15 @@
     update();
   }
 
-  function makeEdgePath(a, b, curve) {
+  function pathBetween(a, b, curve) {
     if (!curve) return `M ${a.x} ${a.y} L ${b.x} ${b.y}`;
     const mx = (a.x + b.x) / 2;
     const my = (a.y + b.y) / 2;
-    const dx = b.x - a.x;
-    const dy = b.y - a.y;
+    const dx = b.x - a.x, dy = b.y - a.y;
     const len = Math.hypot(dx, dy) || 1;
-    const nx = -dy / len;
-    const ny = dx / len;
-    return `M ${a.x} ${a.y} Q ${mx + nx * curve} ${my + ny * curve} ${b.x} ${b.y}`;
+    const cx = mx + (-dy / len) * curve;
+    const cy = my + (dx / len) * curve;
+    return `M ${a.x} ${a.y} Q ${cx} ${cy} ${b.x} ${b.y}`;
   }
 
   const edgesGroup = document.getElementById('edges');
@@ -133,16 +145,16 @@
 
   edges.forEach((e, idx) => {
     const a = nodes[e.from], b = nodes[e.to];
-    const path = document.createElementNS(SVG_NS, 'path');
-    path.setAttribute('d', makeEdgePath(a, b, e.curve));
-    path.setAttribute('fill', 'none');
-    path.setAttribute('stroke', e.bridge ? '#7FAE72' : '#A85D3A');
-    path.setAttribute('stroke-width', e.bridge ? '2.5' : '3');
-    path.setAttribute('stroke-linecap', 'round');
-    if (e.bridge) path.setAttribute('stroke-dasharray', '6 6');
-    path.setAttribute('class', 'edge');
-    path.id = 'edge_' + idx;
-    edgesGroup.appendChild(path);
+    const p = document.createElementNS(SVG_NS, 'path');
+    p.setAttribute('d', pathBetween(a, b, e.curve));
+    p.setAttribute('fill', 'none');
+    p.setAttribute('stroke', e.ring ? '#4A7C4E' : '#A85D3A');
+    p.setAttribute('stroke-width', e.ring ? '2.5' : '3.5');
+    p.setAttribute('stroke-linecap', 'round');
+    if (e.ring) p.setAttribute('stroke-dasharray', '7 6');
+    p.setAttribute('class', 'edge');
+    p.id = 'edge_' + idx;
+    edgesGroup.appendChild(p);
   });
 
   Object.values(nodes).forEach(n => {
@@ -150,100 +162,93 @@
     g.setAttribute('class', 'node');
     g.setAttribute('data-id', n.id);
 
-    if (n.type === 'keystone') {
-      const diamond = document.createElementNS(SVG_NS, 'rect');
-      const s = (n.r + 7) * 1.42;
-      diamond.setAttribute('x', n.x - s / 2);
-      diamond.setAttribute('y', n.y - s / 2);
-      diamond.setAttribute('width', s);
-      diamond.setAttribute('height', s);
-      diamond.setAttribute('rx', '4');
-      diamond.setAttribute('transform', `rotate(45 ${n.x} ${n.y})`);
-      diamond.setAttribute('fill', 'none');
-      diamond.setAttribute('stroke', '#F5B841');
-      diamond.setAttribute('stroke-width', '2.5');
-      diamond.setAttribute('class', 'ring');
-      g.appendChild(diamond);
-    } else {
-      const ring = document.createElementNS(SVG_NS, 'circle');
-      ring.setAttribute('cx', n.x);
-      ring.setAttribute('cy', n.y);
-      ring.setAttribute('r', n.r + 6);
-      ring.setAttribute('fill', 'none');
-      ring.setAttribute('stroke', '#F5B841');
-      ring.setAttribute('stroke-width', n.type === 'center' ? '3' : '2');
-      if (n.type === 'bridge') ring.setAttribute('stroke-dasharray', '4 4');
-      ring.setAttribute('class', 'ring');
-      g.appendChild(ring);
-    }
+    const halo = document.createElementNS(SVG_NS, 'circle');
+    halo.setAttribute('cx', n.x);
+    halo.setAttribute('cy', n.y);
+    halo.setAttribute('r', n.r + 6);
+    halo.setAttribute('fill', 'none');
+    halo.setAttribute('stroke', '#F5B841');
+    halo.setAttribute('stroke-width', n.type === 'keystone' ? '3' : '2');
+    if (n.type === 'link') halo.setAttribute('stroke-dasharray', '4 3');
+    halo.setAttribute('class', 'halo');
+    g.appendChild(halo);
 
-    let main;
+    let shape;
     if (n.type === 'keystone') {
-      main = document.createElementNS(SVG_NS, 'rect');
-      const s = n.r * 1.48;
-      main.setAttribute('x', n.x - s / 2);
-      main.setAttribute('y', n.y - s / 2);
-      main.setAttribute('width', s);
-      main.setAttribute('height', s);
-      main.setAttribute('rx', '5');
-      main.setAttribute('transform', `rotate(45 ${n.x} ${n.y})`);
+      const s = n.r * 1.45;
+      shape = document.createElementNS(SVG_NS, 'rect');
+      shape.setAttribute('x', n.x - s / 2);
+      shape.setAttribute('y', n.y - s / 2);
+      shape.setAttribute('width', s);
+      shape.setAttribute('height', s);
+      shape.setAttribute('rx', '5');
+      shape.setAttribute('transform', `rotate(45 ${n.x} ${n.y})`);
     } else {
-      main = document.createElementNS(SVG_NS, 'circle');
-      main.setAttribute('cx', n.x);
-      main.setAttribute('cy', n.y);
-      main.setAttribute('r', n.r);
+      shape = document.createElementNS(SVG_NS, 'circle');
+      shape.setAttribute('cx', n.x);
+      shape.setAttribute('cy', n.y);
+      shape.setAttribute('r', n.r);
     }
-    main.setAttribute('fill', n.type === 'center' ? 'url(#coreGrad)' : n.color);
-    main.setAttribute('stroke', '#2C1810');
-    main.setAttribute('stroke-width', '3');
-    main.setAttribute('class', 'main');
-    g.appendChild(main);
+    shape.setAttribute('fill', n.color || '#F4E4C1');
+    shape.setAttribute('stroke', '#2C1810');
+    shape.setAttribute('stroke-width', '3');
+    shape.setAttribute('class', 'shape');
+    g.appendChild(shape);
 
-    const iconSize = n.type === 'center' ? 32 : (n.type === 'gateway' ? 24 : (n.type === 'small' ? 16 : 20));
-    const iconG = document.createElementNS(SVG_NS, 'g');
-    iconG.setAttribute('transform', `translate(${n.x - iconSize / 2}, ${n.y - iconSize / 2}) scale(${iconSize / 24})`);
-    iconG.setAttribute('color', '#FFF8E7');
-    iconG.setAttribute('pointer-events', 'none');
-    iconG.innerHTML = ICONS[n.icon] || ICONS.seed;
-    g.appendChild(iconG);
+    const sz = n.type === 'center' ? 30 : (n.type === 'gateway' ? 23 : (n.type === 'small' ? 15 : 19));
+    const ic = document.createElementNS(SVG_NS, 'g');
+    ic.setAttribute('transform', `translate(${n.x - sz / 2}, ${n.y - sz / 2}) scale(${sz / 24})`);
+    ic.setAttribute('color', '#FFF8E7');
+    ic.setAttribute('pointer-events', 'none');
+    ic.innerHTML = SVG_ICONS[n.icon] || SVG_ICONS.seed;
+    g.appendChild(ic);
 
     if (n.type === 'gateway') {
-      const label = document.createElementNS(SVG_NS, 'text');
-      label.setAttribute('x', n.x);
-      label.setAttribute('y', n.y - n.r - 12);
-      label.setAttribute('text-anchor', 'middle');
-      label.setAttribute('font-family', 'Press Start 2P, monospace');
-      label.setAttribute('font-size', '9');
-      label.setAttribute('fill', '#2C1810');
-      label.setAttribute('stroke', '#F4E4C1');
-      label.setAttribute('stroke-width', '3');
-      label.setAttribute('paint-order', 'stroke');
-      label.textContent = n.name.toUpperCase();
-      g.appendChild(label);
+      const lbl = document.createElementNS(SVG_NS, 'text');
+      lbl.setAttribute('x', n.x);
+      lbl.setAttribute('y', n.y - n.r - 12);
+      lbl.setAttribute('text-anchor', 'middle');
+      lbl.setAttribute('font-family', 'Press Start 2P, monospace');
+      lbl.setAttribute('font-size', '9');
+      lbl.setAttribute('fill', '#2C1810');
+      lbl.setAttribute('stroke', '#F4E4C1');
+      lbl.setAttribute('stroke-width', '3');
+      lbl.setAttribute('paint-order', 'stroke');
+      lbl.textContent = n.name.toUpperCase();
+      g.appendChild(lbl);
+    } else if (n.niv) {
+      const badge = document.createElementNS(SVG_NS, 'text');
+      badge.setAttribute('x', n.x);
+      badge.setAttribute('y', n.y + n.r + 14);
+      badge.setAttribute('text-anchor', 'middle');
+      badge.setAttribute('font-family', 'Trebuchet MS, sans-serif');
+      badge.setAttribute('font-size', '10');
+      badge.setAttribute('font-weight', '700');
+      badge.setAttribute('fill', '#2C1810');
+      badge.setAttribute('stroke', '#F4E4C1');
+      badge.setAttribute('stroke-width', '2.5');
+      badge.setAttribute('paint-order', 'stroke');
+      badge.textContent = 'Niv.' + n.niv;
+      g.appendChild(badge);
     }
 
     nodesGroup.appendChild(g);
   });
 
-  function renderStatsPanel() {
-    const s = computeSummary(allocated, nodes);
-    const list = document.getElementById('stats-list');
-    if (!list) return;
-
-    const rows = [
-      ['Rendement', `+${s.yield}%`],
-      ['Vitesse pousse', `+${s.growth}%`],
-      ['Économie eau', `+${s.waterSave}%`],
-      ['Floraison', `+${s.bloom}%`],
-      ['Esthétique', `+${s.beauty}%`],
-      ['Protection', `+${s.defense}%`],
-      ['Emplacements', `+${s.slots}`],
-      ['Greffes / Hybrides', `+${s.hybrids}`],
-      ['Clés / Ponts', `${s.keystones} / ${s.bridges}`]
+  function renderSummary() {
+    const totals = computeTotals(allocated, nodes);
+    const items = [
+      ['Rendement', `+${totals.yield}%`],
+      ['Croissance', `+${totals.growth}%`],
+      ['Eau', `+${totals.water}%`],
+      ['Floraison', `+${totals.bloom}%`],
+      ['Esthétique', `+${totals.beauty}%`],
+      ['Défense', `+${totals.def}%`],
+      ['Emplacements', `+${totals.slots}`]
     ];
 
-    list.innerHTML = rows.map(([label, val]) =>
-      `<div class="stat-item"><span>${label}</span><strong>${val}</strong></div>`
+    document.getElementById('bonus-summary').innerHTML = items.map(([k, v]) =>
+      `<div class="bonus-line"><span>${k}</span><strong>${v}</strong></div>`
     ).join('');
   }
 
@@ -251,8 +256,8 @@
     Object.values(nodes).forEach(n => {
       const g = nodesGroup.querySelector('[data-id="' + n.id + '"]');
       if (!g) return;
-      const main = g.querySelector('.main');
-      const ring = g.querySelector('.ring');
+      const shape = g.querySelector('.shape');
+      const halo = g.querySelector('.halo');
       const isAlloc = allocated.has(n.id);
       const isAvail = canAllocate(n.id);
 
@@ -261,60 +266,56 @@
       g.classList.toggle('locked', !isAlloc && !isAvail && n.id !== 'center');
 
       if (isAlloc) {
-        main.setAttribute('stroke', '#F5B841');
-        main.setAttribute('stroke-width', '4');
-        main.setAttribute('opacity', '1');
-        main.setAttribute('filter', 'url(#glow)');
-        ring.setAttribute('opacity', '0.95');
-        ring.setAttribute('stroke', '#F5B841');
+        shape.setAttribute('stroke', '#F5B841');
+        shape.setAttribute('stroke-width', '4');
+        shape.setAttribute('opacity', '1');
+        shape.setAttribute('filter', 'url(#glow)');
+        halo.setAttribute('opacity', '0.9');
       } else if (isAvail) {
-        main.setAttribute('stroke', '#F5B841');
-        main.setAttribute('stroke-width', '3.5');
-        main.setAttribute('opacity', '0.95');
-        main.removeAttribute('filter');
-        ring.setAttribute('opacity', '0.8');
-        ring.setAttribute('stroke', '#F5B841');
+        shape.setAttribute('stroke', '#F5B841');
+        shape.setAttribute('stroke-width', '3.5');
+        shape.setAttribute('opacity', '0.96');
+        shape.removeAttribute('filter');
+        halo.setAttribute('opacity', '0.75');
       } else {
-        main.setAttribute('stroke', '#2C1810');
-        main.setAttribute('stroke-width', '2.5');
-        main.setAttribute('opacity', '0.48');
-        main.removeAttribute('filter');
-        ring.setAttribute('opacity', '0.12');
+        shape.setAttribute('stroke', '#2C1810');
+        shape.setAttribute('stroke-width', '2.5');
+        shape.setAttribute('opacity', '0.5');
+        shape.removeAttribute('filter');
+        halo.setAttribute('opacity', '0.12');
       }
     });
 
     edges.forEach((e, idx) => {
-      const path = document.getElementById('edge_' + idx);
-      if (!path) return;
+      const p = document.getElementById('edge_' + idx);
+      if (!p) return;
       const both = allocated.has(e.from) && allocated.has(e.to);
       const one = allocated.has(e.from) || allocated.has(e.to);
       if (both) {
-        path.setAttribute('stroke', '#F5B841');
-        path.setAttribute('stroke-width', '5');
-        path.setAttribute('opacity', '1');
-        path.setAttribute('filter', 'url(#glow)');
+        p.setAttribute('stroke', '#F5B841');
+        p.setAttribute('stroke-width', '5');
+        p.setAttribute('opacity', '1');
+        p.setAttribute('filter', 'url(#glow)');
       } else if (one) {
-        path.setAttribute('stroke', e.bridge ? '#7FAE72' : '#C97B4A');
-        path.setAttribute('stroke-width', '3.5');
-        path.setAttribute('opacity', '0.9');
-        path.removeAttribute('filter');
+        p.setAttribute('stroke', '#C97B4A');
+        p.setAttribute('stroke-width', '3.5');
+        p.setAttribute('opacity', '0.9');
+        p.removeAttribute('filter');
       } else {
-        path.setAttribute('stroke', e.bridge ? '#7FAE72' : '#A85D3A');
-        path.setAttribute('stroke-width', e.bridge ? '2' : '2.5');
-        path.setAttribute('opacity', '0.45');
-        path.removeAttribute('filter');
+        p.setAttribute('stroke', e.ring ? '#4A7C4E' : '#A85D3A');
+        p.setAttribute('stroke-width', e.ring ? '2.5' : '3');
+        p.setAttribute('opacity', '0.45');
+        p.removeAttribute('filter');
       }
     });
 
-    document.getElementById('points').innerHTML =
-      'Points : <span class="points-num">' + pointsSpent + ' / ' + MAX_POINTS + '</span>';
-    renderStatsPanel();
+    document.getElementById('points').textContent = 'Points : ' + pointsSpent + ' / ' + MAX_POINTS;
+    renderSummary();
   }
 
   nodesGroup.addEventListener('click', e => {
     const g = e.target.closest('.node');
-    if (!g) return;
-    allocate(g.getAttribute('data-id'));
+    if (g) allocate(g.getAttribute('data-id'));
   });
 
   nodesGroup.addEventListener('contextmenu', e => {
@@ -331,22 +332,18 @@
     const n = nodes[g.getAttribute('data-id')];
     if (!n) return;
     tooltip.style.display = 'block';
-    const metaParts = [];
-    if (n.branch) metaParts.push('Branche : ' + n.branch);
-    if (n.niv) metaParts.push('Niv. ' + n.niv);
-    if (allocated.has(n.id) && canDeallocate(n.id)) metaParts.push('Clic droit : retirer');
-    const meta = metaParts.length ? '<div class="tt-meta">' + metaParts.join(' · ') + '</div>' : '';
+    const info = [];
+    if (n.branch) info.push(n.branch);
+    if (n.niv) info.push('Niv. ' + n.niv);
     tooltip.innerHTML =
-      '<div class="tt-tier">' + (TIER_LABEL[n.type] || '') + '</div>' +
+      '<div class="kind">' + (KIND_TEXT[n.type] || '') + '</div>' +
       '<strong>' + n.name + '</strong>' +
-      '<div class="tt-desc">' + n.desc + '</div>' + meta;
+      n.desc +
+      (info.length ? '<em>' + info.join(' · ') + '</em>' : '');
 
-    const tx = Math.min(e.clientX + 18, window.innerWidth - 290);
-    const ty = Math.min(e.clientY + 18, window.innerHeight - 150);
-    tooltip.style.left = tx + 'px';
-    tooltip.style.top = ty + 'px';
+    tooltip.style.left = Math.min(e.clientX + 18, window.innerWidth - 290) + 'px';
+    tooltip.style.top = Math.min(e.clientY + 18, window.innerHeight - 140) + 'px';
   });
-
   nodesGroup.addEventListener('pointerleave', () => { tooltip.style.display = 'none'; });
 
   document.getElementById('reset').addEventListener('click', () => {
@@ -356,57 +353,39 @@
     update();
   });
 
-  const panel = document.getElementById('stats-panel');
-  const toggleBtn = document.getElementById('toggle-stats');
-  if (toggleBtn && panel) {
-    toggleBtn.addEventListener('click', () => {
-      panel.classList.toggle('collapsed');
-    });
-  }
-
   const viewport = document.getElementById('viewport');
   const wrap = document.getElementById('wrap');
-  let scale = 1, panX = 0, panY = 0, dragging = false, startX = 0, startY = 0;
+  let scale = 1, panX = 0, panY = 0, dragging = false, sx = 0, sy = 0;
 
-  function applyTransform() {
+  function applyView() {
     viewport.setAttribute('transform', `translate(${panX}, ${panY}) translate(${CX}, ${CY}) scale(${scale}) translate(${-CX}, ${-CY})`);
   }
 
   wrap.addEventListener('wheel', e => {
     e.preventDefault();
-    const delta = e.deltaY < 0 ? 1.12 : 0.89;
-    scale = Math.min(2.6, Math.max(0.55, scale * delta));
-    applyTransform();
+    scale = Math.min(2.6, Math.max(0.55, scale * (e.deltaY < 0 ? 1.12 : 0.89)));
+    applyView();
   }, { passive: false });
 
   wrap.addEventListener('pointerdown', e => {
     if (e.target.closest('.node')) return;
     dragging = true;
-    startX = e.clientX - panX;
-    startY = e.clientY - panY;
+    sx = e.clientX - panX;
+    sy = e.clientY - panY;
   });
 
   window.addEventListener('pointermove', e => {
     if (!dragging) return;
-    panX = e.clientX - startX;
-    panY = e.clientY - startY;
-    applyTransform();
+    panX = e.clientX - sx;
+    panY = e.clientY - sy;
+    applyView();
   });
 
   window.addEventListener('pointerup', () => { dragging = false; });
 
-  document.getElementById('zoom-in').addEventListener('click', () => {
-    scale = Math.min(2.6, scale * 1.2);
-    applyTransform();
-  });
-  document.getElementById('zoom-out').addEventListener('click', () => {
-    scale = Math.max(0.55, scale / 1.2);
-    applyTransform();
-  });
-  document.getElementById('zoom-reset').addEventListener('click', () => {
-    scale = 1; panX = 0; panY = 0;
-    applyTransform();
-  });
+  document.getElementById('zoom-in').addEventListener('click', () => { scale = Math.min(2.6, scale * 1.2); applyView(); });
+  document.getElementById('zoom-out').addEventListener('click', () => { scale = Math.max(0.55, scale / 1.2); applyView(); });
+  document.getElementById('zoom-reset').addEventListener('click', () => { scale = 1; panX = 0; panY = 0; applyView(); });
 
   update();
 })();

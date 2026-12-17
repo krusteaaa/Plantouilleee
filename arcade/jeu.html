@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Jeu — Carte Isométrique & Déplacement</title>
+<title>Jeu — Carte Isométrique & Horticulteur</title>
 <style>
   * {
     box-sizing: border-box;
@@ -77,12 +77,37 @@
       const TILE_W = 68;
       const TILE_H = 34;
 
-      // Coordonnées du personnage en unités de tuile (0..MAP_COLS, 0..MAP_ROWS)
       const player = {
         gx: MAP_COLS / 2,
         gy: MAP_ROWS / 2,
         radius: 0.34,
-        speed: 5.2
+        speed: 5.2,
+        facingX: 0,
+        facingY: 1,
+        walkPhase: 0
+      };
+
+      // Parcelle cultivée (grille en coordonnées tuiles)
+      const plot = {
+        col: 6,
+        row: 5,
+        cols: 5,
+        rows: 4
+      };
+
+      // Puits en pierre (centre en coordonnées tuiles + rayon de collision)
+      const well = {
+        gx: 14.5,
+        gy: 4.5,
+        radius: 0.68
+      };
+
+      // Cabane en bois (emprise en coordonnées tuiles)
+      const cabin = {
+        col: 18,
+        row: 9,
+        cols: 4,
+        rows: 3
       };
 
       const keys = Object.create(null);
@@ -112,7 +137,6 @@
         keys[e.code] = false;
       });
 
-      // Conversion grille (gx, gy) -> écran (sx, sy) en vue isométrique (type Diablo)
       function gridToScreen(gx, gy, originX, originY) {
         return {
           x: originX + (gx - gy) * (TILE_W / 2),
@@ -131,6 +155,68 @@
         return { originX, originY };
       }
 
+      function resolveCircleAABB(pos, radius, minX, minY, maxX, maxY) {
+        const closestX = Math.max(minX, Math.min(maxX, pos.gx));
+        const closestY = Math.max(minY, Math.min(maxY, pos.gy));
+        const distX = pos.gx - closestX;
+        const distY = pos.gy - closestY;
+        const distSq = distX * distX + distY * distY;
+
+        if (distSq < radius * radius) {
+          const dist = Math.sqrt(distSq);
+          if (dist > 0.0001) {
+            const overlap = radius - dist;
+            pos.gx += (distX / dist) * overlap;
+            pos.gy += (distY / dist) * overlap;
+          } else {
+            const penLeft = Math.abs(pos.gx - minX);
+            const penRight = Math.abs(maxX - pos.gx);
+            const penTop = Math.abs(pos.gy - minY);
+            const penBottom = Math.abs(maxY - pos.gy);
+            const m = Math.min(penLeft, penRight, penTop, penBottom);
+            if (m === penLeft) pos.gx = minX - radius;
+            else if (m === penRight) pos.gx = maxX + radius;
+            else if (m === penTop) pos.gy = minY - radius;
+            else pos.gy = maxY + radius;
+          }
+        }
+      }
+
+      function resolveCircleCircle(pos, rA, cx, cy, rB) {
+        const dx = pos.gx - cx;
+        const dy = pos.gy - cy;
+        const minDist = rA + rB;
+        const distSq = dx * dx + dy * dy;
+        if (distSq < minDist * minDist) {
+          const dist = Math.sqrt(distSq);
+          if (dist > 0.0001) {
+            const overlap = minDist - dist;
+            pos.gx += (dx / dist) * overlap;
+            pos.gy += (dy / dist) * overlap;
+          } else {
+            pos.gx += minDist;
+          }
+        }
+      }
+
+      function applyCollisions() {
+        player.gx = Math.max(player.radius, Math.min(MAP_COLS - player.radius, player.gx));
+        player.gy = Math.max(player.radius, Math.min(MAP_ROWS - player.radius, player.gy));
+
+        // Collision avec la cabane en bois
+        resolveCircleAABB(
+          player,
+          player.radius,
+          cabin.col,
+          cabin.row,
+          cabin.col + cabin.cols,
+          cabin.row + cabin.rows
+        );
+
+        // Collision avec le puits
+        resolveCircleCircle(player, player.radius, well.gx, well.gy, well.radius);
+      }
+
       function update(dt) {
         let dx = 0;
         let dy = 0;
@@ -140,21 +226,45 @@
         if (keys['arrowup'] || keys['w'] || keys['z'] || keys['KeyW'] || keys['KeyZ']) dy -= 1;
         if (keys['arrowdown'] || keys['s'] || keys['KeyS']) dy += 1;
 
-        if (dx !== 0 && dy !== 0) {
-          const inv = 1 / Math.SQRT2;
-          dx *= inv;
-          dy *= inv;
+        if (dx !== 0 || dy !== 0) {
+          const len = Math.hypot(dx, dy);
+          const ndx = dx / len;
+          const ndy = dy / len;
+
+          const isoX = (ndx + ndy) * player.speed * dt;
+          const isoY = (ndy - ndx) * player.speed * dt;
+
+          player.gx += isoX;
+          player.gy += isoY;
+
+          const isoLen = Math.hypot(isoX, isoY);
+          if (isoLen > 0.0001) {
+            player.facingX = isoX / isoLen;
+            player.facingY = isoY / isoLen;
+          }
+          player.walkPhase += dt * 11;
+          applyCollisions();
+        } else {
+          player.walkPhase = 0;
         }
+      }
 
-        // Déplacement aligné sur l'axe isométrique (haut-gauche / bas-droite et haut-droite / bas-gauche)
-        const isoX = (dx + dy) * player.speed * dt;
-        const isoY = (dy - dx) * player.speed * dt;
-
-        player.gx += isoX;
-        player.gy += isoY;
-
-        player.gx = Math.max(player.radius, Math.min(MAP_COLS - player.radius, player.gx));
-        player.gy = Math.max(player.radius, Math.min(MAP_ROWS - player.radius, player.gy));
+      function drawDiamond(p0, p1, p2, p3, fillStyle, strokeStyle, lineWidth = 1) {
+        ctx.beginPath();
+        ctx.moveTo(p0.x, p0.y);
+        ctx.lineTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.lineTo(p3.x, p3.y);
+        ctx.closePath();
+        if (fillStyle) {
+          ctx.fillStyle = fillStyle;
+          ctx.fill();
+        }
+        if (strokeStyle) {
+          ctx.strokeStyle = strokeStyle;
+          ctx.lineWidth = lineWidth;
+          ctx.stroke();
+        }
       }
 
       function drawTile(c, r, originX, originY) {
@@ -163,19 +273,65 @@
         const bottom = gridToScreen(c + 1, r + 1, originX, originY);
         const left = gridToScreen(c, r + 1, originX, originY);
 
-        ctx.beginPath();
-        ctx.moveTo(top.x, top.y);
-        ctx.lineTo(right.x, right.y);
-        ctx.lineTo(bottom.x, bottom.y);
-        ctx.lineTo(left.x, left.y);
-        ctx.closePath();
+        drawDiamond(
+          top,
+          right,
+          bottom,
+          left,
+          (r + c) % 2 === 0 ? '#112017' : '#0d1912',
+          'rgba(74, 222, 128, 0.09)',
+          1
+        );
+      }
 
-        ctx.fillStyle = (r + c) % 2 === 0 ? '#101d15' : '#0d1812';
-        ctx.fill();
+      function drawCultivatedPlot(originX, originY) {
+        const c0 = plot.col;
+        const r0 = plot.row;
+        const c1 = plot.col + plot.cols;
+        const r1 = plot.row + plot.rows;
 
-        ctx.strokeStyle = 'rgba(74, 222, 128, 0.09)';
-        ctx.lineWidth = 1;
-        ctx.stroke();
+        // Bordure de parcelle légèrement surélevée
+        const top = gridToScreen(c0, r0, originX, originY);
+        const right = gridToScreen(c1, r0, originX, originY);
+        const bottom = gridToScreen(c1, r1, originX, originY);
+        const left = gridToScreen(c0, r1, originX, originY);
+
+        drawDiamond(top, right, bottom, left, '#3b2414', '#a16207', 2);
+
+        // Sillons cultivés et jeunes pousses vertes
+        for (let r = r0; r < r1; r++) {
+          for (let c = c0; c < c1; c++) {
+            const tTop = gridToScreen(c + 0.12, r + 0.12, originX, originY);
+            const tRight = gridToScreen(c + 0.88, r + 0.12, originX, originY);
+            const tBottom = gridToScreen(c + 0.88, r + 0.88, originX, originY);
+            const tLeft = gridToScreen(c + 0.12, r + 0.88, originX, originY);
+
+            drawDiamond(
+              tTop,
+              tRight,
+              tBottom,
+              tLeft,
+              (r + c) % 2 === 0 ? '#54321a' : '#472a15',
+              'rgba(180, 120, 55, 0.25)',
+              1
+            );
+
+            // Petite pousse au centre de chaque carré cultivé
+            const center = gridToScreen(c + 0.5, r + 0.5, originX, originY);
+            ctx.beginPath();
+            ctx.moveTo(center.x, center.y);
+            ctx.lineTo(center.x, center.y - 7);
+            ctx.strokeStyle = '#4ade80';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.ellipse(center.x - 4, center.y - 7, 4, 2.2, -0.4, 0, Math.PI * 2);
+            ctx.ellipse(center.x + 4, center.y - 7, 4, 2.2, 0.4, 0, Math.PI * 2);
+            ctx.fillStyle = '#22c55e';
+            ctx.fill();
+          }
+        }
       }
 
       function drawMapBorder(originX, originY) {
@@ -184,19 +340,204 @@
         const p11 = gridToScreen(MAP_COLS, MAP_ROWS, originX, originY);
         const p01 = gridToScreen(0, MAP_ROWS, originX, originY);
 
-        ctx.beginPath();
-        ctx.moveTo(p00.x, p00.y);
-        ctx.lineTo(p10.x, p10.y);
-        ctx.lineTo(p11.x, p11.y);
-        ctx.lineTo(p01.x, p01.y);
-        ctx.closePath();
+        drawDiamond(p00, p10, p11, p01, null, 'rgba(74, 222, 128, 0.45)', 2);
+      }
 
-        ctx.strokeStyle = 'rgba(74, 222, 128, 0.45)';
-        ctx.lineWidth = 2;
+      function drawWell(originX, originY) {
+        const base = gridToScreen(well.gx, well.gy, originX, originY);
+        const rimH = 18;
+
+        // Ombre
+        ctx.beginPath();
+        ctx.ellipse(base.x + 4, base.y + 3, 25, 13, 0, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
+        ctx.fill();
+
+        // Paroi cylindrique en pierre du puits
+        ctx.beginPath();
+        ctx.ellipse(base.x, base.y, 22, 11.5, 0, 0, Math.PI);
+        ctx.lineTo(base.x + 22, base.y - rimH);
+        ctx.ellipse(base.x, base.y - rimH, 22, 11.5, 0, 0, Math.PI, true);
+        ctx.closePath();
+        ctx.fillStyle = '#64748b';
+        ctx.fill();
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Margelle supérieure + eau
+        ctx.beginPath();
+        ctx.ellipse(base.x, base.y - rimH, 22, 11.5, 0, 0, Math.PI * 2);
+        ctx.fillStyle = '#94a3b8';
+        ctx.fill();
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.ellipse(base.x, base.y - rimH + 1, 15, 7.5, 0, 0, Math.PI * 2);
+        ctx.fillStyle = '#0284c7';
+        ctx.fill();
+
+        // Poteaux et petit toit du puits
+        const postLeftX = base.x - 17;
+        const postRightX = base.x + 17;
+        const postTopY = base.y - rimH - 24;
+
+        ctx.strokeStyle = '#78350f';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(postLeftX, base.y - rimH);
+        ctx.lineTo(postLeftX, postTopY);
+        ctx.moveTo(postRightX, base.y - rimH);
+        ctx.lineTo(postRightX, postTopY);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(base.x, postTopY - 14);
+        ctx.lineTo(postRightX + 7, postTopY + 2);
+        ctx.lineTo(postLeftX - 7, postTopY + 2);
+        ctx.closePath();
+        ctx.fillStyle = '#92400e';
+        ctx.fill();
+        ctx.strokeStyle = '#451a03';
+        ctx.lineWidth = 1.5;
         ctx.stroke();
       }
 
-      function drawMap(originX, originY) {
+      function drawWoodenCabin(originX, originY) {
+        const c0 = cabin.col;
+        const r0 = cabin.row;
+        const c1 = cabin.col + cabin.cols;
+        const r1 = cabin.row + cabin.rows;
+
+        const pTop = gridToScreen(c0, r0, originX, originY);
+        const pRight = gridToScreen(c1, r0, originX, originY);
+        const pBottom = gridToScreen(c1, r1, originX, originY);
+        const pLeft = gridToScreen(c0, r1, originX, originY);
+
+        const wallH = 38;
+        const roofPeakH = 22;
+
+        // Ombre portée
+        drawDiamond(
+          { x: pTop.x + 5, y: pTop.y + 4 },
+          { x: pRight.x + 5, y: pRight.y + 4 },
+          { x: pBottom.x + 5, y: pBottom.y + 4 },
+          { x: pLeft.x + 5, y: pLeft.y + 4 },
+          'rgba(0, 0, 0, 0.35)',
+          null
+        );
+
+        // Mur gauche (face vers sud-ouest : entre pLeft et pBottom)
+        ctx.beginPath();
+        ctx.moveTo(pLeft.x, pLeft.y);
+        ctx.lineTo(pBottom.x, pBottom.y);
+        ctx.lineTo(pBottom.x, pBottom.y - wallH);
+        ctx.lineTo(pLeft.x, pLeft.y - wallH);
+        ctx.closePath();
+        ctx.fillStyle = '#854d0e';
+        ctx.fill();
+        ctx.strokeStyle = '#451a03';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Mur droit (face vers sud-est : entre pBottom et pRight)
+        ctx.beginPath();
+        ctx.moveTo(pBottom.x, pBottom.y);
+        ctx.lineTo(pRight.x, pRight.y);
+        ctx.lineTo(pRight.x, pRight.y - wallH);
+        ctx.lineTo(pBottom.x, pBottom.y - wallH);
+        ctx.closePath();
+        ctx.fillStyle = '#a16207';
+        ctx.fill();
+        ctx.strokeStyle = '#451a03';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Petite porte en bois sur le mur droit
+        const doorCenter = gridToScreen(c1, r0 + cabin.rows * 0.5, originX, originY);
+        const dBot = gridToScreen(c1, r0 + cabin.rows * 0.5 + 0.35, originX, originY);
+        const dTop = gridToScreen(c1, r0 + cabin.rows * 0.5 - 0.35, originX, originY);
+        ctx.beginPath();
+        ctx.moveTo(dTop.x, dTop.y);
+        ctx.lineTo(dBot.x, dBot.y);
+        ctx.lineTo(dBot.x, dBot.y - 24);
+        ctx.lineTo(dTop.x, dTop.y - 24);
+        ctx.closePath();
+        ctx.fillStyle = '#451a03';
+        ctx.fill();
+
+        // Toit en bois incliné
+        const rTop = { x: pTop.x, y: pTop.y - wallH - roofPeakH };
+        const rRight = { x: pRight.x, y: pRight.y - wallH };
+        const rBottom = { x: pBottom.x, y: pBottom.y - wallH - roofPeakH * 0.5 };
+        const rLeft = { x: pLeft.x, y: pLeft.y - wallH };
+
+        drawDiamond(rTop, rRight, rBottom, rLeft, '#b45309', '#451a03', 1.8);
+      }
+
+      function drawHorticulturist(originX, originY) {
+        const pos = gridToScreen(player.gx, player.gy, originX, originY);
+        const bob = Math.sin(player.walkPhase) * 2.5;
+        const swing = Math.sin(player.walkPhase) * 5;
+
+        // Ombre au sol
+        ctx.beginPath();
+        ctx.ellipse(pos.x, pos.y + 1, 15, 7.5, 0, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+        ctx.fill();
+
+        // Jambes / bottes d'horticulteur
+        ctx.strokeStyle = '#3f2e21';
+        ctx.lineWidth = 4;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(pos.x - 4, pos.y - 10);
+        ctx.lineTo(pos.x - 4 + swing * 0.5, pos.y - 1);
+        ctx.moveTo(pos.x + 4, pos.y - 10);
+        ctx.lineTo(pos.x + 4 - swing * 0.5, pos.y - 1);
+        ctx.stroke();
+
+        // Tablier / veste verte d'horticulteur
+        const torsoY = pos.y - 18 + bob * 0.4;
+        ctx.beginPath();
+        ctx.roundRect(pos.x - 9, torsoY - 7, 18, 15, 5);
+        ctx.fillStyle = '#16a34a';
+        ctx.fill();
+        ctx.strokeStyle = '#14532d';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Tête
+        const headY = pos.y - 30 + bob;
+        ctx.beginPath();
+        ctx.arc(pos.x, headY, 8.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#fed7aa';
+        ctx.fill();
+        ctx.strokeStyle = '#7c2d12';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Chapeau de paille / jardinier
+        ctx.beginPath();
+        ctx.ellipse(pos.x, headY - 4, 14, 4.5, 0, 0, Math.PI * 2);
+        ctx.fillStyle = '#eab308';
+        ctx.fill();
+        ctx.strokeStyle = '#854d0e';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(pos.x, headY - 5, 7.5, Math.PI, 0);
+        ctx.closePath();
+        ctx.fillStyle = '#facc15';
+        ctx.fill();
+      }
+
+      function render() {
+        const { originX, originY } = getOrigin();
+
         ctx.fillStyle = '#070d0a';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
 
@@ -206,33 +547,29 @@
           }
         }
 
+        drawCultivatedPlot(originX, originY);
         drawMapBorder(originX, originY);
-      }
 
-      function drawPlayer(originX, originY) {
-        const pos = gridToScreen(player.gx, player.gy, originX, originY);
+        // Tri par profondeur isométrique (gx + gy) pour superposer correctement puits, cabane et horticulteur
+        const drawables = [
+          {
+            depth: well.gx + well.gy,
+            draw: () => drawWell(originX, originY)
+          },
+          {
+            depth: cabin.col + cabin.cols * 0.5 + cabin.row + cabin.rows * 0.5,
+            draw: () => drawWoodenCabin(originX, originY)
+          },
+          {
+            depth: player.gx + player.gy,
+            draw: () => drawHorticulturist(originX, originY)
+          }
+        ];
 
-        // Ombre / base au sol en ellipse isométrique
-        ctx.beginPath();
-        ctx.ellipse(pos.x, pos.y, 16, 8.5, 0, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
-        ctx.fill();
-
-        // Corps surélevé en vue isométrique
-        const bodyY = pos.y - 12;
-        ctx.beginPath();
-        ctx.arc(pos.x, bodyY, 14, 0, Math.PI * 2);
-        ctx.fillStyle = '#4ade80';
-        ctx.fill();
-        ctx.lineWidth = 3;
-        ctx.strokeStyle = '#dcfce7';
-        ctx.stroke();
-      }
-
-      function render() {
-        const { originX, originY } = getOrigin();
-        drawMap(originX, originY);
-        drawPlayer(originX, originY);
+        drawables.sort((a, b) => a.depth - b.depth);
+        for (const item of drawables) {
+          item.draw();
+        }
       }
 
       let lastTime = performance.now();

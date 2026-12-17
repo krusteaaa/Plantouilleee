@@ -2,550 +2,501 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Arbre des talents</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cactuland — Arbre des talents</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
-  * { margin:0; padding:0; box-sizing:border-box; }
-
   :root {
-    --bg: #0a0d1a;
-    --text: #eef1f8;
-    --muted: #9aa3c2;
-    --accent-1: #7dd3fc;
-    --accent-2: #c4b5fd;
-    --accent-3: #f9a8d4;
-    --leaf-1: #86efac;
-    --leaf-2: #4ade80;
+    --sable: #F4E4C1;
+    --sable-fonce: #E8C48A;
+    --terre: #C97B4A;
+    --terre-fonce: #A85D3A;
+    --cactus: #4A7C4E;
+    --cactus-clair: #7FAE72;
+    --cactus-fonce: #2E4A32;
+    --nuit: #2C1810;
+    --soleil: #F5B841;
+    --or: #E0A020;
   }
 
-  html, body {
-    width:100%; height:100%;
-    overflow:hidden;
-    background: var(--bg);
-    font-family: 'Inter', sans-serif;
-    color: var(--text);
-    -webkit-font-smoothing: antialiased;
-    user-select: none;
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Trebuchet MS', sans-serif;
+    background: var(--sable);
+    color: var(--nuit);
+    min-height: 100vh;
+    overflow: hidden;
   }
 
-  #stage { position:fixed; inset:0; overflow:hidden; }
-
-  @media (orientation: portrait) {
-    #stage {
-      inset:auto; width:100vh; height:100vw;
-      top:50%; left:50%;
-      transform: translate(-50%,-50%) rotate(90deg);
-      transform-origin:center;
-    }
-  }
-
-  /* ===== Fond flouté ===== */
-  #fond {
-    position:absolute; inset:0;
-    width:100%; height:100%;
-    object-fit:cover;
-    filter: blur(8px) brightness(.55);
-    transform: scale(1.08);
-    z-index:0;
-  }
-  #stage::after {
-    content:"";
-    position:absolute; inset:0;
-    background: radial-gradient(circle at center,
-      rgba(0,0,0,0) 35%,
-      rgba(0,0,0,.55) 100%);
-    z-index:1;
-    pointer-events:none;
-  }
-
-  /* ===== Arbre SVG ===== */
-  #arbre {
-    position:absolute; inset:0;
-    width:100%; height:100%;
-    z-index:5;
-    cursor:grab;
-    touch-action:none;
-  }
-  #arbre.dragging { cursor:grabbing; }
-
-  #pan { transition: transform .35s cubic-bezier(.16,1,.3,1); }
-  #arbre.dragging #pan { transition:none; }
-
-  /* Liens */
-  .lien {
-    stroke: rgba(134,239,172,.18);
-    stroke-width: 1.8;
-    fill: none;
-    transition: all .3s ease;
-  }
-  .lien.active {
-    stroke: rgba(134,239,172,.85);
-    stroke-width: 2.6;
-    filter: drop-shadow(0 0 6px rgba(134,239,172,.7));
-  }
-
-  /* Noeuds */
-  .noeud { cursor: pointer; }
-  .noeud circle {
-    transition: all .3s ease;
-    fill: rgba(10,13,26,.8);
-    stroke: rgba(255,255,255,.25);
-    stroke-width: 1.5;
-  }
-  .noeud text.label {
-    fill: #eef1f8;
-    font-family: 'Cormorant Garamond', serif;
-    font-style: italic;
-    font-weight: 500;
-    font-size: 15px;
-    text-anchor: middle;
-    pointer-events: none;
-  }
-  .noeud text.icon {
-    font-size: 22px;
-    text-anchor: middle;
-    pointer-events: none;
-  }
-
-  .noeud.unlocked circle {
-    fill: url(#gradUnlocked);
-    stroke: rgba(255,255,255,.75);
-    stroke-width: 2;
-    filter: drop-shadow(0 0 14px rgba(134,239,172,.85));
-  }
-  .noeud.unlocked text.label { fill: #0a0d1a; font-weight: 600; }
-
-  .noeud.available circle {
-    fill: rgba(134,239,172,.18);
-    stroke: rgba(134,239,172,.9);
-    stroke-width: 2;
-    animation: pulse 2.4s ease-in-out infinite;
-  }
-  .noeud.available:hover circle {
-    fill: rgba(134,239,172,.35);
-    stroke: var(--leaf-1);
-  }
-
-  .noeud.locked circle {
-    fill: rgba(10,13,26,.55);
-    stroke: rgba(255,255,255,.15);
-    stroke-dasharray: 4 5;
-    opacity: .55;
-  }
-  .noeud.locked text.label { fill: rgba(238,241,248,.4); }
-  .noeud.locked text.icon { opacity: .5; }
-
-  @keyframes pulse {
-    0%, 100% { stroke-opacity: .9; }
-    50%      { stroke-opacity: .35; }
-  }
-
-  .noeud.selected circle {
-    stroke: #f9a8d4 !important;
-    stroke-width: 3 !important;
-    filter: drop-shadow(0 0 18px rgba(249,168,212,.95));
-  }
-
-  /* ===== Bouton Retour ===== */
-  #retour {
+  header {
     position: absolute;
-    top: clamp(14px, 2vw, 24px);
-    left: clamp(14px, 2vw, 24px);
-    padding: 10px 24px;
-    font-family: 'Cormorant Garamond', serif;
-    font-style: italic;
-    font-weight: 500;
-    font-size: clamp(1rem, 1.6vw, 1.2rem);
-    letter-spacing: 1px;
-    color: var(--text);
-    background: rgba(15,18,35,.55);
-    border: 1px solid rgba(255,255,255,.15);
-    border-radius: 999px;
-    cursor: pointer;
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    transition: all .2s ease;
-    z-index: 20;
-  }
-  #retour:hover {
-    background: rgba(15,18,35,.85);
-    border-color: rgba(255,255,255,.3);
-    transform: translateY(-1px);
-  }
-
-  /* ===== Bouton OK ===== */
-  #btn-ok {
-    position: absolute;
-    bottom: clamp(14px, 2vw, 24px);
-    right: clamp(14px, 2vw, 24px);
-    padding: 12px 44px;
-    font-family: 'Cormorant Garamond', serif;
-    font-style: italic;
-    font-weight: 500;
-    font-size: clamp(1.15rem, 1.8vw, 1.4rem);
-    letter-spacing: 2px;
-    color: #0a0d1a;
-    background: linear-gradient(135deg, var(--leaf-1) 0%, var(--leaf-2) 100%);
-    border: none;
-    border-radius: 999px;
-    cursor: pointer;
-    box-shadow:
-      0 10px 30px rgba(134,239,172,.45),
-      inset 0 1px 0 rgba(255,255,255,.5);
-    transition: transform .2s ease, box-shadow .3s ease;
-    z-index: 20;
-  }
-  #btn-ok:hover {
-    transform: translateY(-2px);
-    box-shadow:
-      0 14px 38px rgba(134,239,172,.6),
-      inset 0 1px 0 rgba(255,255,255,.5);
-  }
-  #btn-ok:active { transform: translateY(0) scale(.98); }
-
-  /* ===== Info card ===== */
-  #info {
-    position: absolute;
-    bottom: clamp(80px, 10vh, 110px);
-    left: 50%;
-    transform: translateX(-50%) translateY(20px);
-    min-width: 280px;
-    max-width: min(90%, 440px);
-    padding: 16px 26px;
-    background: rgba(15,18,35,.78);
-    border: 1px solid rgba(134,239,172,.25);
-    border-radius: 20px;
-    backdrop-filter: blur(24px);
-    -webkit-backdrop-filter: blur(24px);
-    box-shadow:
-      0 20px 60px rgba(0,0,0,.5),
-      inset 0 1px 0 rgba(255,255,255,.08),
-      0 0 40px rgba(134,239,172,.12);
-    opacity: 0;
-    pointer-events: none;
-    transition: all .3s cubic-bezier(.16,1,.3,1);
-    z-index: 20;
+    top: 0;
+    left: 0;
+    width: 100%;
+    padding: 16px 20px;
     text-align: center;
+    z-index: 10;
+    pointer-events: none;
   }
-  #info.active {
-    opacity: 1;
-    transform: translateX(-50%) translateY(0);
-    pointer-events: auto;
-  }
-  #info h2 {
-    font-family: 'Cormorant Garamond', serif;
-    font-style: italic;
-    font-weight: 500;
-    font-size: 1.5rem;
+
+  header h1 {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 18px;
+    color: var(--cactus-fonce);
+    text-shadow: 2px 2px 0 var(--sable-fonce);
     margin-bottom: 4px;
   }
-  #info .state {
-    font-size: .68rem;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    margin-bottom: 8px;
-  }
-  #info .state.unlocked  { color: #86efac; }
-  #info .state.available { color: var(--accent-1); }
-  #info .state.locked    { color: var(--muted); }
-  #info p.desc {
-    font-size: .88rem;
-    color: #cbd5e1;
-    line-height: 1.5;
+
+  header p {
+    font-size: 12px;
+    color: var(--terre-fonce);
   }
 
-  /* ===== Hint ===== */
-  #hint {
+  .controls {
     position: absolute;
-    top: clamp(14px, 2vw, 24px);
-    right: clamp(14px, 2vw, 24px);
-    font-size: .68rem;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    color: var(--muted);
+    top: 20px;
+    right: 20px;
     z-index: 20;
-    pointer-events: none;
-    opacity: .65;
-    text-align: right;
-    line-height: 1.5;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: flex-end;
   }
 
-  @media (max-height: 480px) {
-    #info { padding: 12px 20px; min-width: 240px; bottom: 70px; }
-    #info h2 { font-size: 1.25rem; }
-    #info p.desc { font-size: .78rem; }
-    #retour { padding: 8px 18px; font-size: .95rem; }
-    #btn-ok { padding: 10px 34px; font-size: 1.1rem; }
-    #hint { font-size: .6rem; }
+  .controls button {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+    padding: 10px 14px;
+    background: var(--cactus);
+    color: var(--sable);
+    border: 3px solid var(--cactus-fonce);
+    cursor: pointer;
+    box-shadow: 3px 3px 0 var(--cactus-fonce);
+  }
+
+  .controls button:hover { background: var(--cactus-clair); }
+
+  #points {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 10px;
+    color: var(--cactus-fonce);
+    background: var(--soleil);
+    padding: 8px 12px;
+    border: 3px solid var(--nuit);
+  }
+
+  .canvas-wrap {
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 70px 10px 10px;
+    background: radial-gradient(circle at center, #FFF8E7 0%, var(--sable) 55%, var(--sable-fonce) 100%);
+  }
+
+  svg#tree {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .node { cursor: pointer; }
+  .node.locked { cursor: not-allowed; }
+
+  #tooltip {
+    position: fixed;
+    display: none;
+    background: var(--cactus-fonce);
+    color: var(--sable);
+    padding: 10px 14px;
+    border: 3px solid var(--nuit);
+    font-size: 12px;
+    max-width: 260px;
+    pointer-events: none;
+    z-index: 100;
+    line-height: 1.4;
+    box-shadow: 4px 4px 0 rgba(0,0,0,0.3);
+  }
+
+  #tooltip strong {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 10px;
+    display: block;
+    margin-bottom: 6px;
+    color: var(--soleil);
+  }
+
+  #tooltip em {
+    color: var(--soleil);
+    font-style: normal;
+  }
+
+  @media (max-width: 700px) {
+    header h1 { font-size: 12px; }
+    header p { font-size: 10px; }
+    .controls { top: 10px; right: 10px; }
+    .controls button { font-size: 8px; padding: 8px 10px; }
+    #points { font-size: 8px; padding: 6px 8px; }
   }
 </style>
 </head>
 <body>
 
-  <div id="stage">
-    <img id="fond" src="photo/presentation.jpeg" alt="">
+<header>
+  <h1>Arbre des talents</h1>
+  <p>Clique sur les nœuds pour les débloquer · 50 points disponibles</p>
+</header>
 
-    <svg id="arbre" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid meet">
-      <defs>
-        <linearGradient id="gradUnlocked" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%"   stop-color="#86efac"/>
-          <stop offset="50%"  stop-color="#7dd3fc"/>
-          <stop offset="100%" stop-color="#c4b5fd"/>
-        </linearGradient>
-      </defs>
-      <g id="pan">
-        <g id="liens"></g>
-        <g id="noeuds"></g>
-      </g>
-    </svg>
+<div class="controls">
+  <div id="points">Points : 0 / 50</div>
+  <button id="reset">Réinitialiser</button>
+</div>
 
-    <button id="retour">Retour</button>
-    <div id="hint">Glisse pour explorer<br>Molette / pince pour zoomer</div>
-    <div id="info"></div>
-    <button id="btn-ok">OK</button>
-  </div>
+<div class="canvas-wrap">
+  <svg id="tree" viewBox="0 0 1200 1200" xmlns="http://www.w3.org/2000/svg">
+    <g id="edges"></g>
+    <g id="nodes"></g>
+  </svg>
+</div>
+
+<div id="tooltip"></div>
 
 <script>
-  /* ============================================================
-     ARBRE DES TALENTS — THÈME JARDINAGE & COLLECTION DE PLANTES
-     ============================================================ */
-  const NODES = [
-    { id:'root', x:600, y:560, r:52, label:'Graine', icon:'🌱', state:'unlocked', branch:'root', desc:"Tout commence par une graine. Ta légende végétale débute ici." },
+(function() {
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const CX = 600, CY = 600;
+  const MAX_POINTS = 50;
 
-    // Branche Botanique (gauche)
-    { id:'b1', x:440, y:430, r:40, label:'Botanique',  icon:'🌿', state:'available', branch:'botanique', parent:'root', desc:"Identifie plus facilement les plantes rares." },
-    { id:'b2', x:290, y:310, r:40, label:'Herbier',    icon:'📖', state:'locked',    branch:'botanique', parent:'b1',   desc:"Les plantes découvertes rapportent plus de graines." },
-    { id:'b3', x:400, y:180, r:40, label:'Pollinisation', icon:'🐝', state:'locked',  branch:'botanique', parent:'b2',   desc:"Les fleurs produisent des graines deux fois plus vite." },
-
-    // Branche Culture (haut)
-    { id:'c1', x:600, y:420, r:40, label:'Culture',    icon:'🌻', state:'available', branch:'culture', parent:'root', desc:"Les plantes poussent 10% plus vite." },
-    { id:'c2', x:600, y:290, r:40, label:'Serre',      icon:'🏡', state:'locked',    branch:'culture', parent:'c1',   desc:"Débloque une serre pour cultiver hors saison." },
-    { id:'c3', x:600, y:160, r:40, label:'Floraison',  icon:'🌸', state:'locked',    branch:'culture', parent:'c2',   desc:"Les plantes fleurissent plus tôt et davantage." },
-
-    // Branche Alchimie (droite)
-    { id:'a1', x:760, y:430, r:40, label:'Alchimie',   icon:'⚗', state:'available', branch:'alchimie', parent:'root', desc:"Transforme les plantes en élixirs." },
-    { id:'a2', x:910, y:310, r:40, label:'Extrait',    icon:'🧪', state:'locked',    branch:'alchimie', parent:'a1',   desc:"Obtiens davantage d'élixirs par plante." },
-    { id:'a3', x:800, y:180, r:40, label:'Mutations',  icon:'🧬', state:'locked',    branch:'alchimie', parent:'a2',   desc:"Débloque les plantes mutantes et rares." },
+  const specs = [
+    {
+      id: 'desert', name: 'Désert', icon: '🌵', color: '#C97B4A', angle: -90,
+      branches: [
+        { name: 'Aridité', talents: [
+          { name: 'Peau de cactus', niv: 2, desc: '-15% eau consommée' },
+          { name: 'Racines profondes', niv: 12, desc: '+1 emplacement désert' },
+          { name: 'Cœur sec', niv: 28, desc: 'Immunisé contre la sécheresse' }
+        ]},
+        { name: 'Épines', talents: [
+          { name: 'Épine acérée', niv: 3, desc: 'Protège 1 plante' },
+          { name: 'Bouclier épineux', niv: 14, desc: 'Protège la parcelle' },
+          { name: 'Forteresse', niv: 30, desc: 'Nuisibles bloqués' }
+        ]},
+        { name: 'Floraison', talents: [
+          { name: 'Fleur de jour', niv: 5, desc: '+25% floraison' },
+          { name: 'Fleur de minuit', niv: 18, desc: 'Floraison nocturne' },
+          { name: 'Reine du désert', niv: 35, desc: 'Cactus légendaires' }
+        ]}
+      ]
+    },
+    {
+      id: 'tropical', name: 'Tropicales', icon: '🌴', color: '#4A7C4E', angle: -18,
+      branches: [
+        { name: 'Humidité', talents: [
+          { name: 'Brumisateur', niv: 2, desc: '+10% croissance' },
+          { name: 'Rosée matinale', niv: 12, desc: 'Bonus matinal' },
+          { name: 'Forêt de pluie', niv: 28, desc: 'Ne fanent plus' }
+        ]},
+        { name: 'Croissance', talents: [
+          { name: 'Sève vive', niv: 3, desc: '+20% vitesse' },
+          { name: 'Liane rapide', niv: 14, desc: '+1 emplacement' },
+          { name: 'Jungle perso', niv: 30, desc: 'Plantes géantes' }
+        ]},
+        { name: 'Feuillage', talents: [
+          { name: 'Grande feuille', niv: 5, desc: '3 décors' },
+          { name: 'Canopée', niv: 18, desc: '+50% esthétique' },
+          { name: 'Monstera royale', niv: 35, desc: 'Feuillages légendaires' }
+        ]}
+      ]
+    },
+    {
+      id: 'foret', name: 'Forêt', icon: '🌲', color: '#2E4A32', angle: 54,
+      branches: [
+        { name: 'Saisons', talents: [
+          { name: 'Résistance au gel', niv: 2, desc: '-30% dégâts hiver' },
+          { name: 'Cycle des saisons', niv: 12, desc: '+1 récolte/saison' },
+          { name: 'Équinoxe', niv: 28, desc: 'Gains doublés' }
+        ]},
+        { name: 'Racines', talents: [
+          { name: 'Symbiose', niv: 3, desc: '+10% XP arbres' },
+          { name: 'Réseau mycélien', niv: 14, desc: 'Entraide voisins' },
+          { name: 'Vieille souche', niv: 30, desc: 'Arbres centenaires' }
+        ]},
+        { name: 'Sous-bois', talents: [
+          { name: 'Mousse douce', niv: 5, desc: '3 décors' },
+          { name: 'Fougères', niv: 18, desc: '+50% biodiversité' },
+          { name: 'Clairière', niv: 35, desc: 'Clairière enchantée' }
+        ]}
+      ]
+    },
+    {
+      id: 'legumes', name: 'Légumes', icon: '🥕', color: '#7FAE72', angle: 126,
+      branches: [
+        { name: 'Potager', talents: [
+          { name: 'Terre riche', niv: 2, desc: '+15% rendement' },
+          { name: 'Rotation cultures', niv: 12, desc: '+1 emplacement' },
+          { name: 'Sol vivant', niv: 28, desc: 'Repousse seul' }
+        ]},
+        { name: 'Rendement', talents: [
+          { name: 'Récolte précoce', niv: 3, desc: '-20% temps' },
+          { name: 'Double récolte', niv: 14, desc: '2 récoltes/cycle' },
+          { name: 'Potager abondance', niv: 30, desc: 'Récolte ×3' }
+        ]},
+        { name: 'Compagnonnage', talents: [
+          { name: 'Association', niv: 5, desc: 'Tomate+basilic' },
+          { name: 'Trio fertile', niv: 18, desc: 'Bonus ×2' },
+          { name: 'Jardin synergique', niv: 35, desc: 'Toute la parcelle' }
+        ]}
+      ]
+    },
+    {
+      id: 'fruitiers', name: 'Fruitiers', icon: '🍎', color: '#E0A020', angle: 198,
+      branches: [
+        { name: 'Greffe', talents: [
+          { name: 'Greffe simple', niv: 2, desc: 'Hybride de 2 arbres' },
+          { name: 'Greffe multiple', niv: 12, desc: '3 variétés' },
+          { name: 'Arbre unique', niv: 28, desc: 'Hybrides légendaires' }
+        ]},
+        { name: 'Récolte', talents: [
+          { name: 'Cueillette', niv: 3, desc: '+20% fruits' },
+          { name: 'Saison des fruits', niv: 14, desc: '+1 récolte/an' },
+          { name: "Arbre de l'année", niv: 30, desc: 'Récolte ×3' }
+        ]},
+        { name: 'Verger', talents: [
+          { name: 'Taille douce', niv: 5, desc: '+10% croissance' },
+          { name: 'Pollinisation', niv: 18, desc: '+2 emplacements' },
+          { name: 'Grand verger', niv: 35, desc: 'Arbres géants' }
+        ]}
+      ]
+    }
   ];
 
-  /* ============================================================
-     CONSTRUCTION SVG
-     ============================================================ */
-  const SVG_NS   = 'http://www.w3.org/2000/svg';
-  const liensEl  = document.getElementById('liens');
-  const noeudsEl = document.getElementById('noeuds');
-  const nodeById = {};
-  NODES.forEach(n => nodeById[n.id] = n);
+  const nodes = {};
+  const edges = [];
 
-  let moved = false;
+  function polar(angleDeg, r) {
+    const rad = angleDeg * Math.PI / 180;
+    return { x: CX + Math.cos(rad) * r, y: CY + Math.sin(rad) * r };
+  }
 
-  // Lignes
-  NODES.forEach(n => {
-    if (!n.parent) return;
-    const p = nodeById[n.parent];
-    if (!p) return;
-    const line = document.createElementNS(SVG_NS, 'line');
-    line.setAttribute('x1', p.x);
-    line.setAttribute('y1', p.y);
-    line.setAttribute('x2', n.x);
-    line.setAttribute('y2', n.y);
-    line.setAttribute('class', 'lien');
-    if (p.state === 'unlocked' && n.state !== 'locked') line.classList.add('active');
-    liensEl.appendChild(line);
-  });
+  nodes.center = {
+    id: 'center', x: CX, y: CY, r: 34,
+    type: 'center', name: 'Départ',
+    desc: 'Le point de départ de tous les jardiniers'
+  };
 
-  // Noeuds
-  NODES.forEach(n => {
-    const g = document.createElementNS(SVG_NS, 'g');
-    g.setAttribute('class', 'noeud ' + n.state);
-    g.dataset.id = n.id;
+  specs.forEach(spec => {
+    const gwPos = polar(spec.angle, 150);
+    const gwId = 'gw_' + spec.id;
+    nodes[gwId] = {
+      id: gwId, x: gwPos.x, y: gwPos.y, r: 22,
+      type: 'gateway', name: spec.name,
+      desc: spec.name + ' — spécialisation',
+      color: spec.color, specId: spec.id, icon: spec.icon
+    };
+    edges.push({ from: 'center', to: gwId });
 
-    const c = document.createElementNS(SVG_NS, 'circle');
-    c.setAttribute('cx', n.x);
-    c.setAttribute('cy', n.y);
-    c.setAttribute('r',  n.r);
-    g.appendChild(c);
+    spec.branches.forEach((branch, bi) => {
+      const branchAngle = spec.angle + (bi - 1) * 24;
+      const radii = [290, 410, 530];
+      const types = ['small', 'notable', 'keystone'];
+      const rsizes = [12, 18, 24];
+      let prevId = gwId;
 
-    const icon = document.createElementNS(SVG_NS, 'text');
-    icon.setAttribute('x', n.x);
-    icon.setAttribute('y', n.y - n.r * 0.12);
-    icon.setAttribute('class', 'icon');
-    icon.setAttribute('dominant-baseline', 'middle');
-    icon.textContent = n.icon;
-    g.appendChild(icon);
-
-    const label = document.createElementNS(SVG_NS, 'text');
-    label.setAttribute('x', n.x);
-    label.setAttribute('y', n.y + n.r * 0.7);
-    label.setAttribute('class', 'label');
-    label.setAttribute('dominant-baseline', 'middle');
-    label.textContent = n.label;
-    g.appendChild(label);
-
-    noeudsEl.appendChild(g);
-
-    g.addEventListener('click', (e) => {
-      if (moved) return;
-      e.stopPropagation();
-      selectNode(n);
+      branch.talents.forEach((talent, ti) => {
+        const pos = polar(branchAngle, radii[ti]);
+        const id = spec.id + '_b' + bi + '_' + ti;
+        nodes[id] = {
+          id: id, x: pos.x, y: pos.y, r: rsizes[ti],
+          type: types[ti], name: talent.name,
+          desc: talent.desc,
+          niv: talent.niv,
+          color: spec.color,
+          branch: branch.name,
+          specId: spec.id
+        };
+        edges.push({ from: prevId, to: id });
+        prevId = id;
+      });
     });
   });
 
-  /* ============================================================
-     SÉLECTION / INFO
-     ============================================================ */
-  const infoEl = document.getElementById('info');
+  const allocated = new Set(['center']);
+  let pointsSpent = 0;
 
-  function selectNode(n) {
-    document.querySelectorAll('.noeud.selected').forEach(el => el.classList.remove('selected'));
-    const el = document.querySelector(`.noeud[data-id="${n.id}"]`);
-    if (el) el.classList.add('selected');
-
-    const stateLabels = { unlocked:'Débloqué', available:'Disponible', locked:'Verrouillé' };
-    infoEl.innerHTML = `
-      <h2>${n.label}</h2>
-      <div class="state ${n.state}">${stateLabels[n.state]}</div>
-      <p class="desc">${n.desc}</p>
-    `;
-    infoEl.classList.add('active');
+  function canAllocate(id) {
+    if (id === 'center') return false;
+    if (allocated.has(id)) return false;
+    if (pointsSpent >= MAX_POINTS) return false;
+    const neighbors = edges
+      .filter(e => e.from === id || e.to === id)
+      .map(e => e.from === id ? e.to : e.from);
+    return neighbors.some(n => allocated.has(n));
   }
 
-  document.getElementById('arbre').addEventListener('click', () => {
-    if (moved) return;
-    infoEl.classList.remove('active');
-    document.querySelectorAll('.noeud.selected').forEach(el => el.classList.remove('selected'));
+  function allocate(id) {
+    if (!canAllocate(id)) return;
+    allocated.add(id);
+    pointsSpent++;
+    update();
+  }
+
+  const svg = document.getElementById('tree');
+  const edgesGroup = document.getElementById('edges');
+  const nodesGroup = document.getElementById('nodes');
+
+  edges.forEach(e => {
+    const a = nodes[e.from], b = nodes[e.to];
+    const line = document.createElementNS(SVG_NS, 'line');
+    line.setAttribute('x1', a.x);
+    line.setAttribute('y1', a.y);
+    line.setAttribute('x2', b.x);
+    line.setAttribute('y2', b.y);
+    line.setAttribute('stroke', '#A85D3A');
+    line.setAttribute('stroke-width', '3');
+    line.setAttribute('stroke-linecap', 'round');
+    line.id = 'e_' + e.from + '__' + e.to;
+    edgesGroup.appendChild(line);
   });
 
-  /* ============================================================
-     PAN + ZOOM
-     ============================================================ */
-  const arbreEl = document.getElementById('arbre');
-  const panEl   = document.getElementById('pan');
+  Object.values(nodes).forEach(n => {
+    const g = document.createElementNS(SVG_NS, 'g');
+    g.setAttribute('class', 'node');
+    g.setAttribute('data-id', n.id);
 
-  let panX = 0, panY = 0;      // translation en px
-  let scale = 1;               // niveau de zoom
-  const MIN_SCALE = 0.5;
-  const MAX_SCALE = 3;
+    const title = document.createElementNS(SVG_NS, 'title');
+    title.textContent = n.name + ' — ' + n.desc;
+    g.appendChild(title);
 
-  // Pour le drag
-  let dragging  = false;
-  let startX = 0, startY = 0;
-  let dragStartX = 0, dragStartY = 0;
+    const ring = document.createElementNS(SVG_NS, 'circle');
+    ring.setAttribute('cx', n.x);
+    ring.setAttribute('cy', n.y);
+    ring.setAttribute('r', n.r + 5);
+    ring.setAttribute('fill', 'none');
+    ring.setAttribute('stroke', n.color || '#F5B841');
+    ring.setAttribute('stroke-width', '2');
+    ring.setAttribute('opacity', '0.3');
+    ring.setAttribute('class', 'ring');
+    g.appendChild(ring);
 
-  // Pour le pinch (2 doigts)
-  const pointers = new Map();
-  let pinchStartDist = 0;
-  let pinchStartScale = 1;
-  let pinchMidX = 0, pinchMidY = 0;
+    const circle = document.createElementNS(SVG_NS, 'circle');
+    circle.setAttribute('cx', n.x);
+    circle.setAttribute('cy', n.y);
+    circle.setAttribute('r', n.r);
+    circle.setAttribute('fill', n.color || '#F4E4C1');
+    circle.setAttribute('stroke', '#2E4A32');
+    circle.setAttribute('stroke-width', '3');
+    circle.setAttribute('class', 'main');
+    g.appendChild(circle);
 
-  function applyTransform() {
-    panEl.setAttribute('transform',
-      `translate(${panX}, ${panY}) scale(${scale})`
-    );
-    // On translate vers le centre du point de vue pour que le zoom soit centré
-    panEl.style.transformOrigin = 'center';
-  }
+    if (n.type === 'center') {
+      const txt = document.createElementNS(SVG_NS, 'text');
+      txt.setAttribute('x', n.x);
+      txt.setAttribute('y', n.y + 7);
+      txt.setAttribute('text-anchor', 'middle');
+      txt.setAttribute('font-size', '22');
+      txt.textContent = '🌱';
+      g.appendChild(txt);
+    } else if (n.type === 'gateway') {
+      const txt = document.createElementNS(SVG_NS, 'text');
+      txt.setAttribute('x', n.x);
+      txt.setAttribute('y', n.y + 7);
+      txt.setAttribute('text-anchor', 'middle');
+      txt.setAttribute('font-size', '20');
+      txt.textContent = n.icon;
+      g.appendChild(txt);
 
-  // --- Pointer events : drag 1 doigt + pinch 2 doigts ---
-  arbreEl.addEventListener('pointerdown', (e) => {
-    arbreEl.setPointerCapture(e.pointerId);
-    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-
-    if (pointers.size === 1) {
-      dragging  = true;
-      moved     = false;
-      startX    = e.clientX;
-      startY    = e.clientY;
-      dragStartX = panX;
-      dragStartY = panY;
-      arbreEl.classList.add('dragging');
-    } else if (pointers.size === 2) {
-      // Début du pinch
-      dragging = false;
-      const [p1, p2] = [...pointers.values()];
-      pinchStartDist  = Math.hypot(p2.x - p1.x, p2.y - p1.y);
-      pinchStartScale = scale;
-      pinchMidX = (p1.x + p2.x) / 2;
-      pinchMidY = (p1.y + p2.y) / 2;
+      const label = document.createElementNS(SVG_NS, 'text');
+      label.setAttribute('x', n.x);
+      label.setAttribute('y', n.y - n.r - 14);
+      label.setAttribute('text-anchor', 'middle');
+      label.setAttribute('font-family', 'Press Start 2P, monospace');
+      label.setAttribute('font-size', '9');
+      label.setAttribute('fill', '#2C1810');
+      label.textContent = n.name.toUpperCase();
+      g.appendChild(label);
     }
+
+    nodesGroup.appendChild(g);
   });
 
-  arbreEl.addEventListener('pointermove', (e) => {
-    if (!pointers.has(e.pointerId)) return;
-    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  function update() {
+    Object.values(nodes).forEach(n => {
+      const g = nodesGroup.querySelector('[data-id="' + n.id + '"]');
+      if (!g) return;
+      const main = g.querySelector('.main');
+      const ring = g.querySelector('.ring');
+      const isAlloc = allocated.has(n.id);
+      const isAvail = canAllocate(n.id);
 
-    if (pointers.size === 1 && dragging) {
-      const dx = e.clientX - startX;
-      const dy = e.clientY - startY;
-      if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
-      panX = dragStartX + dx;
-      panY = dragStartY + dy;
-      clampPan();
-      applyTransform();
-    } else if (pointers.size === 2) {
-      const [p1, p2] = [...pointers.values()];
-      const dist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
-      if (pinchStartDist > 0) {
-        const ratio = dist / pinchStartDist;
-        scale = Math.max(MIN_SCALE, Math.min(MAX_SCALE, pinchStartScale * ratio));
-        applyTransform();
+      g.classList.toggle('allocated', isAlloc);
+      g.classList.toggle('available', isAvail);
+      g.classList.toggle('locked', !isAlloc && !isAvail && n.id !== 'center');
+
+      if (isAlloc) {
+        main.setAttribute('fill', n.type === 'center' ? '#2E4A32' : (n.color || '#4A7C4E'));
+        main.setAttribute('stroke', '#F5B841');
+        main.setAttribute('stroke-width', '4');
+        main.setAttribute('opacity', '1');
+        ring.setAttribute('opacity', '0.9');
+        ring.setAttribute('stroke', '#F5B841');
+      } else if (isAvail) {
+        main.setAttribute('fill', n.color || '#F4E4C1');
+        main.setAttribute('stroke', '#F5B841');
+        main.setAttribute('stroke-width', '4');
+        main.setAttribute('opacity', '1');
+        ring.setAttribute('opacity', '0.7');
+        ring.setAttribute('stroke', '#F5B841');
+      } else {
+        main.setAttribute('fill', n.color || '#E8C48A');
+        main.setAttribute('stroke', '#2E4A32');
+        main.setAttribute('stroke-width', '3');
+        main.setAttribute('opacity', '0.55');
+        ring.setAttribute('opacity', '0.15');
       }
-    }
-  });
+    });
 
-  function endPointer(e) {
-    pointers.delete(e.pointerId);
-    if (pointers.size === 0) {
-      dragging = false;
-      arbreEl.classList.remove('dragging');
-    }
-    if (pointers.size < 2) {
-      pinchStartDist = 0;
-    }
-  }
-  arbreEl.addEventListener('pointerup',     endPointer);
-  arbreEl.addEventListener('pointercancel', endPointer);
+    edges.forEach(e => {
+      const line = document.getElementById('e_' + e.from + '__' + e.to);
+      if (!line) return;
+      const active = allocated.has(e.from) && allocated.has(e.to);
+      line.setAttribute('stroke', active ? '#F5B841' : '#A85D3A');
+      line.setAttribute('stroke-width', active ? '5' : '3');
+    });
 
-  // --- Molette (desktop) ---
-  arbreEl.addEventListener('wheel', (e) => {
-    e.preventDefault();
-    const factor = e.deltaY < 0 ? 1.12 : 0.9;
-    scale = Math.max(MIN_SCALE, Math.min(MAX_SCALE, scale * factor));
-    applyTransform();
-  }, { passive: false });
-
-  // --- Double-clic : recentrer + reset zoom ---
-  arbreEl.addEventListener('dblclick', () => {
-    panX = 0; panY = 0; scale = 1;
-    applyTransform();
-  });
-
-  // --- Limites de pan (adaptées au zoom) ---
-  function clampPan() {
-    const limitX = 450 * scale;
-    const limitY = 280 * scale;
-    panX = Math.max(-limitX, Math.min(limitX, panX));
-    panY = Math.max(-limitY, Math.min(limitY, panY));
+    document.getElementById('points').textContent = 'Points : ' + pointsSpent + ' / ' + MAX_POINTS;
   }
 
-  applyTransform();
-
-  /* ============================================================
-     NAVIGATION
-     ============================================================ */
-  document.getElementById('retour').addEventListener('click', () => {
-    window.location.href = "menu.html";
+  nodesGroup.addEventListener('click', e => {
+    const g = e.target.closest('.node');
+    if (!g) return;
+    allocate(g.getAttribute('data-id'));
   });
 
-  document.getElementById('btn-ok').addEventListener('click', async () => {
-    // (Re)verrouille plein écran + paysage à l'occasion
-    try { await document.documentElement.requestFullscreen?.(); } catch(e){}
-    try { await screen.orientation?.lock?.('landscape'); } catch(e){}
-    window.location.href = "jeu.html";
+  const tooltip = document.getElementById('tooltip');
+  nodesGroup.addEventListener('pointermove', e => {
+    const g = e.target.closest('.node');
+    if (!g) { tooltip.style.display = 'none'; return; }
+    const n = nodes[g.getAttribute('data-id')];
+    if (!n) return;
+    tooltip.style.display = 'block';
+    tooltip.innerHTML = '<strong>' + n.name + '</strong>' + n.desc + (n.niv ? ' <em>(Niv. ' + n.niv + ')</em>' : '');
+    tooltip.style.left = (e.clientX + 18) + 'px';
+    tooltip.style.top = (e.clientY + 18) + 'px';
   });
+  nodesGroup.addEventListener('pointerleave', () => { tooltip.style.display = 'none'; });
+
+  document.getElementById('reset').addEventListener('click', () => {
+    allocated.clear();
+    allocated.add('center');
+    pointsSpent = 0;
+    update();
+  });
+
+  update();
+})();
 </script>
+
 </body>
 </html>

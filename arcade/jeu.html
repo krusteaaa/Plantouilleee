@@ -1,1 +1,1780 @@
-y
+```html
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cactuland — Bourg & Jardin</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --parchemin: #F7EFE0;
+    --encre: #241711;
+    --encre-douce: #5D4334;
+    --foret: #22442C;
+    --sauge: #4D8353;
+    --terracotta: #BA5E38;
+    --or: #DDA027;
+    --or-clair: #FAD06B;
+    --verre: rgba(252, 246, 234, 0.86);
+    --bord: rgba(36, 23, 17, 0.22);
+  }
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background: #DCE8C8;
+    color: var(--encre);
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    user-select: none;
+  }
+
+  #scene-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    display: block;
+    cursor: pointer;
+  }
+
+  /* Petit bandeau supérieur compact et discret */
+  .top-strip {
+    position: fixed;
+    top: 12px;
+    left: 14px;
+    right: 14px;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    pointer-events: none;
+  }
+
+  .top-strip > * {
+    pointer-events: auto;
+  }
+
+  .hud-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--verre);
+    backdrop-filter: blur(8px);
+    border: 1.5px solid var(--bord);
+    box-shadow: 0 6px 18px rgba(36, 23, 17, 0.12);
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .zone-label {
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--foret);
+  }
+
+  .sep {
+    opacity: 0.35;
+  }
+
+  .right-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .talent-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 13px;
+    border-radius: 999px;
+    border: 1.5px solid var(--encre);
+    background: linear-gradient(135deg, var(--foret) 0%, var(--sauge) 100%);
+    color: #FFFDF8;
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(34, 68, 44, 0.24);
+    transition: transform 0.12s ease, filter 0.14s ease;
+  }
+
+  .talent-btn:hover {
+    filter: brightness(1.06);
+    transform: translateY(-1px);
+  }
+
+  .talent-pts {
+    background: var(--or-clair);
+    color: var(--encre);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 999px;
+  }
+
+  .mini-btn {
+    padding: 6px 10px;
+    border-radius: 999px;
+    border: 1.5px solid var(--bord);
+    background: var(--verre);
+    backdrop-filter: blur(8px);
+    color: var(--encre);
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(36, 23, 17, 0.1);
+  }
+
+  .mini-btn:hover {
+    background: #FFFDF8;
+  }
+
+  /* Bandeau bas très discret : action contextuelle + micro-légende */
+  .bottom-strip {
+    position: fixed;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    max-width: calc(100vw - 24px);
+    pointer-events: none;
+  }
+
+  .bottom-strip > * {
+    pointer-events: auto;
+  }
+
+  #context-badge {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(36, 23, 17, 0.88);
+    color: #FFFDF8;
+    border: 1.5px solid var(--or-clair);
+    font-size: 12px;
+    font-weight: 700;
+    box-shadow: 0 8px 20px rgba(24, 15, 10, 0.24);
+    white-space: nowrap;
+  }
+
+  #context-badge.visible {
+    display: inline-flex;
+  }
+
+  #context-badge button {
+    border: none;
+    border-radius: 999px;
+    padding: 3px 10px;
+    background: var(--or-clair);
+    color: var(--encre);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .micro-legend {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: var(--verre);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--bord);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--encre-douce);
+    box-shadow: 0 4px 14px rgba(36, 23, 17, 0.08);
+  }
+
+  .tool-chip {
+    border: 1px solid transparent;
+    background: transparent;
+    border-radius: 999px;
+    padding: 2px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--encre);
+    cursor: pointer;
+  }
+
+  .tool-chip.active {
+    background: var(--foret);
+    color: #FFFDF8;
+  }
+
+  /* Toast discret */
+  #toast {
+    position: fixed;
+    top: 54px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-6px);
+    z-index: 30;
+    background: var(--foret);
+    color: #FFFDF8;
+    border: 1.5px solid var(--or-clair);
+    border-radius: 999px;
+    padding: 6px 15px;
+    font-size: 12px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    white-space: nowrap;
+  }
+
+  #toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Bulle / fenêtre compacte d'interaction PNJ ou Étal */
+  #dialog-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: rgba(24, 15, 10, 0.34);
+    backdrop-filter: blur(2px);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  #dialog-backdrop.open {
+    display: flex;
+  }
+
+  .dialog-box {
+    width: 100%;
+    max-width: 500px;
+    background: var(--parchemin);
+    border: 2px solid var(--encre);
+    border-radius: 18px;
+    padding: 16px 18px;
+    box-shadow: 0 18px 42px rgba(24, 15, 10, 0.32);
+    margin-bottom: 18px;
+  }
+
+  .dialog-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+
+  .dialog-role {
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--terracotta);
+  }
+
+  .dialog-title {
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--foret);
+  }
+
+  .dialog-close {
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    border: 1.5px solid var(--bord);
+    background: #FFFDF8;
+    color: var(--encre);
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .dialog-text {
+    font-size: 13px;
+    line-height: 1.52;
+    color: var(--encre);
+    margin-bottom: 12px;
+  }
+
+  .shop-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 12px;
+    background: #FFFDF8;
+    border: 1px solid var(--bord);
+    margin-bottom: 7px;
+    font-size: 12px;
+  }
+
+  .shop-row strong {
+    display: block;
+    color: var(--encre);
+  }
+
+  .shop-row span {
+    color: var(--encre-douce);
+    font-size: 11px;
+  }
+
+  .btn-gold {
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1.5px solid var(--encre);
+    background: linear-gradient(135deg, #FFE8A3, var(--or));
+    color: var(--encre);
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .btn-gold:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .btn-soft {
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1.5px solid var(--bord);
+    background: #FFFDF8;
+    color: var(--encre);
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .dialog-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  @media (max-width: 720px) {
+    .top-strip {
+      flex-wrap: wrap;
+    }
+    .micro-legend {
+      font-size: 10.5px;
+      gap: 5px;
+    }
+  }
+</style>
+</head>
+<body>
+  <canvas id="scene-canvas"></canvas>
+
+  <div class="top-strip">
+    <div class="hud-pill">
+      <span class="zone-label" id="zone-name">Bourg de Cactuland</span>
+      <span class="sep">·</span>
+      <span id="coins-label">150 pièces</span>
+      <span class="sep">·</span>
+      <span id="harvest-label">0 récoltes</span>
+      <span class="sep">·</span>
+      <span id="water-label">Rosée 100%</span>
+    </div>
+
+    <div class="right-controls">
+      <button class="talent-btn" id="talent-tree-btn" type="button">
+        <span>Arbre des talents</span>
+        <span class="talent-pts" id="talent-pts-badge">0 pts</span>
+      </button>
+      <button class="mini-btn" id="time-btn" type="button">Jour</button>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <div class="bottom-strip">
+    <div id="context-badge">
+      <span id="context-text"></span>
+      <button id="context-do-btn" type="button">Agir [E]</button>
+    </div>
+
+    <div class="micro-legend">
+      <button class="tool-chip active" data-tool="water" type="button">Arrosoir</button>
+      <button class="tool-chip" data-tool="cactus" type="button">Cactus (<span id="seed-cactus">4</span>)</button>
+      <button class="tool-chip" data-tool="fleur" type="button">Fleur (<span id="seed-fleur">3</span>)</button>
+      <button class="tool-chip" data-tool="legume" type="button">Légume (<span id="seed-legume">3</span>)</button>
+      <button class="tool-chip" data-tool="arbre" type="button">Arbre (<span id="seed-arbre">2</span>)</button>
+      <span class="sep">|</span>
+      <span>ZQSD / Flèches / Clic · E agir</span>
+    </div>
+  </div>
+
+  <div id="dialog-backdrop" role="dialog" aria-modal="true">
+    <div class="dialog-box">
+      <div class="dialog-top">
+        <div>
+          <div class="dialog-role" id="dialog-role"></div>
+          <h2 class="dialog-title" id="dialog-title"></h2>
+        </div>
+        <button class="dialog-close" id="dialog-close" type="button" aria-label="Fermer">×</button>
+      </div>
+      <div id="dialog-body"></div>
+      <div class="dialog-footer" id="dialog-footer"></div>
+    </div>
+  </div>
+
+<script>
+(function() {
+  const GAME_KEY = 'cactuland_game_state_v1';
+  const TREE_KEY = 'cactuland_talent_tree_v1';
+
+  const canvas = document.getElementById('scene-canvas');
+  const ctx = canvas.getContext('2d');
+
+  // Espace monde isométrique continu (unités douces, sans grille ni carreaux)
+  // Bourg au centre (x ~ 0..14, y ~ 0..12) et Parcelle Jardin organique à droite (x ~ 16..27, y ~ 1..11)
+  const WORLD_MIN_X = -3.5;
+  const WORLD_MAX_X = 29.5;
+  const WORLD_MIN_Y = -3.5;
+  const WORLD_MAX_Y = 15.5;
+
+  const ISO_SX = 44;
+  const ISO_SY = 22;
+
+  const PLANT_TYPES = {
+    cactus: {
+      id: 'cactus',
+      name: 'Cactus Solaire',
+      price: 25,
+      reward: 52,
+      growSec: 9,
+      color: '#48844D',
+      accent: '#FFE37A'
+    },
+    fleur: {
+      id: 'fleur',
+      name: 'Fleur d’Aurore',
+      price: 22,
+      reward: 48,
+      growSec: 7.5,
+      color: '#5B9558',
+      accent: '#F26B52'
+    },
+    legume: {
+      id: 'legume',
+      name: 'Courge du Bourg',
+      price: 28,
+      reward: 62,
+      growSec: 8.5,
+      color: '#4B8848',
+      accent: '#E88B2C'
+    },
+    arbre: {
+      id: 'arbre',
+      name: 'Arbre Fruitier',
+      price: 42,
+      reward: 90,
+      growSec: 12,
+      color: '#3A7240',
+      accent: '#FAD046'
+    }
+  };
+
+  // Buttes / spots de culture organiques dans la parcelle jardin à côté du bourg
+  const GARDEN_SPOTS = [
+    { id: 's1', x: 18.2, y: 3.4, r: 0.92, plant: null, water: 0 },
+    { id: 's2', x: 20.7, y: 2.9, r: 0.95, plant: null, water: 0 },
+    { id: 's3', x: 23.3, y: 3.6, r: 0.90, plant: null, water: 0 },
+    { id: 's4', x: 17.6, y: 5.8, r: 0.95, plant: null, water: 0 },
+    { id: 's5', x: 20.3, y: 5.5, r: 1.0,  plant: null, water: 0 },
+    { id: 's6', x: 22.9, y: 6.1, r: 0.92, plant: null, water: 0 },
+    { id: 's7', x: 25.3, y: 5.2, r: 0.88, plant: null, water: 0 },
+    { id: 's8', x: 18.5, y: 8.3, r: 0.92, plant: null, water: 0 },
+    { id: 's9', x: 21.2, y: 8.1, r: 0.96, plant: null, water: 0 },
+    { id: 's10', x: 23.8, y: 8.5, r: 0.90, plant: null, water: 0 }
+  ];
+
+  // Échoppes & petites maisons du bourg
+  const STRUCTURES = [
+    { id: 'house_north', kind: 'house', x: 4.4, y: 1.6, w: 3.1, h: 1.9, roof: '#BA5E38', wall: '#EFE0C4', label: 'Maison des Tisserands' },
+    { id: 'house_west',  kind: 'house', x: 1.2, y: 5.6, w: 2.8, h: 2.0, roof: '#3D6E48', wall: '#EFE0C4', label: 'Atelier du Bourg' },
+    { id: 'house_south', kind: 'house', x: 4.8, y: 10.6, w: 3.0, h: 1.8, roof: '#C98A32', wall: '#EFE0C4', label: 'Refuge des Voyageurs' },
+
+    {
+      id: 'stall_seeds',
+      kind: 'stall',
+      x: 7.4, y: 3.6,
+      awning: '#BA5E38',
+      wood: '#78472C',
+      name: 'Marchand de Graines',
+      role: 'Étal du Bourg · Semences',
+      greeting: 'Choisis des graines fraîches pour les buttes de ton jardin juste à côté !',
+      shopType: 'seeds'
+    },
+    {
+      id: 'stall_goods',
+      kind: 'stall',
+      x: 10.6, y: 8.6,
+      awning: '#3B6E4A',
+      wood: '#6E4127',
+      name: 'Étal des Récoltes',
+      role: 'Étal du Bourg · Vente & Rosée',
+      greeting: 'Apporte tes plantes mûres ou recharge ton arrosoir à la fontaine.',
+      shopType: 'goods'
+    }
+  ];
+
+  // PNJ du bourg et du sentier du jardin
+  const NPCS = [
+    {
+      id: 'npc_botaniste',
+      x: 8.8, y: 6.6,
+      tunic: '#498253',
+      hat: '#D49422',
+      name: ' Botaniste Séléné',
+      role: 'Maîtresse Botaniste',
+      lines: [
+        'Suis le sentier sinueux vers l’est pour rejoindre ta parcelle de jardin : clique ou appuie sur E pour semer, arroser et récolter.',
+        'Chaque récolte nourrit l’esprit du bourg et t’aide à développer ton Arbre des talents.'
+      ],
+      giftCoins: 30
+    },
+    {
+      id: 'npc_gardien',
+      x: 13.4, y: 5.5,
+      tunic: '#BA5E38',
+      hat: '#22442C',
+      name: 'Gardien des Sentiers',
+      role: 'Veilleur du Bourg',
+      lines: [
+        'Entre le cœur pavé du bourg et les buttes fertiles de ton jardin, le chemin reste toujours ouvert.',
+        'Si ton arrosoir manque d’eau, la fontaine centrale le remplit en un instant.'
+      ],
+      giftSeed: 'fleur'
+    }
+  ];
+
+  // Décors organiques : fontaine centrale, arbres, buissons, rochers
+  const PROPS = [
+    { kind: 'fountain', x: 7.6, y: 6.2, r: 1.05 },
+    { kind: 'tree', x: 1.5, y: 1.8, r: 0.65, hue: '#3C7343' },
+    { kind: 'tree', x: 13.8, y: 1.8, r: 0.65, hue: '#4B8550' },
+    { kind: 'tree', x: 1.6, y: 11.4, r: 0.65, hue: '#376A3E' },
+    { kind: 'tree', x: 13.6, y: 11.2, r: 0.65, hue: '#4A824F' },
+    { kind: 'tree', x: 26.8, y: 2.2, r: 0.72, hue: '#3C7343' },
+    { kind: 'tree', x: 26.9, y: 9.8, r: 0.72, hue: '#477E4D' },
+    { kind: 'bush', x: 5.9, y: 4.5, r: 0.42 },
+    { kind: 'bush', x: 10.4, y: 4.2, r: 0.42 },
+    { kind: 'bush', x: 15.3, y: 3.7, r: 0.44 },
+    { kind: 'bush', x: 15.4, y: 7.6, r: 0.44 },
+    { kind: 'rock', x: 3.4, y: 8.6, r: 0.45 },
+    { kind: 'rock', x: 12.2, y: 10.2, r: 0.42 },
+    { kind: 'rock', x: 25.8, y: 7.6, r: 0.44 }
+  ];
+
+  const TIME_MODES = [
+    { id: 'day', label: 'Jour', skyTop: '#E7F1D5', skyBottom: '#DCE9C7', overlay: null },
+    { id: 'sunset', label: 'Crépuscule', skyTop: '#F6DEC0', skyBottom: '#E7C8A6', overlay: 'rgba(224, 136, 56, 0.16)' },
+    { id: 'night', label: 'Nuit', skyTop: '#243554', skyBottom: '#1B2842', overlay: 'rgba(18, 28, 56, 0.34)' }
+  ];
+
+  const player = {
+    x: 7.6,
+    y: 7.6,
+    vx: 0,
+    vy: 0,
+    speed: 4.8,
+    facing: 1,
+    walkCycle: 0,
+    actionTimer: 0,
+    moveTarget: null
+  };
+
+  let coins = 150;
+  let harvests = 0;
+  let water = 100;
+  let timeIdx = 0;
+  let selectedTool = 'water';
+  let seeds = { cactus: 4, fleur: 3, legume: 3, arbre: 2 };
+  let talkedNpcs = {};
+  let talentPoints = 0;
+  let talentBonusPct = 0;
+
+  const particles = [];
+  const floatTexts = [];
+
+  function loadTalentState() {
+    try {
+      const raw = localStorage.getItem(TREE_KEY);
+      if (!raw) return;
+      const data = JSON.parse(raw);
+      const mainCount = Array.isArray(data.allocated) ? Math.max(0, data.allocated.length - 1) : 0;
+      const subCount = Array.isArray(data.allocatedSub) ? data.allocatedSub.length : 0;
+      talentPoints = mainCount + subCount;
+      talentBonusPct = Math.min(60, talentPoints * 3);
+    } catch (_) {}
+  }
+
+  function saveGameState() {
+    try {
+      const payload = {
+        player: { x: player.x, y: player.y },
+        coins,
+        harvests,
+        water,
+        timeIdx,
+        selectedTool,
+        seeds,
+        talkedNpcs,
+        talentPoints,
+        talentBonusPct,
+        spots: GARDEN_SPOTS.map(s => ({
+          id: s.id,
+          plant: s.plant ? { ...s.plant } : null,
+          water: s.water
+        }))
+      };
+      localStorage.setItem(GAME_KEY, JSON.stringify(payload));
+    } catch (_) {}
+  }
+
+  function loadGameState() {
+    try {
+      const raw = localStorage.getItem(GAME_KEY);
+      if (!raw) return;
+      const s = JSON.parse(raw);
+      if (s.player && typeof s.player.x === 'number' && typeof s.player.y === 'number') {
+        player.x = s.player.x;
+        player.y = s.player.y;
+      }
+      if (typeof s.coins === 'number') coins = Math.max(0, s.coins);
+      if (typeof s.harvests === 'number') harvests = Math.max(0, s.harvests);
+      if (typeof s.water === 'number') water = Math.max(0, Math.min(100, s.water));
+      if (typeof s.timeIdx === 'number') timeIdx = s.timeIdx % TIME_MODES.length;
+      if (s.selectedTool) selectedTool = s.selectedTool;
+      if (s.seeds) seeds = { ...seeds, ...s.seeds };
+      if (s.talkedNpcs) talkedNpcs = s.talkedNpcs;
+      if (Array.isArray(s.spots)) {
+        for (const saved of s.spots) {
+          const found = GARDEN_SPOTS.find(g => g.id === saved.id);
+          if (found) {
+            found.plant = saved.plant || null;
+            found.water = saved.water || 0;
+          }
+        }
+      }
+    } catch (_) {}
+  }
+
+  loadTalentState();
+  loadGameState();
+
+  function goToTalentTree() {
+    saveGameState();
+    window.location.href = 'arbre.html';
+  }
+
+  function resizeCanvas() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(window.innerWidth * dpr);
+    canvas.height = Math.floor(window.innerHeight * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+  function worldToIso(wx, wy) {
+    return {
+      x: (wx - wy) * ISO_SX,
+      y: (wx + wy) * ISO_SY
+    };
+  }
+
+  function isoToWorld(sx, sy) {
+    const wx = (sx / ISO_SX + sy / ISO_SY) * 0.5;
+    const wy = (sy / ISO_SY - sx / ISO_SX) * 0.5;
+    return { x: wx, y: wy };
+  }
+
+  const cam = { x: 0, y: 0, ready: false };
+
+  function screenToWorld(clientX, clientY) {
+    const sx = clientX - cam.x;
+    const sy = clientY - cam.y;
+    return isoToWorld(sx, sy);
+  }
+
+  let toastTimeout = null;
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  function addFloatText(wx, wy, text, color = '#FAD06B') {
+    floatTexts.push({ wx, wy, text, color, life: 1.0, maxLife: 1.0 });
+  }
+
+  function spawnBurst(wx, wy, color) {
+    for (let i = 0; i < 10; i++) {
+      const a = (Math.PI * 2 * i) / 10 + Math.random() * 0.3;
+      particles.push({
+        wx,
+        wy,
+        vx: Math.cos(a) * 0.85,
+        vy: Math.sin(a) * 0.85,
+        z: 6 + Math.random() * 6,
+        vz: 14 + Math.random() * 10,
+        color,
+        life: 0.6,
+        maxLife: 0.6
+      });
+    }
+  }
+
+  function isBlocked(nx, ny) {
+    if (nx < WORLD_MIN_X || nx > WORLD_MAX_X || ny < WORLD_MIN_Y || ny > WORLD_MAX_Y) return true;
+
+    for (const st of STRUCTURES) {
+      if (st.kind === 'house') {
+        if (nx > st.x - 0.25 && nx < st.x + st.w - 0.25 && ny > st.y - 0.2 && ny < st.y + st.h - 0.2) {
+          return true;
+        }
+      } else {
+        if (Math.hypot(nx - st.x, ny - st.y) < 0.88) return true;
+      }
+    }
+
+    for (const pr of PROPS) {
+      if (Math.hypot(nx - pr.x, ny - pr.y) < pr.r) return true;
+    }
+
+    for (const npc of NPCS) {
+      if (Math.hypot(nx - npc.x, ny - npc.y) < 0.45) return true;
+    }
+
+    return false;
+  }
+
+  function findNearestSpot(maxDist = 1.65) {
+    let best = null;
+    let bestD = maxDist;
+    for (const sp of GARDEN_SPOTS) {
+      const d = Math.hypot(player.x - sp.x, player.y - sp.y);
+      if (d < bestD) {
+        bestD = d;
+        best = sp;
+      }
+    }
+    return best;
+  }
+
+  function findContextInteraction() {
+    for (const npc of NPCS) {
+      if (Math.hypot(player.x - npc.x, player.y - npc.y) < 1.55) {
+        return { type: 'npc', data: npc, label: `Parler à ${npc.name}` };
+      }
+    }
+
+    for (const st of STRUCTURES) {
+      if (st.kind === 'stall' && Math.hypot(player.x - st.x, player.y - st.y) < 1.85) {
+        return { type: 'stall', data: st, label: `Visiter ${st.name}` };
+      }
+    }
+
+    if (Math.hypot(player.x - 7.6, player.y - 6.2) < 1.95) {
+      return { type: 'fountain', label: 'Puiser de l’eau à la fontaine' };
+    }
+
+    const sp = findNearestSpot(1.55);
+    if (sp) {
+      if (sp.plant && sp.plant.progress >= 100) {
+        return { type: 'spot', data: sp, label: `Récolter ${PLANT_TYPES[sp.plant.type].name}` };
+      }
+      if (selectedTool === 'water') {
+        return { type: 'spot', data: sp, label: 'Arroser la butte' };
+      }
+      const pt = PLANT_TYPES[selectedTool];
+      return { type: 'spot', data: sp, label: `Semer ${pt.name}` };
+    }
+
+    return null;
+  }
+
+  function interactWithSpot(sp) {
+    player.actionTimer = 0.25;
+
+    if (sp.plant && sp.plant.progress >= 100) {
+      const def = PLANT_TYPES[sp.plant.type];
+      const gain = Math.round(def.reward * (1 + talentBonusPct / 100));
+      coins += gain;
+      harvests += 1;
+      sp.plant = null;
+      sp.water = 0;
+      spawnBurst(sp.x, sp.y, '#FAD06B');
+      addFloatText(sp.x, sp.y, `+${gain} pièces`, '#FAD06B');
+      showToast(`Récolté ${def.name} (+${gain} pièces)`);
+      updateTopHud();
+      saveGameState();
+      return;
+    }
+
+    if (selectedTool === 'water') {
+      if (water < 5) {
+        showToast('Plus assez de rosée ! Passe près de la fontaine.');
+        return;
+      }
+      water = Math.max(0, water - 8);
+      sp.water = 16;
+      if (sp.plant) {
+        sp.plant.progress = Math.min(100, sp.plant.progress + 18);
+        showToast(`${PLANT_TYPES[sp.plant.type].name} arrosé (${Math.round(sp.plant.progress)}%)`);
+      } else {
+        showToast('Butte arrosée, prête à accueillir une graine');
+      }
+      spawnBurst(sp.x, sp.y, '#5AA9E6');
+      addFloatText(sp.x, sp.y, 'Arrosé', '#7CC6FE');
+      updateTopHud();
+      saveGameState();
+      return;
+    }
+
+    const def = PLANT_TYPES[selectedTool];
+    if (!def) return;
+    if (sp.plant) {
+      showToast('Une plante pousse déjà sur cette butte.');
+      return;
+    }
+    if ((seeds[def.id] || 0) <= 0) {
+      showToast(`Plus de graines de ${def.name} ! Passe au Marchand de Graines.`);
+      return;
+    }
+    seeds[def.id] -= 1;
+    sp.plant = {
+      type: def.id,
+      progress: sp.water > 0 ? 20 : 8
+    };
+    spawnBurst(sp.x, sp.y, def.accent);
+    addFloatText(sp.x, sp.y, `Semé : ${def.name}`, '#A5E59E');
+    showToast(`Semis de ${def.name} déposé`);
+    updateTopHud();
+    saveGameState();
+  }
+
+  // Dialogue & Étal
+  const backdrop = document.getElementById('dialog-backdrop');
+  function closeDialog() {
+    backdrop.classList.remove('open');
+  }
+  document.getElementById('dialog-close').addEventListener('click', closeDialog);
+  backdrop.addEventListener('click', e => {
+    if (e.target === backdrop) closeDialog();
+  });
+
+  function openNpcDialog(npc) {
+    const count = talkedNpcs[npc.id] || 0;
+    talkedNpcs[npc.id] = count + 1;
+    const text = npc.lines[count % npc.lines.length];
+
+    document.getElementById('dialog-role').textContent = npc.role;
+    document.getElementById('dialog-title').textContent = npc.name;
+    document.getElementById('dialog-body').innerHTML = `<p class="dialog-text">« ${text} »</p>`;
+
+    const footer = document.getElementById('dialog-footer');
+    footer.innerHTML = '';
+
+    if (npc.giftCoins && count === 0) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'btn-gold';
+      b.textContent = `Accepter +${npc.giftCoins} pièces`;
+      b.addEventListener('click', () => {
+        coins += npc.giftCoins;
+        showToast(`${npc.name} vous offre ${npc.giftCoins} pièces`);
+        updateTopHud();
+        saveGameState();
+        closeDialog();
+      });
+      footer.appendChild(b);
+    } else if (npc.giftSeed && count === 0) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'btn-gold';
+      b.textContent = 'Recevoir 2 graines de Fleur';
+      b.addEventListener('click', () => {
+        seeds.fleur = (seeds.fleur || 0) + 2;
+        showToast(`${npc.name} vous offre 2 graines de Fleur d’Aurore`);
+        updateTopHud();
+        saveGameState();
+        closeDialog();
+      });
+      footer.appendChild(b);
+    }
+
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'btn-soft';
+    closeBtn.textContent = 'Fermer';
+    closeBtn.addEventListener('click', closeDialog);
+    footer.appendChild(closeBtn);
+
+    backdrop.classList.add('open');
+  }
+
+  function openStallDialog(stall) {
+    document.getElementById('dialog-role').textContent = stall.role;
+    document.getElementById('dialog-title').textContent = stall.name;
+
+    let html = `<p class="dialog-text">« ${stall.greeting} »</p>`;
+
+    if (stall.shopType === 'seeds') {
+      Object.values(PLANT_TYPES).forEach(pt => {
+        html += `
+          <div class="shop-row">
+            <div>
+              <strong>${pt.name} (${seeds[pt.id] || 0} en poche)</strong>
+              <span>Pousse en ~${pt.growSec}s · Revente : ${pt.reward} pièces</span>
+            </div>
+            <button class="btn-gold" data-buy="${pt.id}" ${coins < pt.price ? 'disabled' : ''}>Acheter (${pt.price})</button>
+          </div>
+        `;
+      });
+    } else {
+      const readySpots = GARDEN_SPOTS.filter(s => s.plant && s.plant.progress >= 100);
+      html += `
+        <div class="shop-row">
+          <div>
+            <strong>Récolter tout ce qui est mûr (${readySpots.length})</strong>
+            <span>Vend immédiatement toutes les plantes prêtes de votre jardin.</span>
+          </div>
+          <button class="btn-gold" id="harvest-all-btn" ${readySpots.length === 0 ? 'disabled' : ''}>Récolter</button>
+        </div>
+        <div class="shop-row">
+          <div>
+            <strong>Fiole de Rosée Fraîche</strong>
+            <span>Remplit la rosée à 100%.</span>
+          </div>
+          <button class="btn-gold" id="refill-water-btn" ${coins < 15 ? 'disabled' : ''}>Remplir (15)</button>
+        </div>
+      `;
+    }
+
+    document.getElementById('dialog-body').innerHTML = html;
+    const footer = document.getElementById('dialog-footer');
+    footer.innerHTML = `<button class="btn-soft" type="button" id="stall-close-btn">Fermer</button>`;
+    document.getElementById('stall-close-btn').addEventListener('click', closeDialog);
+
+    document.querySelectorAll('[data-buy]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-buy');
+        const pt = PLANT_TYPES[id];
+        if (!pt || coins < pt.price) return;
+        coins -= pt.price;
+        seeds[id] = (seeds[id] || 0) + 1;
+        updateTopHud();
+        saveGameState();
+        showToast(`1 graine de ${pt.name} ajoutée`);
+        openStallDialog(stall);
+      });
+    });
+
+    const harvBtn = document.getElementById('harvest-all-btn');
+    if (harvBtn) {
+      harvBtn.addEventListener('click', () => {
+        let total = 0;
+        let count = 0;
+        for (const sp of GARDEN_SPOTS) {
+          if (sp.plant && sp.plant.progress >= 100) {
+            total += Math.round(PLANT_TYPES[sp.plant.type].reward * (1 + talentBonusPct / 100));
+            count += 1;
+            spawnBurst(sp.x, sp.y, '#FAD06B');
+            sp.plant = null;
+            sp.water = 0;
+          }
+        }
+        coins += total;
+        harvests += count;
+        updateTopHud();
+        saveGameState();
+        showToast(`Récolté ${count} plante(s) (+${total} pièces)`);
+        openStallDialog(stall);
+      });
+    }
+
+    const watBtn = document.getElementById('refill-water-btn');
+    if (watBtn) {
+      watBtn.addEventListener('click', () => {
+        if (coins < 15) return;
+        coins -= 15;
+        water = 100;
+        updateTopHud();
+        saveGameState();
+        showToast('Rosée rechargée à 100%');
+        openStallDialog(stall);
+      });
+    }
+
+    backdrop.classList.add('open');
+  }
+
+  function runContextAction() {
+    if (backdrop.classList.contains('open')) {
+      closeDialog();
+      return;
+    }
+    const ctxItem = findContextInteraction();
+    if (!ctxItem) {
+      showToast('Approchez-vous d’un PNJ, d’un étal, de la fontaine ou d’une butte du jardin');
+      return;
+    }
+    if (ctxItem.type === 'npc') {
+      openNpcDialog(ctxItem.data);
+    } else if (ctxItem.type === 'stall') {
+      openStallDialog(ctxItem.data);
+    } else if (ctxItem.type === 'fountain') {
+      water = 100;
+      spawnBurst(7.6, 6.2, '#69B5E8');
+      addFloatText(7.6, 6.2, 'Rosée 100%', '#7CC6FE');
+      showToast('Arrosoir rempli à la fontaine du bourg');
+      updateTopHud();
+      saveGameState();
+    } else if (ctxItem.type === 'spot') {
+      interactWithSpot(ctxItem.data);
+    }
+  }
+
+  function updateTopHud() {
+    const inGarden = player.x > 15.6;
+    document.getElementById('zone-name').textContent = inGarden ? 'Parcelle Jardin' : 'Bourg de Cactuland';
+    document.getElementById('coins-label').textContent = `${coins} pièces`;
+    document.getElementById('harvest-label').textContent = `${harvests} récoltes`;
+    document.getElementById('water-label').textContent = `Rosée ${Math.round(water)}%`;
+    document.getElementById('talent-pts-badge').textContent = `${talentPoints} pts`;
+
+    document.getElementById('seed-cactus').textContent = seeds.cactus || 0;
+    document.getElementById('seed-fleur').textContent = seeds.fleur || 0;
+    document.getElementById('seed-legume').textContent = seeds.legume || 0;
+    document.getElementById('seed-arbre').textContent = seeds.arbre || 0;
+
+    const badge = document.getElementById('context-badge');
+    const c = findContextInteraction();
+    if (c && !backdrop.classList.contains('open')) {
+      document.getElementById('context-text').textContent = c.label;
+      badge.classList.add('visible');
+    } else {
+      badge.classList.remove('visible');
+    }
+  }
+
+  document.getElementById('talent-tree-btn').addEventListener('click', goToTalentTree);
+  document.getElementById('context-do-btn').addEventListener('click', runContextAction);
+
+  document.getElementById('time-btn').addEventListener('click', () => {
+    timeIdx = (timeIdx + 1) % TIME_MODES.length;
+    document.getElementById('time-btn').textContent = TIME_MODES[timeIdx].label;
+    saveGameState();
+  });
+
+  document.querySelectorAll('.tool-chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      selectedTool = btn.getAttribute('data-tool');
+      document.querySelectorAll('.tool-chip').forEach(b => b.classList.toggle('active', b === btn));
+      updateTopHud();
+    });
+  });
+
+  const pressedKeys = new Set();
+  window.addEventListener('keydown', e => {
+    const k = e.key.toLowerCase();
+    if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) e.preventDefault();
+    if (k === 'e' || k === ' ') {
+      runContextAction();
+      return;
+    }
+    pressedKeys.add(k);
+    player.moveTarget = null;
+  });
+  window.addEventListener('keyup', e => pressedKeys.delete(e.key.toLowerCase()));
+
+  canvas.addEventListener('pointerdown', e => {
+    if (backdrop.classList.contains('open')) return;
+    const wPos = screenToWorld(e.clientX, e.clientY);
+
+    for (const npc of NPCS) {
+      if (Math.hypot(wPos.x - npc.x, wPos.y - npc.y) < 0.75 && Math.hypot(player.x - npc.x, player.y - npc.y) < 1.9) {
+        openNpcDialog(npc);
+        return;
+      }
+    }
+    for (const st of STRUCTURES) {
+      if (st.kind === 'stall' && Math.hypot(wPos.x - st.x, wPos.y - st.y) < 1.0 && Math.hypot(player.x - st.x, player.y - st.y) < 2.2) {
+        openStallDialog(st);
+        return;
+      }
+    }
+    for (const sp of GARDEN_SPOTS) {
+      if (Math.hypot(wPos.x - sp.x, wPos.y - sp.y) < 0.85 && Math.hypot(player.x - sp.x, player.y - sp.y) < 1.9) {
+        interactWithSpot(sp);
+        return;
+      }
+    }
+
+    if (wPos.x >= WORLD_MIN_X && wPos.x <= WORLD_MAX_X && wPos.y >= WORLD_MIN_Y && wPos.y <= WORLD_MAX_Y) {
+      player.moveTarget = { x: wPos.x, y: wPos.y };
+    }
+  });
+
+  let lastMs = performance.now();
+  let hudTick = 0;
+
+  function update(dt) {
+    if (player.actionTimer > 0) player.actionTimer = Math.max(0, player.actionTimer - dt);
+
+    let ix = 0, iy = 0;
+    if (pressedKeys.has('w') || pressedKeys.has('z') || pressedKeys.has('arrowup')) iy -= 1;
+    if (pressedKeys.has('s') || pressedKeys.has('arrowdown')) iy += 1;
+    if (pressedKeys.has('a') || pressedKeys.has('q') || pressedKeys.has('arrowleft')) ix -= 1;
+    if (pressedKeys.has('d') || pressedKeys.has('arrowright')) ix += 1;
+
+    let dirX = 0, dirY = 0;
+    if (ix !== 0 || iy !== 0) {
+      const m = Math.hypot(ix, iy);
+      ix /= m;
+      iy /= m;
+      // Conversion direction écran -> axes monde isométrique
+      dirX = (ix + iy) * 0.72;
+      dirY = (iy - ix) * 0.72;
+      const dLen = Math.hypot(dirX, dirY) || 1;
+      dirX /= dLen;
+      dirY /= dLen;
+    } else if (player.moveTarget) {
+      const dx = player.moveTarget.x - player.x;
+      const dy = player.moveTarget.y - player.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist < 0.14) {
+        player.moveTarget = null;
+      } else {
+        dirX = dx / dist;
+        dirY = dy / dist;
+      }
+    }
+
+    const moving = Math.hypot(dirX, dirY) > 0.01;
+    if (moving) {
+      const nx = player.x + dirX * player.speed * dt;
+      const ny = player.y + dirY * player.speed * dt;
+      if (!isBlocked(nx, player.y)) player.x = nx;
+      if (!isBlocked(player.x, ny)) player.y = ny;
+      player.walkCycle += dt * 11;
+      if (Math.abs(dirX) > 0.08) player.facing = dirX >= 0 ? 1 : -1;
+    } else {
+      player.walkCycle = 0;
+    }
+
+    // Régénération douce de rosée près de la fontaine
+    if (Math.hypot(player.x - 7.6, player.y - 6.2) < 2.1) {
+      water = Math.min(100, water + 18 * dt);
+    }
+
+    const speedMult = 1 + talentBonusPct / 100;
+    for (const sp of GARDEN_SPOTS) {
+      if (sp.water > 0) sp.water = Math.max(0, sp.water - dt);
+      if (sp.plant && sp.plant.progress < 100) {
+        const def = PLANT_TYPES[sp.plant.type];
+        const moist = sp.water > 0 ? 1.7 : 0.85;
+        sp.plant.progress = Math.min(100, sp.plant.progress + (100 / def.growSec) * moist * speedMult * dt);
+      }
+    }
+
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.life -= dt;
+      p.wx += p.vx * dt;
+      p.wy += p.vy * dt;
+      p.z += p.vz * dt;
+      p.vz -= 36 * dt;
+      if (p.life <= 0) particles.splice(i, 1);
+    }
+
+    for (let i = floatTexts.length - 1; i >= 0; i--) {
+      const f = floatTexts[i];
+      f.life -= dt;
+      f.wy -= 0.45 * dt;
+      if (f.life <= 0) floatTexts.splice(i, 1);
+    }
+
+    const pScreen = worldToIso(player.x, player.y);
+    const targetCamX = window.innerWidth * 0.5 - pScreen.x;
+    const targetCamY = window.innerHeight * 0.56 - pScreen.y;
+    if (!cam.ready) {
+      cam.x = targetCamX;
+      cam.y = targetCamY;
+      cam.ready = true;
+    } else {
+      const k = 1 - Math.exp(-8 * dt);
+      cam.x += (targetCamX - cam.x) * k;
+      cam.y += (targetCamY - cam.y) * k;
+    }
+
+    hudTick += dt;
+    if (hudTick >= 0.25) {
+      hudTick = 0;
+      updateTopHud();
+    }
+  }
+
+  // Dessin du sol organique sans grille ni carreaux : nappes d'herbe, clairière de jardin et chemins sinueux
+  function drawOrganicTerrain(tSec) {
+    const mode = TIME_MODES[timeIdx];
+    const grad = ctx.createLinearGradient(0, 0, 0, window.innerHeight);
+    grad.addColorStop(0, mode.skyTop);
+    grad.addColorStop(1, mode.skyBottom);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, window.innerWidth, window.innerHeight);
+
+    ctx.save();
+    ctx.translate(cam.x, cam.y);
+
+    // Grande prairie organique douce
+    const meadow = worldToIso(12.5, 6.2);
+    ctx.fillStyle = '#CFE1B4';
+    ctx.beginPath();
+    ctx.ellipse(meadow.x, meadow.y, 760, 390, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Nappe chaude du bourg central
+    const townCenter = worldToIso(7.8, 6.4);
+    ctx.fillStyle = '#DFD2B4';
+    ctx.beginPath();
+    ctx.ellipse(townCenter.x, townCenter.y, 290, 148, -0.06, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Nappe fertile de la parcelle jardin à côté
+    const gardenCenter = worldToIso(21.5, 5.8);
+    ctx.fillStyle = '#C7B08A';
+    ctx.beginPath();
+    ctx.ellipse(gardenCenter.x, gardenCenter.y, 265, 138, 0.05, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Chemins sinueux naturels reliant le bourg, les échoppes, la fontaine et la parcelle jardin
+    const pathPoints = [
+      worldToIso(5.6, 3.3),
+      worldToIso(7.6, 4.7),
+      worldToIso(7.6, 6.2),
+      worldToIso(9.2, 7.6),
+      worldToIso(11.4, 8.2),
+      worldToIso(14.2, 6.6),
+      worldToIso(16.6, 5.6),
+      worldToIso(19.5, 5.5),
+      worldToIso(22.4, 6.2)
+    ];
+
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    // Bordure douce du chemin
+    ctx.strokeStyle = 'rgba(130, 96, 64, 0.28)';
+    ctx.lineWidth = 34;
+    ctx.beginPath();
+    pathPoints.forEach((pt, idx) => (idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y)));
+    ctx.stroke();
+
+    // Sentier de terre battue & sable chaud
+    ctx.strokeStyle = '#E8D1A8';
+    ctx.lineWidth = 24;
+    ctx.beginPath();
+    pathPoints.forEach((pt, idx) => (idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y)));
+    ctx.stroke();
+
+    // Petits galets irréguliers le long du sentier (pas de grille)
+    const pebbles = [
+      [6.8, 5.3], [8.3, 5.4], [9.8, 7.8], [12.8, 7.1], [15.4, 6.0], [17.4, 5.6]
+    ];
+    ctx.fillStyle = '#CBB694';
+    for (const [px, py] of pebbles) {
+      const sc = worldToIso(px, py);
+      ctx.beginPath();
+      ctx.ellipse(sc.x, sc.y, 6, 3.2, 0.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Touffes d'herbe qui frémissent doucement
+    const grassSpots = [
+      [3.0, 4.2], [5.2, 7.8], [9.6, 3.2], [11.9, 4.5], [14.6, 9.2],
+      [16.8, 2.8], [17.2, 9.4], [24.8, 2.8], [24.5, 9.6]
+    ];
+    for (const [gx, gy] of grassSpots) {
+      const gc = worldToIso(gx, gy);
+      const sway = Math.sin(tSec * 2.2 + gx * 1.7) * 2.2;
+      ctx.strokeStyle = '#4A8250';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(gc.x - 3, gc.y);
+      ctx.quadraticCurveTo(gc.x - 4 + sway, gc.y - 7, gc.x - 5 + sway, gc.y - 10);
+      ctx.moveTo(gc.x + 2, gc.y);
+      ctx.quadraticCurveTo(gc.x + 3 + sway, gc.y - 6, gc.x + 4 + sway, gc.y - 9);
+      ctx.stroke();
+    }
+
+    ctx.restore();
+  }
+
+  function drawGardenSpot(sp, tSec) {
+    const c = worldToIso(sp.x, sp.y);
+    const moist = sp.water > 0;
+
+    // Ombre et butte de terre arrondie
+    ctx.fillStyle = 'rgba(36, 23, 17, 0.16)';
+    ctx.beginPath();
+    ctx.ellipse(c.x, c.y + 4, 24, 12, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = moist ? '#6D4A31' : '#956442';
+    ctx.strokeStyle = '#5B3922';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.ellipse(c.x, c.y, 22, 11, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    const p = sp.plant;
+    if (!p) return;
+
+    const def = PLANT_TYPES[p.type];
+    const ratio = Math.min(1, p.progress / 100);
+    const sway = Math.sin(tSec * 2.7 + sp.x) * 2;
+
+    if (ratio < 0.35) {
+      ctx.strokeStyle = def.color;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(c.x, c.y);
+      ctx.quadraticCurveTo(c.x + sway, c.y - 11, c.x + sway * 1.2, c.y - 15);
+      ctx.stroke();
+
+      ctx.fillStyle = def.accent;
+      ctx.beginPath();
+      ctx.arc(c.x - 4 + sway * 1.2, c.y - 15, 3.5, 0, Math.PI * 2);
+      ctx.arc(c.x + 4 + sway * 1.2, c.y - 15, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (p.type === 'arbre') {
+      ctx.strokeStyle = '#6A3F26';
+      ctx.lineWidth = 4.5;
+      ctx.beginPath();
+      ctx.moveTo(c.x, c.y);
+      ctx.lineTo(c.x + sway * 0.3, c.y - 18);
+      ctx.stroke();
+
+      const r = 11 + ratio * 10;
+      ctx.fillStyle = def.color;
+      ctx.strokeStyle = '#241711';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(c.x + sway * 0.5, c.y - 22, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      if (ratio >= 1) {
+        ctx.fillStyle = def.accent;
+        ctx.beginPath();
+        ctx.arc(c.x - 6 + sway * 0.5, c.y - 20, 4, 0, Math.PI * 2);
+        ctx.arc(c.x + 6 + sway * 0.5, c.y - 24, 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else {
+      const h = 12 + ratio * 16;
+      ctx.fillStyle = def.color;
+      ctx.strokeStyle = '#241711';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.ellipse(c.x + sway * 0.4, c.y - h * 0.5, 10 + ratio * 5, h * 0.55, sway * 0.04, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      if (ratio >= 1) {
+        ctx.fillStyle = def.accent;
+        ctx.beginPath();
+        ctx.arc(c.x + sway * 0.5, c.y - h - 3, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+    }
+
+    if (ratio < 1) {
+      ctx.fillStyle = 'rgba(36, 23, 17, 0.55)';
+      ctx.fillRect(c.x - 12, c.y + 8, 24, 3.5);
+      ctx.fillStyle = moist ? '#69B5E8' : '#FAD06B';
+      ctx.fillRect(c.x - 12, c.y + 8, 24 * ratio, 3.5);
+    } else {
+      const pulse = 1 + Math.sin(tSec * 5.5) * 0.16;
+      ctx.fillStyle = '#FAD06B';
+      ctx.strokeStyle = '#241711';
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.arc(c.x, c.y - 35, 4.8 * pulse, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+  }
+
+  function drawStructure(st) {
+    if (st.kind === 'house') {
+      const mid = worldToIso(st.x + st.w * 0.5, st.y + st.h * 0.5);
+      const w = st.w * 26;
+      const h = 34;
+
+      ctx.fillStyle = 'rgba(36, 23, 17, 0.2)';
+      ctx.beginPath();
+      ctx.ellipse(mid.x, mid.y + 8, w * 0.54, 15, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = st.wall;
+      ctx.strokeStyle = '#241711';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.roundRect(mid.x - w * 0.5, mid.y - h, w, h, 5);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = st.roof;
+      ctx.beginPath();
+      ctx.moveTo(mid.x - w * 0.58, mid.y - h);
+      ctx.lineTo(mid.x, mid.y - h - 22);
+      ctx.lineTo(mid.x + w * 0.58, mid.y - h);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.font = '700 10.5px "Plus Jakarta Sans", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.strokeStyle = '#FFFDF8';
+      ctx.lineWidth = 3.5;
+      ctx.strokeText(st.label, mid.x, mid.y - h - 28);
+      ctx.fillStyle = '#241711';
+      ctx.fillText(st.label, mid.x, mid.y - h - 28);
+      return;
+    }
+
+    const c = worldToIso(st.x, st.y);
+    ctx.fillStyle = 'rgba(36, 23, 17, 0.2)';
+    ctx.beginPath();
+    ctx.ellipse(c.x, c.y + 5, 26, 12, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = st.wood;
+    ctx.strokeStyle = '#241711';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.roundRect(c.x - 22, c.y - 20, 44, 20, 4);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillRect(c.x - 19, c.y - 44, 4, 24);
+    ctx.fillRect(c.x + 15, c.y - 44, 4, 24);
+
+    ctx.fillStyle = st.awning;
+    ctx.beginPath();
+    ctx.moveTo(c.x - 26, c.y - 42);
+    ctx.lineTo(c.x, c.y - 58);
+    ctx.lineTo(c.x + 26, c.y - 42);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.font = '700 10.5px "Plus Jakarta Sans", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.strokeStyle = '#FFFDF8';
+    ctx.lineWidth = 3.5;
+    ctx.strokeText(st.name, c.x, c.y - 64);
+    ctx.fillStyle = '#241711';
+    ctx.fillText(st.name, c.x, c.y - 64);
+  }
+
+  function drawProp(pr, tSec) {
+    const c = worldToIso(pr.x, pr.y);
+
+    if (pr.kind === 'fountain') {
+      ctx.fillStyle = 'rgba(36, 23, 17, 0.22)';
+      ctx.beginPath();
+      ctx.ellipse(c.x, c.y + 5, 32, 15, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#C8B9A2';
+      ctx.strokeStyle = '#241711';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.ellipse(c.x, c.y - 5, 25, 12, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#62B3E8';
+      ctx.beginPath();
+      ctx.ellipse(c.x, c.y - 7, 20, 9, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#B3A38B';
+      ctx.fillRect(c.x - 4, c.y - 23, 8, 16);
+
+      const ripple = 5 + Math.sin(tSec * 6.5) * 2;
+      ctx.fillStyle = 'rgba(235, 249, 255, 0.88)';
+      ctx.beginPath();
+      ctx.arc(c.x, c.y - 25, ripple, 0, Math.PI * 2);
+      ctx.fill();
+      return;
+    }
+
+    if (pr.kind === 'bush') {
+      ctx.fillStyle = '#4A834F';
+      ctx.strokeStyle = '#241711';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(c.x, c.y - 7, 10, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      return;
+    }
+
+    if (pr.kind === 'rock') {
+      ctx.fillStyle = '#A89E90';
+      ctx.strokeStyle = '#241711';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.ellipse(c.x, c.y - 5, 12, 8, -0.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      return;
+    }
+
+    // Arbre organique
+    ctx.fillStyle = 'rgba(36, 23, 17, 0.22)';
+    ctx.beginPath();
+    ctx.ellipse(c.x, c.y + 4, 18, 8.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = '#683E25';
+    ctx.lineWidth = 5.5;
+    ctx.beginPath();
+    ctx.moveTo(c.x, c.y);
+    ctx.lineTo(c.x, c.y - 20);
+    ctx.stroke();
+
+    const sway = Math.sin(tSec * 1.9 + pr.x) * 1.6;
+    ctx.fillStyle = pr.hue || '#3E7445';
+    ctx.strokeStyle = '#241711';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.arc(c.x + sway, c.y - 31, 18, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  function drawNpc(npc, tSec) {
+    const c = worldToIso(npc.x, npc.y);
+    const bob = Math.sin(tSec * 3.1 + npc.x) * 1.4;
+
+    ctx.fillStyle = 'rgba(36, 23, 17, 0.22)';
+    ctx.beginPath();
+    ctx.ellipse(c.x, c.y + 3, 10, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = npc.tunic;
+    ctx.strokeStyle = '#241711';
+    ctx.lineWidth = 1.7;
+    ctx.beginPath();
+    ctx.roundRect(c.x - 8, c.y - 21 + bob, 16, 17, 6);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#F3C7A0';
+    ctx.beginPath();
+    ctx.arc(c.x, c.y - 28 + bob, 7.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = npc.hat;
+    ctx.beginPath();
+    ctx.ellipse(c.x, c.y - 33 + bob, 10.5, 3.6, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.font = '700 10px "Plus Jakarta Sans", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.strokeStyle = '#FFFDF8';
+    ctx.lineWidth = 3;
+    ctx.strokeText(npc.name.trim(), c.x, c.y - 42 + bob);
+    ctx.fillStyle = '#241711';
+    ctx.fillText(npc.name.trim(), c.x, c.y - 42 + bob);
+  }
+
+  function drawPlayer(tSec) {
+    const c = worldToIso(player.x, player.y);
+    const step = Math.sin(player.walkCycle) * 3.5;
+    const bob = Math.sin(tSec * 3.6) * 1.1;
+
+    ctx.fillStyle = 'rgba(36, 23, 17, 0.26)';
+    ctx.beginPath();
+    ctx.ellipse(c.x, c.y + 4, 12, 5.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Jambes
+    ctx.strokeStyle = '#241711';
+    ctx.lineWidth = 3.2;
+    ctx.beginPath();
+    ctx.moveTo(c.x - 4, c.y - 8);
+    ctx.lineTo(c.x - 4, c.y + step * 0.7);
+    ctx.moveTo(c.x + 4, c.y - 8);
+    ctx.lineTo(c.x + 4, c.y - step * 0.7);
+    ctx.stroke();
+
+    // Tunique d'aventurier
+    ctx.fillStyle = '#22442C';
+    ctx.strokeStyle = '#241711';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(c.x - 11, c.y - 8 + bob);
+    ctx.lineTo(c.x - 7, c.y - 24 + bob);
+    ctx.lineTo(c.x + 7, c.y - 24 + bob);
+    ctx.lineTo(c.x + 11, c.y - 8 + bob);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Écharpe dorée
+    ctx.strokeStyle = '#DDA027';
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(c.x - 7, c.y - 21 + bob);
+    ctx.lineTo(c.x + 7, c.y - 21 + bob);
+    ctx.stroke();
+
+    // Tête et chapeau de botaniste
+    ctx.fillStyle = '#F6CBA4';
+    ctx.strokeStyle = '#241711';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.arc(c.x, c.y - 31 + bob, 7.8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#BA5E38';
+    ctx.beginPath();
+    ctx.ellipse(c.x, c.y - 36 + bob, 12.5, 4, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(c.x, c.y - 38 + bob, 6.2, Math.PI, 0);
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  function render(nowMs) {
+    const tSec = nowMs * 0.001;
+    drawOrganicTerrain(tSec);
+
+    ctx.save();
+    ctx.translate(cam.x, cam.y);
+
+    // Surbrillance douce autour de la butte la plus proche
+    const nearSpot = findNearestSpot(1.55);
+    if (nearSpot) {
+      const sc = worldToIso(nearSpot.x, nearSpot.y);
+      ctx.strokeStyle = 'rgba(250, 208, 107, 0.85)';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.ellipse(sc.x, sc.y, 25, 13, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // Tri par profondeur isométrique (x + y) pour l'occlusion naturelle
+    const drawables = [];
+    for (const sp of GARDEN_SPOTS) {
+      drawables.push({ depth: sp.x + sp.y, draw: () => drawGardenSpot(sp, tSec) });
+    }
+    for (const st of STRUCTURES) {
+      const d = st.kind === 'house' ? st.x + st.w * 0.5 + st.y + st.h * 0.5 : st.x + st.y;
+      drawables.push({ depth: d, draw: () => drawStructure(st) });
+    }
+    for (const pr of PROPS) {
+      drawables.push({ depth: pr.x + pr.y, draw: () => drawProp(pr, tSec) });
+    }
+    for (const npc of NPCS) {
+      drawables.push({ depth: npc.x + npc.y, draw: () => drawNpc(npc, tSec) });
+    }
+    drawables.push({ depth: player.x + player.y, draw: () => drawPlayer(tSec) });
+
+    drawables.sort((a, b) => a.depth - b.depth);
+    for (const item of drawables) item.draw();
+
+    for (const p of particles) {
+      const c = worldToIso(p.wx, p.wy);
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(c.x, c.y - p.z, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    for (const f of floatTexts) {
+      const c = worldToIso(f.wx, f.wy);
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, f.life / f.maxLife);
+      ctx.font = '700 11.5px "Plus Jakarta Sans", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.strokeStyle = '#241711';
+      ctx.lineWidth = 3;
+      ctx.strokeText(f.text, c.x, c.y - 34);
+      ctx.fillStyle = f.color;
+      ctx.fillText(f.text, c.x, c.y - 34);
+      ctx.restore();
+    }
+
+    ctx.restore();
+
+    const mode = TIME_MODES[timeIdx];
+    if (mode.overlay) {
+      ctx.fillStyle = mode.overlay;
+      ctx.fillRect(0, 0, window.innerWidth, window.innerHeight);
+    }
+  }
+
+  function loop(nowMs) {
+    const dt = Math.min(0.05, (nowMs - lastMs) * 0.001);
+    lastMs = nowMs;
+    update(dt);
+    render(nowMs);
+    requestAnimationFrame(loop);
+  }
+
+  updateTopHud();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
+```

@@ -14,7 +14,7 @@
   html, body {
     width: 100%;
     height: 100%;
-    background-color: #090f0c;
+    background-color: #070d0a;
     color: #f1f5f9;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     overflow: hidden;
@@ -29,10 +29,10 @@
   #topbar {
     position: relative;
     z-index: 20;
-    height: 58px;
+    height: 60px;
     padding: 0 20px;
-    background: rgba(11, 19, 15, 0.94);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(10, 18, 14, 0.96);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -42,6 +42,26 @@
     display: flex;
     align-items: center;
     gap: 12px;
+    flex-wrap: wrap;
+  }
+  .btn-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(22, 163, 74, 0.18);
+    border: 1px solid rgba(74, 222, 128, 0.45);
+    color: #bbf7d0;
+    text-decoration: none;
+    padding: 7px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .btn-back:hover {
+    background: rgba(22, 163, 74, 0.32);
+    border-color: #4ade80;
   }
   .app-title {
     font-size: 16px;
@@ -75,7 +95,7 @@
     flex-wrap: wrap;
   }
   .btn {
-    background: rgba(28, 46, 36, 0.92);
+    background: rgba(26, 44, 34, 0.92);
     border: 1px solid rgba(255, 255, 255, 0.16);
     color: #f8fafc;
     padding: 7px 13px;
@@ -86,7 +106,7 @@
     transition: background 0.15s, transform 0.1s;
   }
   .btn:hover {
-    background: rgba(43, 72, 55, 0.96);
+    background: rgba(42, 70, 54, 0.96);
   }
   .btn:active {
     transform: translateY(1px);
@@ -95,7 +115,7 @@
     position: relative;
     flex: 1;
     overflow: hidden;
-    background: radial-gradient(circle at 50% 45%, #17291f 0%, #0d1712 68%, #070c09 100%);
+    background: radial-gradient(circle at 50% 48%, #16291e 0%, #0b140f 70%, #060a08 100%);
   }
   svg#tree-svg {
     width: 100%;
@@ -107,15 +127,23 @@
   svg#tree-svg:active {
     cursor: grabbing;
   }
-  .link-line {
+  .trunk-line {
     fill: none;
-    stroke: rgba(148, 163, 184, 0.25);
+    stroke: rgba(148, 163, 184, 0.22);
     stroke-linecap: round;
     transition: stroke 0.2s, stroke-width 0.2s;
   }
-  .link-line.active {
+  .trunk-line.active {
     stroke: #4ade80;
-    filter: drop-shadow(0 0 8px rgba(74, 222, 128, 0.5));
+    filter: drop-shadow(0 0 8px rgba(74, 222, 128, 0.45));
+  }
+  .branch-header {
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-anchor: middle;
+    pointer-events: none;
   }
   .node-group {
     cursor: pointer;
@@ -124,18 +152,18 @@
     transition: fill 0.2s, stroke 0.2s, filter 0.2s;
   }
   .node-circle.locked {
-    fill: #152019;
+    fill: #131e17;
     stroke: #475569;
   }
   .node-circle.available {
-    fill: #1c3827;
+    fill: #1b3626;
     stroke: #fbbf24;
     filter: drop-shadow(0 0 10px rgba(251, 191, 36, 0.35));
   }
   .node-circle.unlocked {
-    fill: #166534;
+    fill: #156534;
     stroke: #4ade80;
-    filter: drop-shadow(0 0 14px rgba(74, 222, 128, 0.55));
+    filter: drop-shadow(0 0 14px rgba(74, 222, 128, 0.5));
   }
   .node-title {
     font-weight: 700;
@@ -156,18 +184,18 @@
     pointer-events: none;
   }
   .node-detail-meta {
-    font-weight: 600;
+    font-weight: 700;
     fill: #fcd34d;
     text-anchor: middle;
     pointer-events: none;
   }
   .detail-card-bg {
-    fill: rgba(11, 20, 15, 0.92);
-    stroke: rgba(74, 222, 128, 0.35);
+    fill: rgba(10, 18, 14, 0.95);
+    stroke: rgba(74, 222, 128, 0.45);
     stroke-width: 1.5;
   }
   .detail-card-title {
-    font-size: 12px;
+    font-size: 12.5px;
     font-weight: 700;
     fill: #f8fafc;
   }
@@ -179,13 +207,13 @@
     position: absolute;
     right: 20px;
     bottom: 20px;
-    width: 320px;
-    background: rgba(12, 21, 16, 0.95);
+    width: 325px;
+    background: rgba(11, 19, 15, 0.96);
     backdrop-filter: blur(10px);
     border: 1px solid rgba(255, 255, 255, 0.14);
     border-radius: 14px;
     padding: 18px;
-    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.7);
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.72);
     z-index: 15;
   }
   .branch-tag {
@@ -252,7 +280,7 @@
     position: absolute;
     left: 20px;
     bottom: 20px;
-    background: rgba(12, 21, 16, 0.86);
+    background: rgba(11, 19, 15, 0.88);
     border: 1px solid rgba(255, 255, 255, 0.12);
     color: #94a3b8;
     font-size: 12px;
@@ -266,6 +294,7 @@
 <div id="app">
   <div id="topbar">
     <div class="top-left">
+      <a class="btn-back" id="btn-back-game" href="jeu.html">← Retour au jeu</a>
       <div class="app-title">Arbre des Talents</div>
       <div class="points-badge" id="points-display">Points : 10</div>
       <div class="zoom-badge" id="zoom-display">Zoom : 100%</div>
@@ -281,15 +310,16 @@
   </div>
 
   <div id="workspace">
-    <svg id="tree-svg" viewBox="0 0 1400 840" preserveAspectRatio="xMidYMid meet">
+    <svg id="tree-svg" viewBox="0 0 1440 860" preserveAspectRatio="xMidYMid meet">
       <g id="viewport">
+        <g id="labels-layer"></g>
         <g id="links-layer"></g>
         <g id="nodes-layer"></g>
         <g id="detail-layer"></g>
       </g>
     </svg>
 
-    <div class="hint-bar">Molette vers un nœud : zoom détail · Glisser : déplacer · Double-clic ou bouton : investir</div>
+    <div class="hint-bar">Molette : zoom détail · Glisser : déplacer · Double-clic ou bouton : investir</div>
 
     <div id="inspector">
       <div class="branch-tag" id="insp-branch">Branche</div>
@@ -304,172 +334,179 @@
 
 <script>
 (() => {
+  const BRANCH_HEADERS = [
+    { label: 'Puissance', x: 370, y: 85, color: '#f87171' },
+    { label: 'Agilité', x: 720, y: 85, color: '#38bdf8' },
+    { label: 'Nature', x: 1070, y: 85, color: '#4ade80' }
+  ];
+
+  // Architecture arborescente hiérarchique claire (racine en bas -> paliers montants vers chaque spécialisation)
   const TALENTS = [
     {
       id: 'root',
       branch: 'Fondation',
       name: 'Éveil',
-      x: 700,
-      y: 660,
+      x: 720,
+      y: 710,
       maxRank: 1,
       parent: null,
-      perRankText: '+100% accès aux branches',
-      desc: 'Active la structure complète de l’arbre des talents.',
-      detail: 'Débloque Puissance, Agilité et Nature. Aucun prérequis.'
+      perRankText: 'Débloque les 3 voies',
+      desc: 'Racine de l’arbre donnant accès aux branches Puissance, Agilité et Nature.',
+      detail: 'Rang 1/1 actif : toutes les branches sont accessibles.'
     },
 
-    // Branche Gauche : Puissance
+    // Branche Puissance (Gauche)
     {
       id: 'str_1',
       branch: 'Puissance',
       name: 'Frappe Lourde',
-      x: 410,
-      y: 500,
+      x: 370,
+      y: 545,
       maxRank: 3,
       parent: 'root',
       perRankText: '+12% dégâts / rang',
-      desc: 'Augmente la puissance des frappes directes et des contres.',
-      detail: 'Rang 1: +12% · Rang 2: +24% · Rang 3: +36% de dégâts.'
+      desc: 'Augmente la puissance des attaques et de la chasse aux nuisibles.',
+      detail: 'Rang 1: +12% · Rang 2: +24% · Rang 3: +36% de puissance.'
     },
     {
       id: 'str_2',
       branch: 'Puissance',
       name: 'Garde Ferme',
-      x: 250,
-      y: 330,
+      x: 245,
+      y: 355,
       maxRank: 2,
       parent: 'str_1',
-      perRankText: '+15% parade / rang',
-      desc: 'Renforce la posture défensive et réduit les impacts subis.',
-      detail: 'Rang 1: +15% réduction · Rang 2: +30% réduction + riposte.'
+      perRankText: '+15% résistance / rang',
+      desc: 'Réduit l’impact des nuisibles sur les plantes proches.',
+      detail: 'Rang 1: -15% dégâts subis · Rang 2: -30% dégâts subis.'
     },
     {
       id: 'str_3',
       branch: 'Puissance',
       name: 'Onde Martiale',
-      x: 500,
-      y: 320,
+      x: 495,
+      y: 355,
       maxRank: 2,
       parent: 'str_1',
-      perRankText: '+15% cadence / rang',
-      desc: 'Accélère l’enchaînement des coups et élargit la portée.',
-      detail: 'Rang 1: +15% cadence · Rang 2: +30% cadence et balayage large.'
+      perRankText: '+20% rayon d’action / rang',
+      desc: 'Élargit la zone d’action autour du personnage.',
+      detail: 'Rang 1: +20% portée · Rang 2: +40% portée.'
     },
     {
       id: 'str_ult',
       branch: 'Puissance',
       name: 'Colosse',
-      x: 375,
-      y: 155,
+      x: 370,
+      y: 165,
       maxRank: 1,
       parent: 'str_2',
-      perRankText: 'Impact sismique',
-      desc: 'Les coups lourds déstabilisent et repoussent les cibles proches.',
-      detail: 'Effet maître : +35% sur coup critique et recul de zone.'
+      perRankText: 'Repoussement de zone',
+      desc: 'Les frappes repoussent durablement les nuisibles alentour.',
+      detail: 'Effet maître : repousse tous les nuisibles à proximité.'
     },
 
-    // Branche Centre : Agilité
+    // Branche Agilité (Centre)
     {
       id: 'agi_1',
       branch: 'Agilité',
       name: 'Pas Rapide',
-      x: 700,
-      y: 490,
+      x: 720,
+      y: 530,
       maxRank: 3,
       parent: 'root',
       perRankText: '+10% vitesse / rang',
-      desc: 'Améliore la vitesse de déplacement et la réactivité.',
+      desc: 'Augmente la vitesse de déplacement sur la parcelle.',
       detail: 'Rang 1: +10% · Rang 2: +20% · Rang 3: +30% de vitesse.'
     },
     {
       id: 'agi_2',
       branch: 'Agilité',
       name: 'Esquive Vive',
-      x: 610,
-      y: 315,
+      x: 605,
+      y: 345,
       maxRank: 2,
       parent: 'agi_1',
-      perRankText: '+12% esquive / rang',
-      desc: 'Augmente les chances d’éviter les menaces sur le terrain.',
-      detail: 'Rang 1: +12% esquive · Rang 2: +24% esquive + regain d’élan.'
+      perRankText: '+12% réactivité / rang',
+      desc: 'Améliore la reprise de vitesse après chaque changement de direction.',
+      detail: 'Rang 1: +12% réactivité · Rang 2: +24% réactivité.'
     },
     {
       id: 'agi_3',
       branch: 'Agilité',
       name: 'Œil Perçant',
-      x: 795,
-      y: 315,
+      x: 835,
+      y: 345,
       maxRank: 2,
       parent: 'agi_1',
-      perRankText: '+10% critique / rang',
-      desc: 'Affine la précision pour toucher les points faibles.',
-      detail: 'Rang 1: +10% critique · Rang 2: +20% critique.'
+      perRankText: '+15% score bonus / rang',
+      desc: 'Accorde un bonus de points sur les récoltes rapides.',
+      detail: 'Rang 1: +15% score · Rang 2: +30% score.'
     },
     {
       id: 'agi_ult',
       branch: 'Agilité',
       name: 'Fulgurance',
-      x: 700,
-      y: 145,
+      x: 720,
+      y: 165,
       maxRank: 1,
       parent: 'agi_3',
-      perRankText: '-25% recharge',
-      desc: 'Réduit fortement les temps d’attente entre deux actions.',
-      detail: 'Effet maître : -25% sur tous les temps de recharge.'
+      perRankText: '-25% délai d’action',
+      desc: 'Réduit le temps de récupération entre chaque action.',
+      detail: 'Effet maître : -25% sur les temps de récupération.'
     },
 
-    // Branche Droite : Nature
+    // Branche Nature (Droite)
     {
       id: 'nat_1',
       branch: 'Nature',
       name: 'Sève Vive',
-      x: 990,
-      y: 500,
+      x: 1070,
+      y: 545,
       maxRank: 3,
       parent: 'root',
       perRankText: '+15% croissance / rang',
-      desc: 'Stimule la vitalité et la croissance des cultures.',
+      desc: 'Accélère la pousse des plantes semées.',
       detail: 'Rang 1: +15% · Rang 2: +30% · Rang 3: +45% de croissance.'
     },
     {
       id: 'nat_2',
       branch: 'Nature',
       name: 'Récolte Riche',
-      x: 895,
-      y: 320,
+      x: 945,
+      y: 355,
       maxRank: 2,
       parent: 'nat_1',
-      perRankText: '+25% rendement / rang',
-      desc: 'Augmente les gains obtenus à chaque récolte.',
-      detail: 'Rang 1: +25% · Rang 2: +50% de rendement sur récolte.'
+      perRankText: '+25% valeur récolte / rang',
+      desc: 'Augmente la valeur de chaque récolte.',
+      detail: 'Rang 1: +25% valeur · Rang 2: +50% valeur.'
     },
     {
       id: 'nat_3',
       branch: 'Nature',
       name: 'Source Pure',
-      x: 1145,
-      y: 330,
+      x: 1195,
+      y: 355,
       maxRank: 2,
       parent: 'nat_1',
-      perRankText: '+20% réserve / rang',
-      desc: 'Optimise la conservation et la recharge en eau.',
-      detail: 'Rang 1: +20% réserve · Rang 2: +40% réserve + recharge rapide.'
+      perRankText: '+20% eau / rang',
+      desc: 'Augmente l’efficacité de la réserve d’eau et la recharge à la source.',
+      detail: 'Rang 1: +20% efficacité eau · Rang 2: +40% efficacité eau.'
     },
     {
       id: 'nat_ult',
       branch: 'Nature',
       name: 'Harmonie',
-      x: 1025,
-      y: 155,
+      x: 1070,
+      y: 165,
       maxRank: 1,
       parent: 'nat_3',
-      perRankText: 'Équilibre naturel',
-      desc: 'Maintient la vitalité globale et stabilise le jardin.',
-      detail: 'Effet maître : régénération continue lors des récoltes.'
+      perRankText: 'Régénération d’eau',
+      desc: 'Restaure une petite quantité d’eau à chaque récolte.',
+      detail: 'Effet maître : +8% d’eau à chaque récolte réussie.'
     }
   ];
 
-  const STORAGE_KEY = 'talent_tree_detail_state_v1';
+  const STORAGE_KEY = 'talent_tree_v2_state';
 
   let state = {
     points: 10,
@@ -521,18 +558,17 @@
     renderAll();
   }
 
-  // Caméra zoom détail (0.75x jusqu'à 2.8x) centrée sur le point choisi
   const svg = document.getElementById('tree-svg');
   const viewport = document.getElementById('viewport');
+  const labelsLayer = document.getElementById('labels-layer');
   const linksLayer = document.getElementById('links-layer');
   const nodesLayer = document.getElementById('nodes-layer');
   const detailLayer = document.getElementById('detail-layer');
   const zoomDisplay = document.getElementById('zoom-display');
 
-  const VB_W = 1400;
-  const VB_H = 840;
+  const VB_W = 1440;
+  const VB_H = 860;
 
-  // Démarrage bien lisible et large pour que l'arbre occupe confortablement l'écran
   let scale = 1.05;
   let panX = 0;
   let panY = 0;
@@ -575,12 +611,10 @@
 
   function zoomToDetailOnSelected() {
     const t = TALENTS.find(item => item.id === state.selectedId) || TALENTS[0];
-    const targetScale = scale < 1.8 ? 2.15 : 1.05;
-    const pivotX = VB_W * 0.45;
-    const pivotY = VB_H * 0.48;
+    const targetScale = scale < 1.8 ? 2.1 : 1.05;
     scale = targetScale;
-    panX = pivotX - t.x * scale;
-    panY = pivotY - t.y * scale;
+    panX = (VB_W * 0.45) - t.x * scale;
+    panY = (VB_H * 0.48) - t.y * scale;
     renderAll();
   }
 
@@ -597,10 +631,8 @@
     if (!isPanning) return;
     const rect = svg.getBoundingClientRect();
     const scaleFit = Math.min(rect.width / VB_W, rect.height / VB_H);
-    const dxSvg = (e.clientX - panStartClientX) / scaleFit;
-    const dySvg = (e.clientY - panStartClientY) / scaleFit;
-    panX = panStartX + dxSvg;
-    panY = panStartY + dySvg;
+    panX = panStartX + (e.clientX - panStartClientX) / scaleFit;
+    panY = panStartY + (e.clientY - panStartClientY) / scaleFit;
     applyTransform();
   });
 
@@ -615,6 +647,19 @@
     zoomAroundPoint(scale * factor, pt.x, pt.y);
   }, { passive: false });
 
+  function renderBranchHeaders() {
+    labelsLayer.innerHTML = '';
+    for (const h of BRANCH_HEADERS) {
+      const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      txt.setAttribute('x', String(h.x));
+      txt.setAttribute('y', String(h.y));
+      txt.setAttribute('fill', h.color);
+      txt.setAttribute('class', 'branch-header');
+      txt.textContent = h.label;
+      labelsLayer.appendChild(txt);
+    }
+  }
+
   function renderLinks() {
     linksLayer.innerHTML = '';
     const map = Object.fromEntries(TALENTS.map(t => [t.id, t]));
@@ -628,7 +673,7 @@
       const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
       path.setAttribute('d', d);
       path.setAttribute('stroke-width', active ? '4.5' : '3.2');
-      path.setAttribute('class', `link-line ${active ? 'active' : ''}`);
+      path.setAttribute('class', `trunk-line ${active ? 'active' : ''}`);
       linksLayer.appendChild(path);
     }
   }
@@ -717,7 +762,7 @@
     if (scale < 1.55) return;
 
     const t = TALENTS.find(item => item.id === state.selectedId) || TALENTS[0];
-    const boxW = 270;
+    const boxW = 276;
     const boxH = 86;
     const bx = Math.max(24, Math.min(VB_W - boxW - 24, t.x - boxW * 0.5));
     const by = Math.max(24, t.y - 148);
@@ -797,6 +842,7 @@
 
   function renderAll() {
     renderTopbar();
+    renderBranchHeaders();
     renderLinks();
     renderNodes();
     renderDetailOverlayOnCanvas();

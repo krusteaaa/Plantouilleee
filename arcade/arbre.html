@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Arbre des Talents — Cercle & 3 Sous-Arbres par Dominance</title>
+<title>Arbre des Talents — Cercle Symétrique & Sous-Talents</title>
 <style>
   * {
     box-sizing: border-box;
@@ -14,7 +14,7 @@
   html, body {
     width: 100%;
     height: 100%;
-    background-color: #070d0a;
+    background-color: #060b08;
     color: #f1f5f9;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     overflow: hidden;
@@ -31,7 +31,7 @@
     z-index: 20;
     height: 60px;
     padding: 0 20px;
-    background: rgba(10, 18, 14, 0.96);
+    background: rgba(9, 16, 12, 0.96);
     border-bottom: 1px solid rgba(255, 255, 255, 0.12);
     display: flex;
     align-items: center;
@@ -44,13 +44,13 @@
     gap: 12px;
     flex-wrap: wrap;
   }
-  .btn-back {
+  .btn-exit {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    background: rgba(22, 163, 74, 0.18);
-    border: 1px solid rgba(74, 222, 128, 0.45);
-    color: #bbf7d0;
+    background: rgba(239, 68, 68, 0.18);
+    border: 1px solid rgba(248, 113, 113, 0.5);
+    color: #fecaca;
     text-decoration: none;
     padding: 7px 14px;
     border-radius: 8px;
@@ -58,9 +58,9 @@
     font-weight: 700;
     cursor: pointer;
   }
-  .btn-back:hover {
-    background: rgba(22, 163, 74, 0.32);
-    border-color: #4ade80;
+  .btn-exit:hover {
+    background: rgba(239, 68, 68, 0.32);
+    border-color: #f87171;
   }
   .app-title {
     font-size: 16px;
@@ -94,7 +94,7 @@
     flex-wrap: wrap;
   }
   .btn {
-    background: rgba(26, 44, 34, 0.92);
+    background: rgba(24, 42, 32, 0.92);
     border: 1px solid rgba(255, 255, 255, 0.16);
     color: #f8fafc;
     padding: 7px 13px;
@@ -104,13 +104,13 @@
     cursor: pointer;
   }
   .btn:hover {
-    background: rgba(42, 70, 54, 0.96);
+    background: rgba(40, 68, 52, 0.96);
   }
   #workspace {
     position: relative;
     flex: 1;
     overflow: hidden;
-    background: radial-gradient(circle at 50% 50%, #16291e 0%, #0b140f 70%, #060a08 100%);
+    background: radial-gradient(circle at 50% 50%, #15281d 0%, #0a130e 68%, #050907 100%);
   }
   svg#tree-svg {
     width: 100%;
@@ -124,28 +124,41 @@
   }
   .ring-guide {
     fill: none;
-    stroke: rgba(148, 163, 184, 0.12);
+    stroke: rgba(148, 163, 184, 0.15);
     stroke-width: 1.5;
-    stroke-dasharray: 6 6;
+    stroke-dasharray: 5 7;
     pointer-events: none;
+  }
+  .ring-guide.outer-circle {
+    stroke: rgba(148, 163, 184, 0.24);
+    stroke-dasharray: none;
   }
   .sector-line {
     stroke: rgba(148, 163, 184, 0.10);
     stroke-width: 1.2;
     pointer-events: none;
   }
-  .trunk-line {
+  .link-line {
     fill: none;
-    stroke: rgba(148, 163, 184, 0.24);
+    stroke: rgba(148, 163, 184, 0.22);
     stroke-linecap: round;
     transition: stroke 0.2s, stroke-width 0.2s;
   }
-  .trunk-line.active {
+  .link-line.active {
     stroke: #4ade80;
-    filter: drop-shadow(0 0 8px rgba(74, 222, 128, 0.45));
+    filter: drop-shadow(0 0 7px rgba(74, 222, 128, 0.45));
   }
-  .trunk-line.sub {
+  .link-line.sub {
     stroke-dasharray: 4 4;
+  }
+  .link-line.synergy {
+    stroke: rgba(251, 191, 36, 0.24);
+    stroke-dasharray: 2 5;
+  }
+  .link-line.synergy.active {
+    stroke: #fbbf24;
+    stroke-dasharray: none;
+    filter: drop-shadow(0 0 7px rgba(251, 191, 36, 0.45));
   }
   .branch-header {
     font-size: 14px;
@@ -162,18 +175,18 @@
     transition: fill 0.2s, stroke 0.2s, filter 0.2s;
   }
   .node-circle.locked {
-    fill: #131e17;
+    fill: #121c16;
     stroke: #475569;
   }
   .node-circle.available {
-    fill: #1b3626;
+    fill: #1a3425;
     stroke: #fbbf24;
-    filter: drop-shadow(0 0 10px rgba(251, 191, 36, 0.35));
+    filter: drop-shadow(0 0 9px rgba(251, 191, 36, 0.35));
   }
   .node-circle.unlocked {
     fill: #156534;
     stroke: #4ade80;
-    filter: drop-shadow(0 0 14px rgba(74, 222, 128, 0.5));
+    filter: drop-shadow(0 0 13px rgba(74, 222, 128, 0.5));
   }
   .node-circle.dominant {
     stroke-width: 4.5;
@@ -206,8 +219,8 @@
     pointer-events: none;
   }
   .detail-card-bg {
-    fill: rgba(10, 18, 14, 0.95);
-    stroke: rgba(74, 222, 128, 0.45);
+    fill: rgba(9, 16, 12, 0.96);
+    stroke: rgba(74, 222, 128, 0.48);
     stroke-width: 1.5;
   }
   .detail-card-title {
@@ -223,8 +236,8 @@
     position: absolute;
     right: 20px;
     bottom: 20px;
-    width: 340px;
-    background: rgba(11, 19, 15, 0.96);
+    width: 345px;
+    background: rgba(10, 17, 13, 0.96);
     backdrop-filter: blur(10px);
     border: 1px solid rgba(255, 255, 255, 0.14);
     border-radius: 14px;
@@ -295,7 +308,7 @@
     position: absolute;
     left: 20px;
     bottom: 20px;
-    background: rgba(11, 19, 15, 0.88);
+    background: rgba(10, 17, 13, 0.88);
     border: 1px solid rgba(255, 255, 255, 0.12);
     color: #94a3b8;
     font-size: 12px;
@@ -309,9 +322,9 @@
 <div id="app">
   <div id="topbar">
     <div class="top-left">
-      <a class="btn-back" id="btn-back-game" href="jeu.html">← Retour au jeu</a>
+      <a class="btn-exit" id="btn-exit-game" href="jeu.html">Sortir</a>
       <div class="app-title">Arbre des Talents</div>
-      <div class="points-badge" id="points-display">Points : 25</div>
+      <div class="points-badge" id="points-display">Points : 35</div>
       <div class="zoom-badge" id="zoom-display">Zoom : 100%</div>
     </div>
     <div class="top-actions">
@@ -325,7 +338,7 @@
   </div>
 
   <div id="workspace">
-    <svg id="tree-svg" viewBox="0 0 1800 1800" preserveAspectRatio="xMidYMid meet">
+    <svg id="tree-svg" viewBox="0 0 2000 2000" preserveAspectRatio="xMidYMid meet">
       <g id="viewport">
         <g id="rings-layer"></g>
         <g id="links-layer"></g>
@@ -335,7 +348,7 @@
       </g>
     </svg>
 
-    <div class="hint-bar">5 branches · 3 sous-arbres par dominance · Molette : zoom détail · Glisser : déplacer</div>
+    <div class="hint-bar">Cercle équidistant · 5 branches · 3 sous-arbres par dominance · Connexions transversales · Molette : zoom · Glisser : déplacer</div>
 
     <div id="inspector">
       <div class="branch-tag" id="insp-branch">Branche</div>
@@ -350,20 +363,17 @@
 
 <script>
 (() => {
-  const CX = 900;
-  const CY = 900;
+  const CX = 1000;
+  const CY = 1000;
 
-  // Anneaux concentriques de la chaîne principale
-  const R1 = 190; // Biome (Désert, Tropical, Forêt, Montagne, Champignon)
-  const R2 = 360; // Talent dominant (Bouturage, Marcottage, Drageonnage, Division, Sporulation)
-  const R3 = 560; // Plante/Élément (Cactus, Liane, Arbuste, Touffe, Mycélium)
-  const R4 = 730; // Spécimen final (Trichocereus, Monstera, Chêne, Édelweiss, Amanite)
-  const R_LABEL = 825;
-
-  // 3 petits sous-arbres par dominance : chacun comporte 2 talents (nœud 1 -> nœud 2)
-  const SUBTREE_R_NODE1 = 92;
-  const SUBTREE_R_NODE2 = 165;
-  const SUBTREE_SPREAD_DEG = 20;
+  // Anneaux concentriques équidistants (écart constant de 165 px entre chaque cercle)
+  const STEP_R = 165;
+  const R1 = 180;                  // Cercle 1 : Biomes (5 nœuds espacés de 72°)
+  const R2 = R1 + STEP_R;          // Cercle 2 : Talents dominants (5 nœuds espacés de 72°)
+  const R3 = R2 + STEP_R;          // Cercle 3 : Sous-talents 1 (15 nœuds espacés de 24°)
+  const R4 = R3 + STEP_R;          // Cercle 4 : Sous-talents 2 (15 nœuds espacés de 24°)
+  const R5 = R4 + STEP_R;          // Cercle 5 : Spécialisations & Spécimens finaux (10 nœuds espacés de 36°)
+  const R_LABEL = R5 + 95;
 
   const SECTORS = [
     {
@@ -374,6 +384,7 @@
       dominant: 'Bouturage',
       mid: 'Cactus',
       finalNode: 'Trichocereus',
+      mastery: 'Xérophyte',
       color: '#fbbf24',
       subtrees: [
         {
@@ -404,6 +415,7 @@
       dominant: 'Marcottage',
       mid: 'Liane',
       finalNode: 'Monstera',
+      mastery: 'Canopée',
       color: '#4ade80',
       subtrees: [
         {
@@ -434,6 +446,7 @@
       dominant: 'Drageonnage',
       mid: 'Arbuste',
       finalNode: 'Chêne',
+      mastery: 'Sylviculture',
       color: '#22c55e',
       subtrees: [
         {
@@ -464,6 +477,7 @@
       dominant: 'Division',
       mid: 'Touffe',
       finalNode: 'Édelweiss',
+      mastery: 'Alpinisme',
       color: '#38bdf8',
       subtrees: [
         {
@@ -494,6 +508,7 @@
       dominant: 'Sporulation',
       mid: 'Mycélium',
       finalNode: 'Amanite',
+      mastery: 'Symbiose',
       color: '#c084fc',
       subtrees: [
         {
@@ -518,16 +533,12 @@
     }
   ];
 
-  function polarFrom(ox, oy, radius, angleDeg) {
+  function polar(radius, angleDeg) {
     const rad = (angleDeg * Math.PI) / 180;
     return {
-      x: Math.round(ox + radius * Math.cos(rad)),
-      y: Math.round(oy + radius * Math.sin(rad))
+      x: Math.round(CX + radius * Math.cos(rad)),
+      y: Math.round(CY + radius * Math.sin(rad))
     };
-  }
-
-  function polar(radius, angleDeg) {
-    return polarFrom(CX, CY, radius, angleDeg);
   }
 
   const TALENTS = [
@@ -538,36 +549,50 @@
       x: CX,
       y: CY,
       maxRank: 1,
-      parent: null,
+      parents: [],
       dominant: false,
       sub: false,
-      perRankText: 'Ouvre les 5 branches',
-      desc: 'Centre circulaire reliant les 5 branches.',
+      perRankText: 'Ouvre le cercle des 5 branches',
+      desc: 'Nœud central relié aux 5 branches équidistantes.',
       detail: 'Rang 1/1 : accès aux 5 branches activé.'
     }
   ];
 
-  for (const s of SECTORS) {
-    const b = s.index + 1;
-    const domId = `b${b}_2`;
+  const LINKS = [];
+  function addLink(fromId, toId, kind = 'main') {
+    if (!LINKS.some(l => l.from === fromId && l.to === toId)) {
+      LINKS.push({ from: fromId, to: toId, kind });
+    }
+  }
+
+  const sectorCount = SECTORS.length;
+  const sectorStepDeg = 360 / sectorCount; // 72° entre chaque branche
+  const subStepDeg = sectorStepDeg / 3;    // 24° entre chaque sous-arbre sur le cercle
+
+  for (let i = 0; i < sectorCount; i++) {
+    const s = SECTORS[i];
+    const b = i + 1;
+    const nextB = ((i + 1) % sectorCount) + 1;
+
     const p1 = polar(R1, s.angleDeg);
     const p2 = polar(R2, s.angleDeg);
-    const p3 = polar(R3, s.angleDeg);
-    const p4 = polar(R4, s.angleDeg);
+
+    const baseId = `b${b}_1`;
+    const domId = `b${b}_2`;
 
     TALENTS.push(
       {
-        id: `b${b}_1`,
+        id: baseId,
         branch: s.branch,
         name: s.base,
         x: p1.x,
         y: p1.y,
         maxRank: 3,
-        parent: 'root',
+        parents: ['root'],
         dominant: false,
         sub: false,
         perRankText: `+15% ${s.base.toLowerCase()} / rang`,
-        desc: `Base de la branche ${s.base.toLowerCase()}.`,
+        desc: `Cercle 1 — Biome ${s.base.toLowerCase()}.`,
         detail: `Rang 1: +15% · Rang 2: +30% · Rang 3: +45% en zone ${s.base.toLowerCase()}.`
       },
       {
@@ -577,50 +602,34 @@
         x: p2.x,
         y: p2.y,
         maxRank: 2,
-        parent: `b${b}_1`,
+        parents: [baseId],
         dominant: true,
         sub: false,
         perRankText: `+25% ${s.dominant.toLowerCase()} / rang`,
-        desc: `Talent dominant débloquant ${s.mid} et 3 sous-arbres.`,
+        desc: `Cercle 2 — Talent dominant ouvrant 3 sous-arbres et des synergies circulaires.`,
         detail: `Rang 1: +25% ${s.dominant.toLowerCase()} · Rang 2: +50% ${s.dominant.toLowerCase()}.`
-      },
-      {
-        id: `b${b}_3`,
-        branch: s.branch,
-        name: s.mid,
-        x: p3.x,
-        y: p3.y,
-        maxRank: 2,
-        parent: domId,
-        dominant: false,
-        sub: false,
-        perRankText: `+20% ${s.mid.toLowerCase()} / rang`,
-        desc: `Débloque et améliore ${s.mid.toLowerCase()}.`,
-        detail: `Rang 1: +20% ${s.mid.toLowerCase()} · Rang 2: +40% ${s.mid.toLowerCase()}.`
-      },
-      {
-        id: `b${b}_4`,
-        branch: s.branch,
-        name: s.finalNode,
-        x: p4.x,
-        y: p4.y,
-        maxRank: 1,
-        parent: `b${b}_3`,
-        dominant: false,
-        sub: false,
-        perRankText: `${s.finalNode} actif`,
-        desc: `Spécimen final de la branche ${s.base.toLowerCase()}.`,
-        detail: `Rang 1/1 : ${s.finalNode} débloqué.`
       }
     );
 
-    const offsets = [-SUBTREE_SPREAD_DEG, 0, SUBTREE_SPREAD_DEG];
+    addLink('root', baseId, 'main');
+    addLink(baseId, domId, 'main');
+
+    // Connexion circulaire entre talents dominants adjacents (cercle 2)
+    addLink(domId, `b${nextB}_2`, 'synergy');
+
+    // 3 sous-arbres placés à angles réguliers sur R3 (sous-talent 1) et R4 (sous-talent 2)
+    const offsetsDeg = [-subStepDeg, 0, subStepDeg]; // -24°, 0°, +24°
+    const sub1Ids = [];
+    const sub2Ids = [];
+
     s.subtrees.forEach((st, idx) => {
-      const subAngle = s.angleDeg + offsets[idx];
-      const sp1 = polarFrom(p2.x, p2.y, SUBTREE_R_NODE1, subAngle);
-      const sp2 = polarFrom(p2.x, p2.y, SUBTREE_R_NODE2, subAngle);
+      const a = s.angleDeg + offsetsDeg[idx];
+      const sp1 = polar(R3, a);
+      const sp2 = polar(R4, a);
       const id1 = `b${b}_sub${idx + 1}_1`;
       const id2 = `b${b}_sub${idx + 1}_2`;
+      sub1Ids.push(id1);
+      sub2Ids.push(id2);
 
       TALENTS.push(
         {
@@ -630,11 +639,11 @@
           x: sp1.x,
           y: sp1.y,
           maxRank: st.n1.maxRank,
-          parent: domId,
+          parents: [domId],
           dominant: false,
           sub: true,
           perRankText: st.n1.perRank,
-          desc: st.n1.desc,
+          desc: `Cercle 3 — ${st.desc}`,
           detail: `${st.name} (1/2) : ${st.n1.perRank}.`
         },
         {
@@ -644,21 +653,77 @@
           x: sp2.x,
           y: sp2.y,
           maxRank: st.n2.maxRank,
-          parent: id1,
+          parents: [id1],
           dominant: false,
           sub: true,
           perRankText: st.n2.perRank,
-          desc: st.n2.desc,
+          desc: `Cercle 4 — ${st.desc}`,
           detail: `${st.name} (2/2) : ${st.n2.perRank}.`
         }
       );
+
+      addLink(domId, id1, 'sub');
+      addLink(id1, id2, 'sub');
     });
+
+    // Connexions circulaires entre les 3 sous-arbres d'une même dominance (anneaux R3 et R4)
+    addLink(sub1Ids[0], sub1Ids[1], 'synergy');
+    addLink(sub1Ids[1], sub1Ids[2], 'synergy');
+    addLink(sub2Ids[0], sub2Ids[1], 'synergy');
+    addLink(sub2Ids[1], sub2Ids[2], 'synergy');
+
+    // Cercle 5 : 2 nœuds finaux par secteur (espacés de 36° sur R5) -> 10 nœuds équidistants sur le cercle extérieur
+    const angMid = s.angleDeg - 18;
+    const angFinal = s.angleDeg + 18;
+    const pMid = polar(R5, angMid);
+    const pFinal = polar(R5, angFinal);
+
+    const midId = `b${b}_3`;
+    const finalId = `b${b}_4`;
+
+    TALENTS.push(
+      {
+        id: midId,
+        branch: s.branch,
+        name: s.mid,
+        x: pMid.x,
+        y: pMid.y,
+        maxRank: 2,
+        parents: [sub2Ids[0], sub2Ids[1]],
+        dominant: false,
+        sub: false,
+        perRankText: `+20% ${s.mid.toLowerCase()} / rang`,
+        desc: `Cercle 5 — Spécialisation ${s.mid.toLowerCase()} (${s.mastery}).`,
+        detail: `Rang 1: +20% ${s.mid.toLowerCase()} · Rang 2: +40% ${s.mid.toLowerCase()}.`
+      },
+      {
+        id: finalId,
+        branch: s.branch,
+        name: s.finalNode,
+        x: pFinal.x,
+        y: pFinal.y,
+        maxRank: 1,
+        parents: [sub2Ids[1], sub2Ids[2], midId],
+        dominant: false,
+        sub: false,
+        perRankText: `${s.finalNode} (${s.mastery}) actif`,
+        desc: `Cercle 5 — Spécimen final ${s.finalNode} de la branche ${s.base.toLowerCase()}.`,
+        detail: `Rang 1/1 : ${s.finalNode} débloqué.`
+      }
+    );
+
+    addLink(sub2Ids[0], midId, 'main');
+    addLink(sub2Ids[1], midId, 'main');
+    addLink(sub2Ids[1], finalId, 'main');
+    addLink(sub2Ids[2], finalId, 'main');
+    addLink(midId, finalId, 'main');
+    addLink(finalId, `b${nextB}_3`, 'synergy');
   }
 
-  const STORAGE_KEY = 'talent_tree_5_branches_subtrees_v1';
+  const STORAGE_KEY = 'talent_tree_true_circle_v1';
 
   let state = {
-    points: 25,
+    points: 35,
     ranks: { root: 1 },
     selectedId: 'b1_2'
   };
@@ -688,9 +753,13 @@
     return state.ranks[id] || 0;
   }
 
+  function hasAnyParentUnlocked(talent) {
+    if (!talent.parents || talent.parents.length === 0) return true;
+    return talent.parents.some(pid => getRank(pid) > 0);
+  }
+
   function isAvailable(talent) {
-    if (!talent.parent) return getRank(talent.id) < talent.maxRank;
-    return getRank(talent.parent) > 0 && getRank(talent.id) < talent.maxRank;
+    return hasAnyParentUnlocked(talent) && getRank(talent.id) < talent.maxRank;
   }
 
   function canInvest(talent) {
@@ -716,8 +785,8 @@
   const detailLayer = document.getElementById('detail-layer');
   const zoomDisplay = document.getElementById('zoom-display');
 
-  const VB_W = 1800;
-  const VB_H = 1800;
+  const VB_W = 2000;
+  const VB_H = 2000;
 
   let scale = 1.0;
   let panX = 0;
@@ -750,7 +819,7 @@
   }
 
   function zoomAroundPoint(targetScale, pivotSvgX, pivotSvgY) {
-    const clamped = Math.max(0.65, Math.min(3.0, targetScale));
+    const clamped = Math.max(0.55, Math.min(3.2, targetScale));
     const worldX = (pivotSvgX - panX) / scale;
     const worldY = (pivotSvgY - panY) / scale;
     scale = clamped;
@@ -799,18 +868,19 @@
 
   function renderCircleGuides() {
     ringsLayer.innerHTML = '';
-    for (const r of [R1, R2, R3, R4]) {
+    const allRadii = [R1, R2, R3, R4, R5];
+    allRadii.forEach((r, idx) => {
       const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
       c.setAttribute('cx', String(CX));
       c.setAttribute('cy', String(CY));
       c.setAttribute('r', String(r));
-      c.setAttribute('class', 'ring-guide');
+      c.setAttribute('class', `ring-guide ${idx === allRadii.length - 1 ? 'outer-circle' : ''}`);
       ringsLayer.appendChild(c);
-    }
+    });
 
     for (const s of SECTORS) {
       const dividerAngle = s.angleDeg + 36;
-      const pOuter = polar(R4 + 50, dividerAngle);
+      const pOuter = polar(R5 + 55, dividerAngle);
       const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
       line.setAttribute('x1', String(CX));
       line.setAttribute('y1', String(CY));
@@ -838,16 +908,17 @@
   function renderLinks() {
     linksLayer.innerHTML = '';
     const map = Object.fromEntries(TALENTS.map(t => [t.id, t]));
-    for (const t of TALENTS) {
-      if (!t.parent) continue;
-      const p = map[t.parent];
-      if (!p) continue;
+    for (const l of LINKS) {
+      const p = map[l.from];
+      const t = map[l.to];
+      if (!p || !t) continue;
       const active = getRank(p.id) > 0 && getRank(t.id) > 0;
       const d = `M ${p.x} ${p.y} L ${t.x} ${t.y}`;
       const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
       path.setAttribute('d', d);
-      path.setAttribute('stroke-width', t.sub ? (active ? '3' : '2') : (active ? '4.2' : '3'));
-      path.setAttribute('class', `trunk-line ${active ? 'active' : ''} ${t.sub ? 'sub' : ''}`);
+      const width = l.kind === 'synergy' ? (active ? '2.6' : '1.8') : (t.sub ? (active ? '2.8' : '2') : (active ? '3.8' : '2.8'));
+      path.setAttribute('stroke-width', width);
+      path.setAttribute('class', `link-line ${active ? 'active' : ''} ${l.kind === 'sub' ? 'sub' : ''} ${l.kind === 'synergy' ? 'synergy' : ''}`);
       linksLayer.appendChild(path);
     }
   }
@@ -860,9 +931,9 @@
       const rank = getRank(t.id);
       const avail = isAvailable(t);
       const statusClass = rank > 0 ? 'unlocked' : (avail ? 'available' : 'locked');
-      let radius = t.dominant ? 33 : (t.sub ? 22 : 28);
+      let radius = t.dominant ? 32 : (t.sub ? 21 : 26);
       if (detailedMode) {
-        radius = t.dominant ? 38 : (t.sub ? 26 : 32);
+        radius = t.dominant ? 37 : (t.sub ? 25 : 31);
       }
 
       const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
@@ -894,7 +965,7 @@
 
       const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
       label.setAttribute('y', String(radius + 14));
-      label.setAttribute('font-size', t.sub ? '10.5' : (detailedMode ? '13' : '12'));
+      label.setAttribute('font-size', t.sub ? '10' : (detailedMode ? '12.5' : '11.5'));
       label.setAttribute('class', 'node-title');
       label.textContent = t.name;
       g.appendChild(label);
@@ -909,7 +980,7 @@
 
         const stateLabel = rank >= t.maxRank
           ? 'MAX'
-          : (canInvest(t) ? 'DISPONIBLE' : (getRank(t.parent) > 0 || !t.parent ? 'SANS POINT' : 'VERROUILLÉ'));
+          : (canInvest(t) ? 'DISPONIBLE' : (hasAnyParentUnlocked(t) ? 'SANS POINT' : 'VERROUILLÉ'));
         const meta = document.createElementNS('http://www.w3.org/2000/svg', 'text');
         meta.setAttribute('y', String(radius + 39));
         meta.setAttribute('font-size', '9');
@@ -1058,7 +1129,7 @@
   document.getElementById('btn-center').addEventListener('click', resetView);
 
   document.getElementById('btn-reset').addEventListener('click', () => {
-    state.points = 25;
+    state.points = 35;
     state.ranks = { root: 1 };
     state.selectedId = 'b1_2';
     saveState();

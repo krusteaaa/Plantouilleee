@@ -3,1079 +3,196 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Jeu</title>
+<title>Jeu — Carte & Déplacement</title>
 <style>
   * {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
-    user-select: none;
   }
   html, body {
     width: 100%;
     height: 100%;
-    background-color: #000000;
-    color: #f3f6f4;
+    background: #070d0a;
+    color: #f1f5f9;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  #game-container {
-    position: relative;
-    width: 100vw;
-    height: 100vh;
-    max-width: 1280px;
-    max-height: 760px;
-    background: #09110c;
-    border: 2px solid rgba(255, 255, 255, 0.08);
-    border-radius: 12px;
-    overflow: hidden;
-    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85);
-  }
-  canvas {
-    display: block;
-    width: 100%;
-    height: 100%;
   }
   #hud {
-    position: absolute;
-    top: 16px;
-    left: 20px;
-    right: 20px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    pointer-events: none;
+    position: fixed;
+    top: 14px;
+    left: 14px;
+    right: 14px;
     z-index: 10;
-  }
-  .hud-group {
-    display: flex;
-    gap: 10px;
-    align-items: center;
-  }
-  .hud-pill {
-    background: rgba(10, 19, 13, 0.8);
-    backdrop-filter: blur(6px);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    padding: 8px 14px;
-    border-radius: 999px;
-    font-size: 14px;
-    font-weight: 600;
     display: flex;
     align-items: center;
-    gap: 8px;
-  }
-  .hud-label {
-    color: #94a3b8;
-    font-size: 11px;
-    text-transform: uppercase;
-  }
-  .hud-value {
-    color: #f8fafc;
-    font-variant-numeric: tabular-nums;
-  }
-  .hud-btn {
-    pointer-events: auto;
-    background: rgba(10, 19, 13, 0.85);
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    color: #f8fafc;
-    padding: 8px 12px;
-    border-radius: 999px;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-  }
-  .hud-btn:hover {
-    background: rgba(24, 44, 30, 0.95);
-  }
-  .overlay {
-    position: absolute;
-    inset: 0;
-    background: rgba(7, 13, 9, 0.72);
-    backdrop-filter: blur(4px);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    padding: 28px;
-    z-index: 20;
-    transition: opacity 0.25s ease;
-  }
-  .overlay.hidden {
-    opacity: 0;
+    justify-content: space-between;
     pointer-events: none;
   }
-  .controls-grid {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 10px;
-    margin-bottom: 24px;
-    max-width: 600px;
+  .hud-box {
+    background: rgba(10, 18, 14, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 10px;
+    padding: 8px 14px;
+    font-size: 13px;
+    color: #cbd5e1;
+    pointer-events: auto;
   }
-  .ctrl-item {
-    background: rgba(18, 34, 23, 0.85);
-    border: 1px solid rgba(255, 255, 255, 0.12);
+  .btn-pause {
+    background: rgba(22, 163, 74, 0.22);
+    border: 1px solid rgba(74, 222, 128, 0.5);
+    color: #bbf7d0;
+    text-decoration: none;
+    font-weight: 700;
     padding: 8px 14px;
     border-radius: 10px;
     font-size: 13px;
-    color: #e2e8f0;
-  }
-  .ctrl-key {
-    display: inline-block;
-    background: rgba(7, 13, 9, 0.92);
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    border-radius: 5px;
-    padding: 2px 7px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 12px;
-    color: #86efac;
-    margin-right: 6px;
-  }
-  .primary-btn {
-    background: #16a34a;
-    color: #ffffff;
-    border: none;
-    padding: 13px 30px;
-    font-size: 16px;
-    font-weight: 700;
-    border-radius: 12px;
     cursor: pointer;
-  }
-  .primary-btn:hover {
-    background: #15803d;
-  }
-  .stats-row {
-    display: flex;
-    gap: 18px;
-    margin-bottom: 22px;
-  }
-  .stat-box {
-    background: rgba(18, 34, 23, 0.85);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    padding: 12px 20px;
-    border-radius: 12px;
-    min-width: 115px;
-  }
-  .stat-val {
-    font-size: 22px;
-    font-weight: 800;
-    color: #fbbf24;
-  }
-  .stat-lbl {
-    font-size: 12px;
-    color: #94a3b8;
-    margin-top: 2px;
-  }
-  #touch-controls {
-    display: none;
-    position: absolute;
-    bottom: 18px;
-    left: 20px;
-    right: 20px;
-    justify-content: space-between;
-    align-items: flex-end;
-    z-index: 15;
-    pointer-events: none;
-  }
-  .touch-pad {
-    display: flex;
-    gap: 10px;
     pointer-events: auto;
   }
-  .touch-btn {
-    width: 56px;
-    height: 56px;
-    border-radius: 50%;
-    background: rgba(10, 19, 13, 0.72);
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    color: #fff;
-    font-size: 20px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+  .btn-pause:hover {
+    background: rgba(22, 163, 74, 0.35);
   }
-  @media (hover: none) and (pointer: coarse) {
-    #touch-controls {
-      display: flex;
-    }
+  canvas#game-canvas {
+    width: 100vw;
+    height: 100vh;
+    display: block;
   }
 </style>
 </head>
 <body>
-<div id="game-container">
-  <canvas id="gameCanvas" width="1280" height="760"></canvas>
-
   <div id="hud">
-    <div class="hud-group">
-      <div class="hud-pill">
-        <span class="hud-label">Récolte</span>
-        <span class="hud-value" id="hud-score">0</span>
-      </div>
-      <div class="hud-pill">
-        <span class="hud-label">Record</span>
-        <span class="hud-value" id="hud-best">0</span>
-      </div>
-      <div class="hud-pill">
-        <span class="hud-label">Eau</span>
-        <span class="hud-value" id="hud-water">100%</span>
-      </div>
-    </div>
-    <div class="hud-group">
-      <button class="hud-btn" id="btn-sound">♪ Son ON</button>
-      <button class="hud-btn" id="btn-pause">❚❚ Pause</button>
-    </div>
+    <div class="hud-box">Flèches ou ZQSD : déplacer · P ou Échap : pause</div>
+    <a class="btn-pause" href="pause.html">Pause</a>
   </div>
+  <canvas id="game-canvas"></canvas>
 
-  <div id="start-overlay" class="overlay hidden">
-    <div class="controls-grid">
-      <div class="ctrl-item"><span class="ctrl-key">ZQSD</span> / <span class="ctrl-key">Flèches</span> Déplacer</div>
-      <div class="ctrl-item"><span class="ctrl-key">Espace</span> Semer / Récolter</div>
-      <div class="ctrl-item"><span class="ctrl-key">E</span> Arroser / Chasser</div>
-      <div class="ctrl-item"><span class="ctrl-key">P</span> Pause · <span class="ctrl-key">R</span> Reset</div>
-    </div>
-    <button class="primary-btn" id="btn-start">Jouer</button>
-  </div>
+  <script>
+    (() => {
+      const canvas = document.getElementById('game-canvas');
+      const ctx = canvas.getContext('2d');
 
-  <div id="pause-overlay" class="overlay hidden">
-    <div class="controls-grid">
-      <div class="ctrl-item"><span class="ctrl-key">P</span> Reprendre</div>
-    </div>
-    <button class="primary-btn" id="btn-resume">Reprendre</button>
-  </div>
+      const MAP_COLS = 28;
+      const MAP_ROWS = 18;
+      const TILE_SIZE = 48;
 
-  <div id="gameover-overlay" class="overlay hidden">
-    <div class="stats-row">
-      <div class="stat-box">
-        <div class="stat-val" id="final-score">0</div>
-        <div class="stat-lbl">Score</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-val" id="final-best">0</div>
-        <div class="stat-lbl">Record</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-val" id="final-harvested">0</div>
-        <div class="stat-lbl">Récoltes</div>
-      </div>
-    </div>
-    <button class="primary-btn" id="btn-restart">Recommencer</button>
-  </div>
+      const player = {
+        x: (MAP_COLS * TILE_SIZE) / 2,
+        y: (MAP_ROWS * TILE_SIZE) / 2,
+        radius: 16,
+        speed: 240
+      };
 
-  <div id="touch-controls">
-    <div class="touch-pad">
-      <button class="touch-btn" id="touch-left">◀</button>
-      <button class="touch-btn" id="touch-right">▶</button>
-    </div>
-    <div class="touch-pad">
-      <button class="touch-btn" id="touch-up">▲</button>
-      <button class="touch-btn" id="touch-down">▼</button>
-      <button class="touch-btn" id="touch-action">🌱</button>
-      <button class="touch-btn" id="touch-water">💧</button>
-    </div>
-  </div>
-</div>
+      const keys = Object.create(null);
 
-<script>
-(() => {
-  const canvas = document.getElementById('gameCanvas');
-  const ctx = canvas.getContext('2d');
-  const W = canvas.width;
-  const H = canvas.height;
-
-  const hudScore = document.getElementById('hud-score');
-  const hudBest = document.getElementById('hud-best');
-  const hudWater = document.getElementById('hud-water');
-  const btnSound = document.getElementById('btn-sound');
-  const btnPause = document.getElementById('btn-pause');
-
-  const startOverlay = document.getElementById('start-overlay');
-  const pauseOverlay = document.getElementById('pause-overlay');
-  const gameoverOverlay = document.getElementById('gameover-overlay');
-
-  const finalScoreEl = document.getElementById('final-score');
-  const finalBestEl = document.getElementById('final-best');
-  const finalHarvestedEl = document.getElementById('final-harvested');
-
-  document.getElementById('btn-start').addEventListener('click', startGame);
-  document.getElementById('btn-resume').addEventListener('click', togglePause);
-  document.getElementById('btn-restart').addEventListener('click', startGame);
-  btnPause.addEventListener('click', togglePause);
-  btnSound.addEventListener('click', toggleSound);
-
-  let audioCtx = null;
-  let soundEnabled = true;
-
-  function ensureAudio() {
-    if (!audioCtx && soundEnabled) {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (AC) audioCtx = new AC();
-    }
-    if (audioCtx && audioCtx.state === 'suspended') {
-      audioCtx.resume().catch(() => {});
-    }
-  }
-
-  function playTone(freq, duration, type = 'sine', gainVal = 0.05, slideTo = null) {
-    if (!soundEnabled) return;
-    ensureAudio();
-    if (!audioCtx) return;
-    const now = audioCtx.currentTime;
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, now);
-    if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
-    gain.gain.setValueAtTime(gainVal, now);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    osc.start(now);
-    osc.stop(now + duration);
-  }
-
-  function toggleSound() {
-    soundEnabled = !soundEnabled;
-    btnSound.textContent = soundEnabled ? '♪ Son ON' : '✕ Son OFF';
-    if (soundEnabled) playTone(520, 0.1, 'triangle', 0.05, 740);
-  }
-
-  const STORAGE_KEY = 'iso_zelda_best_v1';
-  let bestScore = Number(localStorage.getItem(STORAGE_KEY) || 0);
-  hudBest.textContent = bestScore;
-
-  // 'black_screen' -> écran noir d'ouverture qui disparaît tranquillement -> 'menu' -> 'playing' -> 'paused' -> 'gameover'
-  let state = 'black_screen';
-  let introTimer = 0;
-  const INTRO_DURATION = 1.5;
-
-  let score = 0;
-  let harvestedCount = 0;
-  let water = 100;
-  let worldTime = 0;
-  let lastFrameTime = performance.now();
-
-  // Monde en coordonnées logiques (gx, gy) projeté en isométrique (sx, sy)
-  // ratio 2:1 classique isométrique (tileW = 64, tileH = 32)
-  const TILE_W = 64;
-  const TILE_H = 32;
-  const ORIGIN_X = W * 0.5;
-  const ORIGIN_Y = 175;
-
-  function isoToScreen(gx, gy, gz = 0) {
-    return {
-      x: ORIGIN_X + (gx - gy) * (TILE_W * 0.5),
-      y: ORIGIN_Y + (gx + gy) * (TILE_H * 0.5) - gz
-    };
-  }
-
-  function screenToIso(sx, sy) {
-    const dx = sx - ORIGIN_X;
-    const dy = sy - ORIGIN_Y;
-    const gx = (dx / (TILE_W * 0.5) + dy / (TILE_H * 0.5)) * 0.5;
-    const gy = (dy / (TILE_H * 0.5) - dx / (TILE_W * 0.5)) * 0.5;
-    return { gx, gy };
-  }
-
-  // Grille isométrique avec chemins droits et coudes à angle droit (style isométrique Zelda)
-  // 0 = herbe, 1 = chemin droit pavé/terre, 2 = eau (source), 3 = buisson/rocher
-  const GRID_SIZE = 13;
-  const baseMap = [
-    [3, 3, 0, 0, 0, 1, 0, 0, 0, 0, 0, 3, 3],
-    [3, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 3],
-    [0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0],
-    [0, 0, 0, 3, 0, 1, 0, 0, 3, 0, 0, 0, 0],
-    [0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0],
-    [1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 0, 0],
-    [0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0],
-    [0, 0, 2, 2, 0, 1, 0, 0, 3, 0, 1, 0, 0],
-    [0, 0, 2, 2, 0, 1, 1, 1, 1, 1, 1, 0, 0],
-    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-    [0, 0, 3, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0],
-    [3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3],
-    [3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3]
-  ];
-
-  const CROPS = [
-    { color: '#ef4444', leaf: '#22c55e', points: 40, growTime: 6.0 },
-    { color: '#f97316', leaf: '#4ade80', points: 35, growTime: 5.0 },
-    { color: '#eab308', leaf: '#16a34a', points: 65, growTime: 8.0 }
-  ];
-
-  let plants = [];
-  let pests = [];
-  let droplets = [];
-  let particles = [];
-
-  const player = {
-    gx: 5.5,
-    gy: 5.5,
-    gz: 0,
-    speed: 4.3,
-    dirX: 0,
-    dirY: 1,
-    stepPhase: 0
-  };
-
-  function isWalkable(gx, gy) {
-    const ix = Math.floor(gx);
-    const iy = Math.floor(gy);
-    if (ix < 0 || iy < 0 || ix >= GRID_SIZE || iy >= GRID_SIZE) return false;
-    const t = baseMap[iy][ix];
-    return t === 0 || t === 1;
-  }
-
-  function nearWater(gx, gy) {
-    for (let dy = -1; dy <= 1; dy++) {
-      for (let dx = -1; dx <= 1; dx++) {
-        const ix = Math.floor(gx) + dx;
-        const iy = Math.floor(gy) + dy;
-        if (ix >= 0 && iy >= 0 && ix < GRID_SIZE && iy < GRID_SIZE && baseMap[iy][ix] === 2) {
-          return true;
-        }
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
       }
-    }
-    return false;
-  }
 
-  function initWorld() {
-    plants = [
-      { gx: 3.5, gy: 4.5, type: CROPS[0], growth: 1, moisture: 0.85 },
-      { gx: 7.5, gy: 3.5, type: CROPS[1], growth: 0.65, moisture: 0.75 },
-      { gx: 8.5, gy: 6.5, type: CROPS[2], growth: 0.4, moisture: 0.7 },
-      { gx: 4.5, gy: 8.5, type: CROPS[1], growth: 1, moisture: 0.8 },
-      { gx: 9.5, gy: 9.5, type: CROPS[0], growth: 0.3, moisture: 0.65 }
-    ];
-    pests = [];
-    droplets = [];
-    particles = [];
-    player.gx = 5.5;
-    player.gy = 5.5;
-    player.dirX = 0;
-    player.dirY = 1;
-  }
+      function goToPause() {
+        window.location.href = 'pause.html';
+      }
 
-  function spawnPest() {
-    const edge = Math.floor(Math.random() * 4);
-    let gx = 6, gy = 6;
-    if (edge === 0) { gx = 0.2; gy = 1 + Math.random() * (GRID_SIZE - 2); }
-    else if (edge === 1) { gx = GRID_SIZE - 0.2; gy = 1 + Math.random() * (GRID_SIZE - 2); }
-    else if (edge === 2) { gx = 1 + Math.random() * (GRID_SIZE - 2); gy = 0.2; }
-    else { gx = 1 + Math.random() * (GRID_SIZE - 2); gy = GRID_SIZE - 0.2; }
-
-    pests.push({
-      gx,
-      gy,
-      speed: 1.35 + Math.random() * 0.45,
-      nibTimer: 0
-    });
-  }
-
-  function spawnParticlesAtGrid(gx, gy, color, count = 10) {
-    const pos = isoToScreen(gx, gy, 10);
-    for (let i = 0; i < count; i++) {
-      const a = Math.random() * Math.PI * 2;
-      const spd = 25 + Math.random() * 100;
-      particles.push({
-        x: pos.x,
-        y: pos.y,
-        vx: Math.cos(a) * spd,
-        vy: Math.sin(a) * spd,
-        life: 0.35 + Math.random() * 0.25,
-        maxLife: 0.6,
-        size: 3 + Math.random() * 3,
-        color
+      window.addEventListener('resize', resize);
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') {
+          e.preventDefault();
+          goToPause();
+          return;
+        }
+        keys[e.key.toLowerCase()] = true;
+        keys[e.code] = true;
       });
-    }
-  }
 
-  function updateHud() {
-    hudScore.textContent = score;
-    hudBest.textContent = bestScore;
-    hudWater.textContent = `${Math.max(0, Math.round(water))}%`;
-  }
-
-  function startGame() {
-    ensureAudio();
-    score = 0;
-    harvestedCount = 0;
-    water = 100;
-    initWorld();
-    spawnPest();
-    updateHud();
-
-    state = 'playing';
-    startOverlay.classList.add('hidden');
-    pauseOverlay.classList.add('hidden');
-    gameoverOverlay.classList.add('hidden');
-    playTone(440, 0.12, 'triangle', 0.05, 660);
-  }
-
-  function togglePause() {
-    if (state === 'playing') {
-      state = 'paused';
-      pauseOverlay.classList.remove('hidden');
-      btnPause.textContent = '▶ Reprendre';
-    } else if (state === 'paused') {
-      state = 'playing';
-      lastFrameTime = performance.now();
-      pauseOverlay.classList.add('hidden');
-      btnPause.textContent = '❚❚ Pause';
-    }
-  }
-
-  function triggerGameOver() {
-    state = 'gameover';
-    finalScoreEl.textContent = score;
-    finalBestEl.textContent = bestScore;
-    finalHarvestedEl.textContent = harvestedCount;
-    updateHud();
-    gameoverOverlay.classList.remove('hidden');
-    playTone(230, 0.28, 'sawtooth', 0.06, 110);
-  }
-
-  function findNearbyPlant(maxDist = 1.05) {
-    let best = null;
-    let bestD = maxDist;
-    for (const pl of plants) {
-      const d = Math.hypot(player.gx - pl.gx, player.gy - pl.gy);
-      if (d < bestD) {
-        bestD = d;
-        best = pl;
-      }
-    }
-    return best;
-  }
-
-  function actionSeedOrHarvest() {
-    const near = findNearbyPlant(1.05);
-    if (near) {
-      if (near.growth >= 1) {
-        score += near.type.points;
-        harvestedCount += 1;
-        if (score > bestScore) {
-          bestScore = score;
-          localStorage.setItem(STORAGE_KEY, String(bestScore));
-        }
-        updateHud();
-        spawnParticlesAtGrid(near.gx, near.gy, near.type.color, 13);
-        plants.splice(plants.indexOf(near), 1);
-        playTone(587, 0.12, 'triangle', 0.06, 880);
-      }
-      return;
-    }
-
-    if (plants.length >= 24) return;
-    const spotGx = Math.max(0.6, Math.min(GRID_SIZE - 0.6, player.gx + player.dirX * 0.55));
-    const spotGy = Math.max(0.6, Math.min(GRID_SIZE - 0.6, player.gy + player.dirY * 0.55));
-    if (!isWalkable(spotGx, spotGy)) return;
-
-    const type = CROPS[harvestedCount % CROPS.length];
-    plants.push({
-      gx: spotGx,
-      gy: spotGy,
-      type,
-      growth: 0.08,
-      moisture: 0.7
-    });
-    spawnParticlesAtGrid(spotGx, spotGy, '#86efac', 8);
-    playTone(392, 0.09, 'sine', 0.05, 523);
-  }
-
-  function actionWaterOrRepel() {
-    for (let i = pests.length - 1; i >= 0; i--) {
-      if (Math.hypot(player.gx - pests[i].gx, player.gy - pests[i].gy) < 1.35) {
-        spawnParticlesAtGrid(pests[i].gx, pests[i].gy, '#fde047', 10);
-        pests.splice(i, 1);
-        score += 15;
-        if (score > bestScore) {
-          bestScore = score;
-          localStorage.setItem(STORAGE_KEY, String(bestScore));
-        }
-        updateHud();
-        playTone(520, 0.08, 'square', 0.04, 700);
-        return;
-      }
-    }
-
-    if (water <= 1) return;
-    water = Math.max(0, water - 5);
-    updateHud();
-
-    const targetGx = player.gx + player.dirX * 0.6;
-    const targetGy = player.gy + player.dirY * 0.6;
-
-    for (const pl of plants) {
-      if (Math.hypot(pl.gx - targetGx, pl.gy - targetGy) < 1.25) {
-        pl.moisture = 1;
-        if (pl.growth < 1) pl.growth = Math.min(1, pl.growth + 0.2);
-      }
-    }
-
-    const basePos = isoToScreen(targetGx, targetGy, 14);
-    for (let i = 0; i < 8; i++) {
-      droplets.push({
-        x: basePos.x + (Math.random() - 0.5) * 32,
-        y: basePos.y + (Math.random() - 0.5) * 14,
-        vy: 85 + Math.random() * 55,
-        life: 0.35
+      window.addEventListener('keyup', (e) => {
+        keys[e.key.toLowerCase()] = false;
+        keys[e.code] = false;
       });
-    }
-    playTone(680, 0.08, 'sine', 0.04, 480);
-  }
 
-  const keys = {};
-  window.addEventListener('keydown', (e) => {
-    const code = e.code;
-    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(code)) {
-      e.preventDefault();
-    }
-    const justPressed = !keys[code];
-    keys[code] = true;
+      function update(dt) {
+        let dx = 0;
+        let dy = 0;
 
-    if (code === 'KeyP' || code === 'Escape') {
-      if (state === 'playing' || state === 'paused') togglePause();
-    } else if (code === 'KeyR') {
-      if (state === 'playing' || state === 'paused' || state === 'gameover') startGame();
-    } else if (justPressed && code === 'Space') {
-      if (state === 'playing') actionSeedOrHarvest();
-      else if (state === 'menu') startGame();
-    } else if (justPressed && code === 'KeyE') {
-      if (state === 'playing') actionWaterOrRepel();
-    }
-  });
+        if (keys['arrowleft'] || keys['a'] || keys['q'] || keys['KeyA'] || keys['KeyQ']) dx -= 1;
+        if (keys['arrowright'] || keys['d'] || keys['KeyD']) dx += 1;
+        if (keys['arrowup'] || keys['w'] || keys['z'] || keys['KeyW'] || keys['KeyZ']) dy -= 1;
+        if (keys['arrowdown'] || keys['s'] || keys['KeyS']) dy += 1;
 
-  window.addEventListener('keyup', (e) => {
-    keys[e.code] = false;
-  });
-
-  function bindTouch(id, fn) {
-    const el = document.getElementById(id);
-    if (!el) return;
-    el.addEventListener('touchstart', (e) => { e.preventDefault(); fn(true); }, { passive: false });
-    el.addEventListener('touchend', (e) => { e.preventDefault(); fn(false); }, { passive: false });
-  }
-  bindTouch('touch-left', (v) => { keys['ArrowLeft'] = v; });
-  bindTouch('touch-right', (v) => { keys['ArrowRight'] = v; });
-  bindTouch('touch-up', (v) => { keys['ArrowUp'] = v; });
-  bindTouch('touch-down', (v) => { keys['ArrowDown'] = v; });
-  bindTouch('touch-action', (v) => { if (v && state === 'playing') actionSeedOrHarvest(); });
-  bindTouch('touch-water', (v) => { if (v && state === 'playing') actionWaterOrRepel(); });
-
-  function update(dt) {
-    worldTime += dt;
-
-    if (state === 'black_screen') {
-      introTimer += dt;
-      if (introTimer >= INTRO_DURATION) {
-        introTimer = INTRO_DURATION;
-        state = 'menu';
-        startOverlay.classList.remove('hidden');
-      }
-    }
-
-    for (let i = droplets.length - 1; i >= 0; i--) {
-      droplets[i].y += droplets[i].vy * dt;
-      droplets[i].life -= dt;
-      if (droplets[i].life <= 0) droplets.splice(i, 1);
-    }
-
-    for (let i = particles.length - 1; i >= 0; i--) {
-      const pt = particles[i];
-      pt.x += pt.vx * dt;
-      pt.y += pt.vy * dt;
-      pt.life -= dt;
-      if (pt.life <= 0) particles.splice(i, 1);
-    }
-
-    if (state !== 'playing') return;
-
-    // Direction écran -> vecteur grille isométrique
-    let sx = 0;
-    let sy = 0;
-    if (keys['ArrowLeft'] || keys['KeyA']) sx -= 1;
-    if (keys['ArrowRight'] || keys['KeyD']) sx += 1;
-    if (keys['ArrowUp'] || keys['KeyW']) sy -= 1;
-    if (keys['ArrowDown'] || keys['KeyS']) sy += 1;
-
-    let dgx = 0;
-    let dgy = 0;
-    if (sx !== 0 || sy !== 0) {
-      const len = Math.hypot(sx, sy);
-      sx /= len;
-      sy /= len;
-      // Conversion écran vers axes isométriques
-      dgx = sx + sy;
-      dgy = sy - sx;
-      const gLen = Math.hypot(dgx, dgy) || 1;
-      dgx /= gLen;
-      dgy /= gLen;
-
-      player.dirX = dgx;
-      player.dirY = dgy;
-      player.stepPhase += dt * 11;
-    } else {
-      player.stepPhase = 0;
-    }
-
-    const nextGx = player.gx + dgx * player.speed * dt;
-    const nextGy = player.gy + dgy * player.speed * dt;
-    if (isWalkable(nextGx, player.gy)) player.gx = nextGx;
-    if (isWalkable(player.gx, nextGy)) player.gy = nextGy;
-
-    if (nearWater(player.gx, player.gy) && water < 100) {
-      water = Math.min(100, water + 32 * dt);
-      updateHud();
-    }
-
-    for (const pl of plants) {
-      pl.moisture = Math.max(0, pl.moisture - 0.02 * dt);
-      const mult = pl.moisture > 0.35 ? 1.2 : 0.7;
-      if (pl.growth < 1) {
-        pl.growth = Math.min(1, pl.growth + (dt / pl.type.growTime) * mult);
-      }
-    }
-
-    if (pests.length < 4 && Math.random() < dt * 0.28) {
-      spawnPest();
-    }
-
-    for (let i = pests.length - 1; i >= 0; i--) {
-      const pest = pests[i];
-      let targetGx = player.gx;
-      let targetGy = player.gy;
-      if (plants.length > 0) {
-        let closest = plants[0];
-        let bestD = Math.hypot(pest.gx - closest.gx, pest.gy - closest.gy);
-        for (const pl of plants) {
-          const d = Math.hypot(pest.gx - pl.gx, pest.gy - pl.gy);
-          if (d < bestD) { bestD = d; closest = pl; }
+        if (dx !== 0 && dy !== 0) {
+          const inv = 1 / Math.SQRT2;
+          dx *= inv;
+          dy *= inv;
         }
-        targetGx = closest.gx;
-        targetGy = closest.gy;
-        if (bestD < 0.45) {
-          pest.nibTimer += dt;
-          if (pest.nibTimer >= 2.2) {
-            pest.nibTimer = 0;
-            closest.growth = Math.max(0.15, closest.growth - 0.3);
-            spawnParticlesAtGrid(closest.gx, closest.gy, '#f87171', 6);
+
+        player.x += dx * player.speed * dt;
+        player.y += dy * player.speed * dt;
+
+        const mapW = MAP_COLS * TILE_SIZE;
+        const mapH = MAP_ROWS * TILE_SIZE;
+        player.x = Math.max(player.radius, Math.min(mapW - player.radius, player.x));
+        player.y = Math.max(player.radius, Math.min(mapH - player.radius, player.y));
+      }
+
+      function drawMap(offsetX, offsetY) {
+        const mapW = MAP_COLS * TILE_SIZE;
+        const mapH = MAP_ROWS * TILE_SIZE;
+
+        ctx.fillStyle = '#070d0a';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        for (let r = 0; r < MAP_ROWS; r++) {
+          for (let c = 0; c < MAP_COLS; c++) {
+            const x = offsetX + c * TILE_SIZE;
+            const y = offsetY + r * TILE_SIZE;
+            ctx.fillStyle = (r + c) % 2 === 0 ? '#101d15' : '#0d1812';
+            ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+            ctx.strokeStyle = 'rgba(74, 222, 128, 0.08)';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(x, y, TILE_SIZE, TILE_SIZE);
           }
-          continue;
         }
+
+        ctx.strokeStyle = 'rgba(74, 222, 128, 0.45)';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(offsetX, offsetY, mapW, mapH);
       }
 
-      const dx = targetGx - pest.gx;
-      const dy = targetGy - pest.gy;
-      const dist = Math.hypot(dx, dy) || 1;
-      pest.gx += (dx / dist) * pest.speed * dt;
-      pest.gy += (dy / dist) * pest.speed * dt;
-    }
+      function drawPlayer(offsetX, offsetY) {
+        const sx = offsetX + player.x;
+        const sy = offsetY + player.y;
 
-    water = Math.max(0, water - 0.65 * dt);
-    updateHud();
-    if (water <= 0) triggerGameOver();
-  }
-
-  function drawIsoDiamond(gx, gy, topColor, sideColor = null, height = 0) {
-    const pTop = isoToScreen(gx, gy, height);
-    const pRight = isoToScreen(gx + 1, gy, height);
-    const pBottom = isoToScreen(gx + 1, gy + 1, height);
-    const pLeft = isoToScreen(gx, gy + 1, height);
-
-    if (height > 0 && sideColor) {
-      // Face gauche surélevée
-      ctx.fillStyle = sideColor;
-      ctx.beginPath();
-      ctx.moveTo(pLeft.x, pLeft.y);
-      ctx.lineTo(pBottom.x, pBottom.y);
-      ctx.lineTo(pBottom.x, pBottom.y + height);
-      ctx.lineTo(pLeft.x, pLeft.y + height);
-      ctx.closePath();
-      ctx.fill();
-
-      // Face droite surélevée
-      ctx.fillStyle = '#0f2613';
-      ctx.beginPath();
-      ctx.moveTo(pBottom.x, pBottom.y);
-      ctx.lineTo(pRight.x, pRight.y);
-      ctx.lineTo(pRight.x, pRight.y + height);
-      ctx.lineTo(pBottom.x, pBottom.y + height);
-      ctx.closePath();
-      ctx.fill();
-    }
-
-    ctx.fillStyle = topColor;
-    ctx.beginPath();
-    ctx.moveTo(pTop.x, pTop.y);
-    ctx.lineTo(pRight.x, pRight.y);
-    ctx.lineTo(pBottom.x, pBottom.y);
-    ctx.lineTo(pLeft.x, pLeft.y);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.strokeStyle = 'rgba(0, 0, 0, 0.14)';
-    ctx.lineWidth = 1;
-    ctx.stroke();
-  }
-
-  function drawIsoBush(gx, gy) {
-    const pos = isoToScreen(gx + 0.5, gy + 0.5, 0);
-    ctx.save();
-    ctx.translate(pos.x, pos.y);
-
-    // Ombre isométrique
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
-    ctx.beginPath();
-    ctx.ellipse(0, 2, 18, 9, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Buisson volumétrique
-    ctx.fillStyle = '#14532d';
-    ctx.beginPath();
-    ctx.arc(0, -10, 15, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = '#16a34a';
-    ctx.beginPath();
-    ctx.arc(-4, -13, 10, 0, Math.PI * 2);
-    ctx.arc(5, -11, 9, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.restore();
-  }
-
-  function drawIsoPlant(pl, highlight) {
-    const pos = isoToScreen(pl.gx, pl.gy, 0);
-    const scale = 0.4 + pl.growth * 0.6;
-    ctx.save();
-    ctx.translate(pos.x, pos.y);
-
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
-    ctx.beginPath();
-    ctx.ellipse(0, 2, 13 * scale, 6.5 * scale, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    if (highlight) {
-      ctx.strokeStyle = '#fef08a';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.ellipse(0, 0, 19, 10, 0, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-
-    ctx.fillStyle = pl.type.leaf;
-    ctx.beginPath();
-    ctx.ellipse(-8 * scale, -8 * scale, 8 * scale, 4.5 * scale, -0.4, 0, Math.PI * 2);
-    ctx.ellipse(8 * scale, -8 * scale, 8 * scale, 4.5 * scale, 0.4, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = pl.type.color;
-    ctx.beginPath();
-    ctx.arc(0, -6 * scale, 9.5 * scale, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.restore();
-  }
-
-  function drawIsoPest(pest) {
-    const pos = isoToScreen(pest.gx, pest.gy, 0);
-    ctx.save();
-    ctx.translate(pos.x, pos.y);
-
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
-    ctx.beginPath();
-    ctx.ellipse(0, 2, 12, 6, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = '#991b1b';
-    ctx.beginPath();
-    ctx.arc(0, -8, 12, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = '#fca5a5';
-    ctx.beginPath();
-    ctx.arc(-3.5, -10, 2.5, 0, Math.PI * 2);
-    ctx.arc(3.5, -10, 2.5, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.restore();
-  }
-
-  function drawIsoPlayer() {
-    if (state === 'black_screen' || state === 'menu' || state === 'gameover') return;
-    const pos = isoToScreen(player.gx, player.gy, 0);
-    const bob = Math.sin(player.stepPhase) * 2.5;
-
-    ctx.save();
-    ctx.translate(pos.x, pos.y - bob);
-
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
-    ctx.beginPath();
-    ctx.ellipse(0, 2 + bob, 13, 6.5, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Tunique
-    ctx.fillStyle = '#16a34a';
-    ctx.beginPath();
-    ctx.arc(0, -10, 12, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Tête
-    ctx.fillStyle = '#fed7aa';
-    ctx.beginPath();
-    ctx.arc(0, -22, 10, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Capuche
-    ctx.fillStyle = '#15803d';
-    ctx.beginPath();
-    ctx.arc(0, -25, 11, Math.PI, 0);
-    ctx.fill();
-
-    ctx.restore();
-  }
-
-  function drawIsoWorld() {
-    ctx.fillStyle = '#09110c';
-    ctx.fillRect(0, 0, W, H);
-
-    // Socle isométrique de la parcelle
-    const pN = isoToScreen(0, 0, 0);
-    const pE = isoToScreen(GRID_SIZE, 0, 0);
-    const pS = isoToScreen(GRID_SIZE, GRID_SIZE, 0);
-    const pW = isoToScreen(0, GRID_SIZE, 0);
-    const slabH = 18;
-
-    ctx.fillStyle = '#261b12';
-    ctx.beginPath();
-    ctx.moveTo(pW.x, pW.y);
-    ctx.lineTo(pS.x, pS.y);
-    ctx.lineTo(pS.x, pS.y + slabH);
-    ctx.lineTo(pW.x, pW.y + slabH);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.fillStyle = '#38271a';
-    ctx.beginPath();
-    ctx.moveTo(pS.x, pS.y);
-    ctx.lineTo(pE.x, pE.y);
-    ctx.lineTo(pE.x, pE.y + slabH);
-    ctx.lineTo(pS.x, pS.y + slabH);
-    ctx.closePath();
-    ctx.fill();
-
-    // Tuiles : herbe, chemins droits isométriques et bassin d'eau
-    for (let y = 0; y < GRID_SIZE; y++) {
-      for (let x = 0; x < GRID_SIZE; x++) {
-        const cell = baseMap[y][x];
-        if (cell === 1) {
-          // Chemin droit isométrique
-          drawIsoDiamond(x, y, '#b88b5a');
-        } else if (cell === 2) {
-          const wave = Math.sin(worldTime * 3 + x + y) * 6;
-          drawIsoDiamond(x, y, wave > 0 ? '#0ea5e9' : '#0284c7');
-        } else {
-          const shade = (x + y) % 2 === 0 ? '#245c29' : '#29662e';
-          drawIsoDiamond(x, y, shade);
-        }
+        ctx.beginPath();
+        ctx.arc(sx, sy, player.radius, 0, Math.PI * 2);
+        ctx.fillStyle = '#4ade80';
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#dcfce7';
+        ctx.stroke();
       }
-    }
 
-    // Tri par profondeur isométrique (gx + gy) pour plantes, nuisibles, buissons et joueur
-    const nearPlant = state === 'playing' ? findNearbyPlant(1.05) : null;
-    const renderables = [];
+      function render() {
+        const mapW = MAP_COLS * TILE_SIZE;
+        const mapH = MAP_ROWS * TILE_SIZE;
+        const offsetX = Math.floor((canvas.width - mapW) / 2);
+        const offsetY = Math.floor((canvas.height - mapH) / 2);
 
-    for (let y = 0; y < GRID_SIZE; y++) {
-      for (let x = 0; x < GRID_SIZE; x++) {
-        if (baseMap[y][x] === 3) {
-          renderables.push({
-            depth: x + y + 1,
-            draw: () => drawIsoBush(x, y)
-          });
-        }
+        drawMap(offsetX, offsetY);
+        drawPlayer(offsetX, offsetY);
       }
-    }
 
-    for (const pl of plants) {
-      renderables.push({
-        depth: pl.gx + pl.gy,
-        draw: () => drawIsoPlant(pl, nearPlant === pl)
-      });
-    }
+      let lastTime = performance.now();
+      function loop(now) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+        update(dt);
+        render();
+        requestAnimationFrame(loop);
+      }
 
-    for (const pest of pests) {
-      renderables.push({
-        depth: pest.gx + pest.gy,
-        draw: () => drawIsoPest(pest)
-      });
-    }
-
-    if (state !== 'black_screen' && state !== 'menu' && state !== 'gameover') {
-      renderables.push({
-        depth: player.gx + player.gy,
-        draw: drawIsoPlayer
-      });
-    }
-
-    renderables.sort((a, b) => a.depth - b.depth);
-    for (const item of renderables) item.draw();
-  }
-
-  function drawEffects() {
-    ctx.fillStyle = '#38bdf8';
-    for (const d of droplets) {
-      ctx.beginPath();
-      ctx.arc(d.x, d.y, 3.5, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    for (const pt of particles) {
-      ctx.save();
-      ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
-      ctx.fillStyle = pt.color;
-      ctx.beginPath();
-      ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    }
-  }
-
-  // Écran noir d'ouverture qui disparaît tranquillement
-  function drawBlackScreenIntro() {
-    if (state !== 'black_screen') return;
-    const p = Math.min(1, introTimer / INTRO_DURATION);
-    const alpha = Math.max(0, 1 - p);
-    ctx.save();
-    ctx.fillStyle = `rgba(0, 0, 0, ${alpha})`;
-    ctx.fillRect(0, 0, W, H);
-    ctx.restore();
-  }
-
-  function render() {
-    ctx.save();
-    drawIsoWorld();
-    drawEffects();
-    drawBlackScreenIntro();
-    ctx.restore();
-  }
-
-  function loop(now) {
-    const rawDt = (now - lastFrameTime) / 1000;
-    lastFrameTime = now;
-    const dt = Math.min(0.05, Math.max(0, rawDt));
-
-    update(dt);
-    render();
-    requestAnimationFrame(loop);
-  }
-
-  initWorld();
-  updateHud();
-  requestAnimationFrame(loop);
-})();
-</script>
+      resize();
+      requestAnimationFrame(loop);
+    })();
+  </script>
 </body>
 </html>

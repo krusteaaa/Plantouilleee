@@ -3,246 +3,293 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Cactuland — Arbre des talents</title>
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<title>Cactuland — Arbre Botanique & Synergies</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --sable: #F4E4C1;
-    --sable-fonce: #E8C48A;
-    --terre: #C97B4A;
-    --terre-fonce: #A85D3A;
-    --cactus: #4A7C4E;
-    --cactus-clair: #7FAE72;
-    --cactus-fonce: #2E4A32;
-    --nuit: #2C1810;
-    --soleil: #F5B841;
-    --or: #E0A020;
+    --parchemin: #F7EFE0;
+    --parchemin-2: #EBD9B7;
+    --encre: #241711;
+    --encre-douce: #5A4133;
+    --or: #D99B26;
+    --or-clair: #F7CA63;
+    --foret: #26462E;
+    --sauge: #558559;
+    --terracotta: #B85D38;
+    --verre: rgba(252, 246, 234, 0.92);
+    --bord: rgba(36, 23, 17, 0.22);
   }
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
   body {
-    font-family: 'Trebuchet MS', sans-serif;
-    background: var(--sable);
-    color: var(--nuit);
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--parchemin);
+    color: var(--encre);
     min-height: 100vh;
     overflow: hidden;
     user-select: none;
   }
 
-  header {
+  .top-bar {
     position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    padding: 16px 20px;
-    text-align: center;
-    z-index: 10;
-    pointer-events: none;
+    top: 14px;
+    left: 20px;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: var(--verre);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--bord);
+    border-radius: 12px;
+    padding: 8px 14px;
+    box-shadow: 0 8px 24px rgba(36, 23, 17, 0.08);
+    pointer-events: auto;
   }
 
-  header h1 {
-    font-family: 'Press Start 2P', monospace;
-    font-size: 18px;
-    color: var(--cactus-fonce);
-    text-shadow: 2px 2px 0 var(--sable-fonce);
-    margin-bottom: 5px;
-  }
-
-  header p {
+  .top-bar .help {
     font-size: 12px;
-    color: var(--terre-fonce);
+    color: var(--encre-douce);
+    font-weight: 500;
+  }
+
+  .filter-pills {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .pill {
+    border: 1px solid var(--bord);
+    background: #FFFDF8;
+    color: var(--encre);
+    font-size: 11px;
     font-weight: 600;
+    padding: 4px 9px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .pill:hover { background: var(--parchemin-2); }
+  .pill.active {
+    background: var(--foret);
+    color: #FFFDF8;
+    border-color: var(--foret);
   }
 
   .controls {
     position: absolute;
-    top: 16px;
+    top: 14px;
     right: 20px;
     z-index: 20;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 8px;
     align-items: flex-end;
   }
 
   .points-box {
     display: flex;
     align-items: center;
-    gap: 9px;
-    font-family: 'Press Start 2P', monospace;
-    font-size: 10px;
-    color: var(--nuit);
-    background: linear-gradient(180deg, #FFE28A 0%, var(--soleil) 100%);
-    padding: 9px 13px;
-    border: 3px solid var(--nuit);
-    border-radius: 5px;
-    box-shadow: 0 4px 0 var(--nuit), inset 0 2px 0 rgba(255,255,255,0.6);
+    gap: 10px;
+    font-family: 'Fraunces', Georgia, serif;
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--encre);
+    background: linear-gradient(135deg, #FFE69C 0%, var(--or-clair) 55%, var(--or) 100%);
+    padding: 9px 15px;
+    border: 1.5px solid var(--encre);
+    border-radius: 12px;
+    box-shadow: 0 6px 18px rgba(36, 23, 17, 0.14);
   }
-
-  .points-box .ico { width: 16px; height: 16px; flex-shrink: 0; }
 
   .controls button {
     display: flex;
     align-items: center;
-    gap: 8px;
-    font-family: 'Press Start 2P', monospace;
-    font-size: 9px;
-    padding: 10px 14px;
-    background: linear-gradient(180deg, #629B66 0%, var(--cactus) 100%);
-    color: var(--sable);
-    border: 3px solid var(--nuit);
-    border-radius: 5px;
+    gap: 7px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 600;
+    font-size: 12px;
+    padding: 8px 13px;
+    background: var(--verre);
+    color: var(--encre);
+    border: 1px solid var(--bord);
+    border-radius: 10px;
     cursor: pointer;
-    box-shadow: 0 4px 0 var(--nuit), inset 0 2px 0 rgba(255,255,255,0.25);
-    transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.15s ease;
+    box-shadow: 0 4px 12px rgba(36, 23, 17, 0.08);
+    transition: transform 0.1s ease, background 0.15s ease;
   }
 
-  .controls button:hover {
-    background: linear-gradient(180deg, var(--cactus-clair) 0%, #588F5C 100%);
-  }
-
-  .controls button:active {
-    transform: translateY(3px);
-    box-shadow: 0 1px 0 var(--nuit);
-  }
-
-  .controls button .ico { width: 14px; height: 14px; }
+  .controls button:hover { background: #FFFDF8; transform: translateY(-1px); }
+  .controls button:active { transform: translateY(1px); }
 
   .hud-left {
     position: absolute;
-    bottom: 16px;
+    bottom: 18px;
     left: 20px;
     z-index: 20;
-    background: rgba(244, 228, 193, 0.96);
-    border: 3px solid var(--nuit);
-    border-radius: 5px;
-    padding: 10px 12px;
-    box-shadow: 4px 4px 0 rgba(44, 24, 16, 0.25);
-    width: 270px;
-    max-height: calc(100vh - 105px);
+    background: var(--verre);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--bord);
+    border-radius: 14px;
+    padding: 13px 14px;
+    box-shadow: 0 10px 28px rgba(36, 23, 17, 0.12);
+    width: 292px;
+    max-height: calc(100vh - 96px);
     overflow-y: auto;
-    font-size: 11px;
-    line-height: 1.4;
+    font-size: 12px;
+    line-height: 1.45;
   }
 
   .hud-left .title {
-    font-family: 'Press Start 2P', monospace;
-    font-size: 8px;
-    color: var(--cactus-fonce);
-    margin-bottom: 6px;
-    margin-top: 8px;
+    font-family: 'Fraunces', Georgia, serif;
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--foret);
+    margin-bottom: 7px;
+    margin-top: 11px;
   }
 
   .hud-left .title:first-child { margin-top: 0; }
 
-  .hud-left .bonus-line {
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px 10px;
+    margin-top: 4px;
+  }
+
+  .bonus-line {
     display: flex;
     justify-content: space-between;
-    gap: 10px;
-    padding: 2px 0;
-    border-bottom: 1px dashed rgba(44, 24, 16, 0.18);
+    align-items: center;
+    padding: 3px 6px;
+    border-radius: 6px;
+    background: rgba(235, 217, 183, 0.45);
+    font-size: 11px;
   }
 
-  .hud-left .bonus-line:last-child { border-bottom: none; }
-  .hud-left .bonus-line strong { color: var(--terre-fonce); }
+  .bonus-line strong { color: var(--terracotta); font-weight: 700; }
 
-  .bar-block { margin-bottom: 6px; }
-  .bar-label { display: flex; justify-content: space-between; font-size: 10px; margin-bottom: 2px; }
+  .bar-block { margin-bottom: 7px; }
+  .bar-label { display: flex; justify-content: space-between; font-size: 11px; font-weight: 600; margin-bottom: 3px; }
   .bar-track {
     height: 8px;
-    background: var(--sable-fonce);
-    border: 2px solid var(--nuit);
-    border-radius: 3px;
+    background: rgba(36, 23, 17, 0.1);
+    border-radius: 999px;
     overflow: hidden;
   }
-  .bar-fill { height: 100%; transition: width 0.25s ease; }
-  .bar-fill.water { background: #5B9BD5; }
-  .bar-fill.growth { background: var(--cactus-clair); }
+  .bar-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+  .bar-fill.water { background: linear-gradient(90deg, #3A86C8, #69B5E8); }
+  .bar-fill.growth { background: linear-gradient(90deg, var(--foret), var(--sauge)); }
 
   .cycle-btn {
     width: 100%;
     margin-top: 4px;
-    margin-bottom: 6px;
-    padding: 6px 8px;
-    font-family: 'Press Start 2P', monospace;
-    font-size: 8px;
-    background: var(--soleil);
-    color: var(--nuit);
-    border: 2px solid var(--nuit);
-    border-radius: 4px;
+    margin-bottom: 8px;
+    padding: 7px 10px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 700;
+    font-size: 11px;
+    background: linear-gradient(135deg, #FFE394, var(--or));
+    color: var(--encre);
+    border: 1px solid rgba(36, 23, 17, 0.35);
+    border-radius: 8px;
     cursor: pointer;
-    box-shadow: 0 2px 0 var(--nuit);
+    box-shadow: 0 3px 8px rgba(217, 155, 38, 0.25);
   }
 
-  .cycle-btn:active { transform: translateY(1px); box-shadow: 0 1px 0 var(--nuit); }
+  .cycle-btn:hover { filter: brightness(1.03); }
 
   .gesture-btn {
     width: 100%;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 6px 8px;
-    margin-bottom: 5px;
-    background: var(--cactus);
-    color: var(--sable);
-    border: 2px solid var(--nuit);
-    border-radius: 4px;
+    padding: 7px 10px;
+    margin-bottom: 6px;
+    background: linear-gradient(135deg, var(--foret), var(--sauge));
+    color: #FFFDF8;
+    border: none;
+    border-radius: 8px;
     font-size: 11px;
-    font-weight: 700;
+    font-weight: 600;
     cursor: pointer;
+    box-shadow: 0 3px 8px rgba(38, 70, 46, 0.2);
   }
 
   .gesture-btn strong {
-    font-family: 'Press Start 2P', monospace;
-    font-size: 7px;
-    color: var(--soleil);
+    font-size: 10px;
+    background: rgba(255, 248, 220, 0.2);
+    padding: 2px 6px;
+    border-radius: 999px;
+    color: #FFE69C;
   }
 
   .gesture-btn.cooling {
-    background: var(--sable-fonce);
-    color: var(--terre-fonce);
-    opacity: 0.7;
+    background: var(--parchemin-2);
+    color: var(--encre-douce);
+    box-shadow: none;
     cursor: not-allowed;
   }
 
-  .knowhow-item {
-    background: rgba(255, 248, 231, 0.75);
-    border-left: 3px solid var(--cactus);
-    padding: 4px 6px;
-    margin-bottom: 5px;
-    font-size: 10px;
+  .synergy-badge {
+    background: rgba(85, 133, 89, 0.14);
+    border: 1px solid rgba(38, 70, 46, 0.25);
+    border-radius: 8px;
+    padding: 6px 8px;
+    margin-bottom: 6px;
+    font-size: 11px;
   }
 
-  .knowhow-item strong { display: block; color: var(--cactus-fonce); }
-  .empty-note { font-size: 10px; color: var(--terre-fonce); font-style: italic; }
+  .synergy-badge strong { color: var(--foret); display: block; margin-bottom: 2px; }
+
+  .knowhow-item {
+    background: rgba(255, 253, 248, 0.8);
+    border-left: 3px solid var(--sauge);
+    border-radius: 0 6px 6px 0;
+    padding: 5px 8px;
+    margin-bottom: 6px;
+    font-size: 11px;
+  }
+
+  .knowhow-item strong { display: block; color: var(--encre); font-weight: 700; }
+  .empty-note { font-size: 11px; color: var(--encre-douce); font-style: italic; }
 
   .zoom-bar {
     position: absolute;
-    bottom: 16px;
+    bottom: 18px;
     right: 20px;
     z-index: 20;
     display: flex;
     gap: 6px;
+    background: var(--verre);
+    padding: 5px;
+    border-radius: 12px;
+    border: 1px solid var(--bord);
+    box-shadow: 0 6px 18px rgba(36, 23, 17, 0.1);
   }
 
   .zoom-bar button {
-    font-family: 'Press Start 2P', monospace;
-    font-size: 11px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
     width: 32px;
     height: 32px;
     display: grid;
     place-items: center;
-    background: var(--sable);
-    color: var(--nuit);
-    border: 3px solid var(--nuit);
-    border-radius: 5px;
+    background: #FFFDF8;
+    color: var(--encre);
+    border: 1px solid var(--bord);
+    border-radius: 8px;
     cursor: pointer;
-    box-shadow: 0 3px 0 var(--nuit);
   }
 
-  .zoom-bar button:hover { background: #FFF8E7; }
-  .zoom-bar button:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--nuit); }
+  .zoom-bar button:hover { background: var(--parchemin-2); }
 
   .canvas-wrap {
     width: 100vw;
@@ -250,8 +297,9 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 68px 10px 10px;
-    background: radial-gradient(circle at center, #FFF8E7 0%, var(--sable) 55%, var(--sable-fonce) 100%);
+    padding: 12px;
+    background:
+      radial-gradient(circle at 50% 50%, rgba(255, 250, 236, 0.95) 0%, var(--parchemin) 58%, var(--parchemin-2) 100%);
     cursor: grab;
   }
 
@@ -260,146 +308,165 @@
   svg#tree {
     width: 100%;
     height: 100%;
+    max-width: 100%;
+    max-height: 100%;
     display: block;
     overflow: visible;
   }
 
-  @keyframes pulseAvailable {
-    0%, 100% { opacity: 0.45; }
-    50% { opacity: 1; }
+  svg#tree text {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 700;
   }
 
-  .node { cursor: pointer; }
+  @keyframes pulseAvailable {
+    0%, 100% { opacity: 0.35; transform: scale(1); }
+    50% { opacity: 0.95; transform: scale(1.04); }
+  }
+
+  .node { cursor: pointer; transition: opacity 0.2s ease; }
   .node.locked { cursor: not-allowed; }
-  .node.available .halo { animation: pulseAvailable 1.6s ease-in-out infinite; }
-  .node:hover .shape { filter: brightness(1.1); }
+  .node.dimmed { opacity: 0.22; }
+  .edge.dimmed { opacity: 0.14; }
+  .node.available .halo {
+    animation: pulseAvailable 1.8s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .node:hover .shape { filter: brightness(1.07); }
 
   .edge { transition: stroke 0.2s ease, stroke-width 0.2s ease, opacity 0.2s ease; }
 
   #tooltip {
     position: fixed;
     display: none;
-    background: var(--cactus-fonce);
-    color: var(--sable);
-    padding: 11px 14px;
-    border: 3px solid var(--nuit);
-    border-radius: 5px;
+    background: #1E3524;
+    color: #F7EFE0;
+    padding: 12px 15px;
+    border: 1px solid rgba(247, 202, 99, 0.45);
+    border-radius: 12px;
     font-size: 12px;
-    max-width: 285px;
+    max-width: 310px;
     pointer-events: none;
     z-index: 100;
-    line-height: 1.45;
-    box-shadow: 4px 4px 0 rgba(44, 24, 16, 0.35);
+    line-height: 1.5;
+    box-shadow: 0 12px 28px rgba(20, 12, 8, 0.28);
   }
 
   #tooltip .kind {
-    font-family: 'Press Start 2P', monospace;
-    font-size: 7px;
-    color: #B7E0AE;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #A6D8A8;
     text-transform: uppercase;
-    margin-bottom: 5px;
+    margin-bottom: 4px;
   }
 
   #tooltip strong {
-    font-family: 'Press Start 2P', monospace;
-    font-size: 10px;
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 15px;
     display: block;
     margin-bottom: 6px;
-    color: var(--soleil);
-    line-height: 1.35;
+    color: #FFE082;
+    line-height: 1.3;
   }
 
   #tooltip .tt-savoir {
-    color: #DDF2D8;
+    color: #E2F4E3;
+    font-size: 11.5px;
+    margin-bottom: 7px;
+    padding-bottom: 6px;
+    border-bottom: 1px dashed rgba(247, 239, 224, 0.25);
+  }
+
+  #tooltip .tt-bonus {
+    color: #F7CA63;
     font-size: 11px;
-    margin-bottom: 6px;
-    padding-bottom: 5px;
-    border-bottom: 1px dashed rgba(244, 228, 193, 0.25);
+    font-weight: 600;
+    margin-top: 5px;
   }
 
   #tooltip em {
     display: block;
     margin-top: 6px;
-    color: var(--soleil);
+    color: #C8DEC9;
     font-style: normal;
     font-size: 11px;
   }
 
-  @media (max-width: 750px) { .hud-left { display: none; } }
-
-  @media (max-width: 700px) {
-    header h1 { font-size: 12px; }
-    header p { font-size: 10px; }
-    .controls { top: 10px; right: 10px; gap: 6px; }
-    .points-box { font-size: 8px; padding: 7px 10px; }
-    .controls button { font-size: 8px; padding: 8px 10px; }
+  @media (max-width: 820px) {
+    .hud-left, .top-bar .help { display: none; }
   }
 </style>
 </head>
 <body>
 
-<header>
-  <h1>Arbre des talents</h1>
-  <p>Clic gauche : débloquer · Clic droit : retirer · 50 points · Molette / glisser pour naviguer</p>
-</header>
+<div class="top-bar">
+  <span class="help">Clic gauche : débloquer · Clic droit : retirer · Molette / glisser</span>
+  <div class="filter-pills" id="biome-filters">
+    <button class="pill active" data-biome="all" type="button">Tous</button>
+    <button class="pill" data-biome="desert" type="button">Désert</button>
+    <button class="pill" data-biome="tropical" type="button">Tropicales</button>
+    <button class="pill" data-biome="foret" type="button">Forêt</button>
+    <button class="pill" data-biome="legumes" type="button">Légumes</button>
+    <button class="pill" data-biome="fruitiers" type="button">Fruitiers</button>
+  </div>
+</div>
+
+<div class="controls">
+  <div class="points-box">
+    <span id="points">Points : 0 / 60</span>
+  </div>
+  <button id="reset" type="button">Réinitialiser</button>
+</div>
 
 <aside class="hud-left" id="hud-left">
-  <div class="title">SYNTHÈSE DU JARDIN</div>
+  <div class="title">État de la parcelle</div>
   <div id="garden-bars"></div>
   <button class="cycle-btn" id="step-cycle" type="button">Avancer d'un cycle</button>
   <div id="bonus-summary"></div>
 
-  <div class="title">GESTES ACTIFS</div>
+  <div class="title">Synergies actives</div>
+  <div id="synergies-list"></div>
+
+  <div class="title">Gestes actifs</div>
   <div id="gestures-list"></div>
 
-  <div class="title">SAVOIRS RÉCENTS</div>
+  <div class="title">Savoirs récents</div>
   <div id="knowhow-list"></div>
 </aside>
-
-<div class="controls">
-  <div class="points-box">
-    <svg class="ico" viewBox="0 0 24 24" fill="#FFF3C4" stroke="#2C1810" stroke-width="2.2">
-      <path d="M12 2l2.9 6.2L22 9.2l-5.1 4.9 1.2 6.9L12 17.7 5.9 21l1.2-6.9L2 9.2l7.1-1L12 2z"/>
-    </svg>
-    <span id="points">Points : 0 / 50</span>
-  </div>
-  <button id="reset" type="button">
-    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>
-    </svg>
-    Réinitialiser
-  </button>
-</div>
 
 <div class="zoom-bar">
   <button id="zoom-in" type="button" title="Zoom +">+</button>
   <button id="zoom-out" type="button" title="Zoom −">−</button>
-  <button id="zoom-reset" type="button" title="Recentrer">⌂</button>
+  <button id="zoom-reset" type="button" title="Vue complète">⌂</button>
 </div>
 
 <div class="canvas-wrap" id="wrap">
-  <svg id="tree" viewBox="0 0 1600 1600" xmlns="http://www.w3.org/2000/svg">
+  <svg id="tree" viewBox="60 60 1480 1480" xmlns="http://www.w3.org/2000/svg">
     <defs>
-      <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
-        <feGaussianBlur stdDeviation="4" result="blur"/>
+      <filter id="glow" x="-45%" y="-45%" width="190%" height="190%">
+        <feGaussianBlur stdDeviation="5" result="blur"/>
         <feMerge>
           <feMergeNode in="blur"/>
           <feMergeNode in="SourceGraphic"/>
         </feMerge>
       </filter>
+      <radialGradient id="soilGrad" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#FFFDF7" stop-opacity="0.9"/>
+        <stop offset="65%" stop-color="#F7EFE0" stop-opacity="0.45"/>
+        <stop offset="100%" stop-color="#EBD9B7" stop-opacity="0"/>
+      </radialGradient>
     </defs>
 
     <g id="viewport">
-      <g id="backdrop" pointer-events="none" opacity="0.32">
-        <circle cx="800" cy="800" r="165" fill="none" stroke="#A85D3A" stroke-width="1.5" stroke-dasharray="5 7"/>
-        <circle cx="800" cy="800" r="295" fill="none" stroke="#A85D3A" stroke-width="1.5" stroke-dasharray="8 8"/>
-        <circle cx="800" cy="800" r="435" fill="none" stroke="#A85D3A" stroke-width="1.5" stroke-dasharray="3 9"/>
-        <circle cx="800" cy="800" r="575" fill="none" stroke="#4A7C4E" stroke-width="2" stroke-dasharray="12 10"/>
-        <line x1="800" y1="800" x2="800" y2="120" stroke="#C97B4A" stroke-width="1" stroke-dasharray="4 8"/>
-        <line x1="800" y1="800" x2="1447" y2="590" stroke="#C97B4A" stroke-width="1" stroke-dasharray="4 8"/>
-        <line x1="800" y1="800" x2="1200" y2="1350" stroke="#C97B4A" stroke-width="1" stroke-dasharray="4 8"/>
-        <line x1="800" y1="800" x2="400" y2="1350" stroke="#C97B4A" stroke-width="1" stroke-dasharray="4 8"/>
-        <line x1="800" y1="800" x2="153" y2="590" stroke="#C97B4A" stroke-width="1" stroke-dasharray="4 8"/>
+      <g id="backdrop" pointer-events="none">
+        <circle cx="800" cy="800" r="640" fill="url(#soilGrad)"/>
+        <circle cx="800" cy="800" r="165" fill="none" stroke="#9C5A38" stroke-width="1.4" stroke-dasharray="4 7" opacity="0.45"/>
+        <circle cx="800" cy="800" r="285" fill="none" stroke="#9C5A38" stroke-width="1.4" stroke-dasharray="6 8" opacity="0.38"/>
+        <circle cx="800" cy="800" r="405" fill="none" stroke="#4A7C4E" stroke-width="1.5" stroke-dasharray="5 9" opacity="0.38"/>
+        <circle cx="800" cy="800" r="525" fill="none" stroke="#9C5A38" stroke-width="1.4" stroke-dasharray="3 9" opacity="0.35"/>
+        <circle cx="800" cy="800" r="635" fill="none" stroke="#3B6340" stroke-width="2" stroke-dasharray="10 10" opacity="0.42"/>
       </g>
 
       <g id="edges"></g>
@@ -411,20 +478,13 @@
 <div id="tooltip"></div>
 
 <script>
-window.CACTULAND_DATA = (function() {
-  const MAX_POINTS = 50;
-
-  const ICONS = {
-    seed: '<path d="M12 21V11M12 11C12 6.8 8.8 4 4.5 4c0 4.2 3.2 7 7.5 7zm0 2c0-4.2 3.2-7 7.5-7 0 4.2-3.2 7-7.5 7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
-    desert: '<path d="M12 21V6a2 2 0 1 0-4 0M12 11h3a2 2 0 0 0 2-2V7M12 15H9a2 2 0 0 1-2-2v-2M7 21h10" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>',
-    tropical: '<path d="M12 21v-9m0 0C10 7 6 5 3 7c3 1 5 3 6 5m3 0c2-5 6-7 9-5-3 1-5 3-6 5m-3 0c-1-4 1-8 4-9-1 3-2 6-1 9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
-    foret: '<path d="M12 3l-5 7h3l-4 6h12l-4-6h3l-5-7zM12 16v5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
-    legumes: '<path d="M15 9l-8 8c-1.5 1.5-3 0-2-2l8-8m2 2l3-3m-3 3l-3-3m5-1l2-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 4c0 2-1 3-1 3s1-1 3-1M18 8c-2 0-3-1-3-1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
-    fruitiers: '<path d="M12 8c-3 0-6 2.5-6 6.5 0 3.8 2.5 6.5 6 6.5s6-2.7 6-6.5C18 10.5 15 8 12 8zM12 8V5m0 0c1-2 3-2 4-1-1 1-2.5 1.5-4 1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
-    graft: '<path d="M12 20v-7m0 0l-5-5m5 5l5-5M9 5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
-    bridge: '<path d="M4 16c3-7 13-7 16 0M7 12v4m5-5v5m5-4v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
-    keystone: '<path d="M12 2l9 10-9 10L3 12 12 2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/>'
-  };
+(function() {
+  const MAX_POINTS = 60;
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const CX = 800, CY = 800;
+  // 4 concentric rings per branch (minor -> notable -> advanced -> keystone) = 2x depth & richness
+  const RADII = [285, 405, 525, 635];
+  const BASE_R = 13;
 
   const ROLE_LABELS = {
     center: 'Graine Fondatrice',
@@ -435,49 +495,101 @@ window.CACTULAND_DATA = (function() {
     bridge: 'Passerelle de greffe & synergie'
   };
 
+  const STAT_LABELS = {
+    yield: 'Rendement',
+    growth: 'Croissance',
+    water: 'Eau / Sol',
+    bloom: 'Floraison',
+    beauty: 'Esthétique',
+    def: 'Défense',
+    slots: 'Parcelles'
+  };
+
   const ACTIVE_GESTURES = {
     greffe_express: {
       id: 'greffe_express',
-      name: 'Greffe Express (Pereskiopsis)',
-      cooldown: 6,
-      effectLabel: '+28% croissance & reprise des semis/greffes pendant un cycle',
-      growthBoost: 28,
-      hydrationBoost: 0,
-      yieldBoost: 10,
+      name: 'Greffe Express',
+      cooldown: 5,
+      effectLabel: '+30% croissance & reprise des semis/greffes',
+      growthBoost: 30,
+      hydrationBoost: 5,
+      yieldBoost: 12,
       defenseBoost: 0
     },
     ondee_brume: {
       id: 'ondee_brume',
       name: 'Ondée & Brume',
-      cooldown: 5,
-      effectLabel: '+35% hydratation et +12% croissance sur les parcelles',
-      growthBoost: 12,
+      cooldown: 4,
+      effectLabel: '+35% eau/humidité et +14% croissance',
+      growthBoost: 14,
       hydrationBoost: 35,
       yieldBoost: 0,
-      defenseBoost: 5
+      defenseBoost: 8
     },
     rempart_vegetal: {
       id: 'rempart_vegetal',
       name: 'Rempart Végétal',
-      cooldown: 7,
-      effectLabel: '+40% protection contre nuisibles/gel et +10% rendement',
-      growthBoost: 5,
+      cooldown: 6,
+      effectLabel: '+40% défense et +12% rendement',
+      growthBoost: 6,
       hydrationBoost: 5,
-      yieldBoost: 10,
+      yieldBoost: 12,
       defenseBoost: 40
     },
     recolte_fertile: {
       id: 'recolte_fertile',
       name: 'Récolte Fertile',
-      cooldown: 6,
-      effectLabel: '+30% rendement immédiat sur cultures et vergers',
-      growthBoost: 8,
+      cooldown: 5,
+      effectLabel: '+35% rendement immédiat et +10% croissance',
+      growthBoost: 10,
       hydrationBoost: 5,
-      yieldBoost: 30,
+      yieldBoost: 35,
       defenseBoost: 0
+    },
+    pollinisation_doree: {
+      id: 'pollinisation_doree',
+      name: 'Vague Pollinisatrice',
+      cooldown: 6,
+      effectLabel: '+35% floraison et +20% rendement fruitier/potager',
+      growthBoost: 12,
+      hydrationBoost: 8,
+      yieldBoost: 20,
+      defenseBoost: 10
     }
   };
 
+  const SYNERGY_RULES = [
+    {
+      id: 'syn_graft_mastery',
+      name: 'Chaîne de Greffe Maîtrisée',
+      reqNodes: ['desert_trichocereus_n2', 'tropical_pereskiopsis_n2'],
+      desc: 'Allie vigueur Trichocereus et reprise Pereskiopsis : +18% croissance et +15% rendement.',
+      bonus: { growth: 18, yield: 15 }
+    },
+    {
+      id: 'syn_microclimate',
+      name: 'Microclimat Équilibré',
+      reqNodes: ['tropical_humidite_n2', 'foret_sousbois_n2'],
+      desc: 'Stabilise l’humidité de la canopée et l’humus du sous-bois : +20% eau et +20% esthétique.',
+      bonus: { water: 20, beauty: 20 }
+    },
+    {
+      id: 'syn_living_orchard',
+      name: 'Verger & Sol Vivant',
+      reqNodes: ['legumes_compagnonnage_n2', 'fruitiers_verger_n2'],
+      desc: 'Pollinisation et plantes compagnes unifiées : +22% rendement et +20% floraison.',
+      bonus: { yield: 22, bloom: 20 }
+    },
+    {
+      id: 'syn_arid_fortress',
+      name: 'Bastion Aride & Saisonnier',
+      reqNodes: ['desert_epines_n2', 'foret_saisons_n2'],
+      desc: 'Barrière épineuse et cycles saisonniers : +25% défense et +12% croissance.',
+      bonus: { def: 25, growth: 12 }
+    }
+  ];
+
+  // 5 botanical families x 3 specialized branches x 4 rings = 60 branch nodes + 5 gateways + 6 bridges + 1 seed = 72 coherent nodes
   const BIOMES = [
     {
       id: 'desert',
@@ -489,26 +601,12 @@ window.CACTULAND_DATA = (function() {
         {
           id: 'trichocereus',
           title: 'Greffe & Vigueur Trichocereus',
-          offset: -22,
+          offset: -20,
           nodes: [
-            {
-              code: 'm1', role: 'minor', name: 'Fût colonnaire', niv: 2, rFactor: 1.0,
-              savoir: 'Sélectionner des sujets Trichocereus sains et vigoureux.',
-              desc: 'Stabilise les cactées colonnes et réduit la perte d’eau de 15%.',
-              bonus: { water: 15, def: 5 }
-            },
-            {
-              code: 'n1', role: 'notable', name: 'Porte-greffe Trichocereus', niv: 12, rFactor: 1.48,
-              savoir: 'Greffer un scion de cactus lent sur un porte-greffe Trichocereus établi.',
-              desc: 'Débloque la greffe sur Trichocereus (+22% croissance, +1 emplacement désert).',
-              bonus: { growth: 22, slots: 1, trichocereusGraft: true }
-            },
-            {
-              code: 'k1', role: 'keystone', name: 'Floraison nocturne', niv: 28, rFactor: 1.98,
-              savoir: 'Synchroniser l’arrosage et la lumière pour déclencher les boutons floraux nocturnes.',
-              desc: 'Clé : ouvre les floraisons nocturnes à forte valeur (+35% floraison, +25% beauté).',
-              bonus: { bloom: 35, beauty: 25, nightBloom: true, unlockGesture: 'recolte_fertile' }
-            }
+            { code: 'm1', role: 'minor', name: 'Fût colonnaire', niv: 2, rFactor: 1.0, savoir: 'Sélectionner des sujets Trichocereus sains, fermes et sans taches.', desc: 'Stabilise les colonnes et réduit la perte d’eau de 12%.', bonus: { water: 12, def: 6 } },
+            { code: 'n1', role: 'notable', name: 'Porte-greffe Trichocereus', niv: 10, rFactor: 1.42, savoir: 'Greffer un scion lent sur un porte-greffe Trichocereus bien raciné.', desc: 'Débloque la greffe sur Trichocereus (+20% croissance, +1 parcelle).', bonus: { growth: 20, slots: 1 } },
+            { code: 'n2', role: 'notable', name: 'Cœur vasculaire', niv: 20, rFactor: 1.48, savoir: 'Aligner l’anneau vasculaire du greffon avec celui du porte-greffe.', desc: 'Accélère la soudure (+18% croissance, +12% rendement).', bonus: { growth: 18, yield: 12 } },
+            { code: 'k1', role: 'keystone', name: 'Floraison nocturne', niv: 32, rFactor: 1.92, savoir: 'Réguler lumière et repos hydrique pour déclencher les boutons nocturnes.', desc: 'Clé : floraisons nocturnes majeures (+35% floraison, +25% esthétique) et Récolte Fertile.', bonus: { bloom: 35, beauty: 25, unlockGesture: 'recolte_fertile' } }
           ]
         },
         {
@@ -516,57 +614,31 @@ window.CACTULAND_DATA = (function() {
           title: 'Sobriété Hydrique',
           offset: 0,
           nodes: [
-            {
-              code: 'm1', role: 'minor', name: 'Peau cireuse', niv: 3, rFactor: 1.0,
-              savoir: 'Limiter l’évaporation par cuticule épaisse et arrosage au pied.',
-              desc: '-15% eau consommée et +10% défense contre la chaleur.',
-              bonus: { water: 15, def: 10 }
-            },
-            {
-              code: 'n1', role: 'notable', name: 'Racines profondes', niv: 14, rFactor: 1.48,
-              savoir: 'Favoriser un système racinaire profond par arrosages espacés et francs.',
-              desc: '+1 emplacement désert et +20% économie d’eau ; débloque Ondée & Brume.',
-              bonus: { water: 20, slots: 1, unlockGesture: 'ondee_brume' }
-            },
-            {
-              code: 'k1', role: 'keystone', name: 'Cœur sec', niv: 30, rFactor: 1.98,
-              savoir: 'Acclimater les cactées aux périodes sèches prolongées sans stress.',
-              desc: 'Clé : immunité aux coups de sec et +25% rétention d’eau.',
-              bonus: { water: 25, droughtImmunity: true }
-            }
+            { code: 'm1', role: 'minor', name: 'Peau cireuse', niv: 3, rFactor: 1.0, savoir: 'Limiter l’évaporation par cuticule épaisse et arrosage au pied.', desc: '+14% économie d’eau et +10% défense thermique.', bonus: { water: 14, def: 10 } },
+            { code: 'n1', role: 'notable', name: 'Racines profondes', niv: 12, rFactor: 1.42, savoir: 'Espacer les arrosages pour inciter les racines à plonger.', desc: '+18% eau et +1 parcelle ; débloque Ondée & Brume.', bonus: { water: 18, slots: 1, unlockGesture: 'ondee_brume' } },
+            { code: 'n2', role: 'notable', name: 'Réserve cambrée', niv: 22, rFactor: 1.48, savoir: 'Utiliser un substrat minéral drainant à rétention ciblée.', desc: '+16% eau et +12% croissance.', bonus: { water: 16, growth: 12 } },
+            { code: 'k1', role: 'keystone', name: 'Cœur sec', niv: 34, rFactor: 1.92, savoir: 'Acclimater les sujets aux vagues de sécheresse sans choc.', desc: 'Clé : +26% eau et forte résistance au stress hydrique.', bonus: { water: 26, def: 15 } }
           ]
         },
         {
           id: 'epines',
-          title: 'Défense & Compost',
-          offset: 22,
+          title: 'Défense & Compost Aride',
+          offset: 20,
           nodes: [
-            {
-              code: 'm1', role: 'minor', name: 'Épine acérée', niv: 5, rFactor: 1.0,
-              savoir: 'Maintenir une barrière épineuse dense autour des plantes sensibles.',
-              desc: '+20% protection contre les nuisibles de surface.',
-              bonus: { def: 20 }
-            },
-            {
-              code: 'n1', role: 'notable', name: 'Bouclier épineux', niv: 18, rFactor: 1.48,
-              savoir: 'Organiser les espèces épineuses en haie protectrice de parcelle.',
-              desc: '+30% défense et +10% rendement protégé ; débloque Rempart Végétal.',
-              bonus: { def: 30, yield: 10, unlockGesture: 'rempart_vegetal' }
-            },
-            {
-              code: 'k1', role: 'keystone', name: 'Forteresse aride', niv: 35, rFactor: 1.98,
-              savoir: 'Recycler les résidus organiques et nuisibles écartés en amendement.',
-              desc: 'Clé : convertit les nuisibles bloqués en compost (+25% rendement, +20% défense).',
-              bonus: { def: 20, yield: 25, pestCompost: true }
-            }
+            { code: 'm1', role: 'minor', name: 'Épine acérée', niv: 4, rFactor: 1.0, savoir: 'Maintenir une couronne épineuse dense autour des zones exposées.', desc: '+18% défense contre les nuisibles de surface.', bonus: { def: 18 } },
+            { code: 'n1', role: 'notable', name: 'Bouclier épineux', niv: 15, rFactor: 1.42, savoir: 'Disposer les espèces épineuses en lisière protectrice.', desc: '+24% défense et +10% rendement ; débloque Rempart Végétal.', bonus: { def: 24, yield: 10, unlockGesture: 'rempart_vegetal' } },
+            { code: 'n2', role: 'notable', name: 'Aréoles denses', niv: 24, rFactor: 1.48, savoir: 'Optimiser l’exposition solaire pour renforcer les tissus de défense.', desc: '+20% défense et +14% esthétique.', bonus: { def: 20, beauty: 14 } },
+            { code: 'k1', role: 'keystone', name: 'Forteresse aride', niv: 36, rFactor: 1.92, savoir: 'Valoriser les déchets végétaux secs en amendement minéral.', desc: 'Clé : +24% rendement et +22% défense.', bonus: { yield: 24, def: 22 } }
           ]
         }
       ],
       crossLinks: [
-        ['trichocereus_m1', 'aridite_m1', -14],
-        ['aridite_m1', 'epines_m1', -14],
-        ['trichocereus_n1', 'aridite_n1', 16],
-        ['aridite_n1', 'epines_n1', 16]
+        ['trichocereus_m1', 'aridite_m1', -12],
+        ['aridite_m1', 'epines_m1', -12],
+        ['trichocereus_n1', 'aridite_n1', 14],
+        ['aridite_n1', 'epines_n1', 14],
+        ['trichocereus_n2', 'aridite_n2', 16],
+        ['aridite_n2', 'epines_n2', 16]
       ]
     },
     {
@@ -579,26 +651,12 @@ window.CACTULAND_DATA = (function() {
         {
           id: 'pereskiopsis',
           title: 'Greffe Pereskiopsis',
-          offset: -22,
+          offset: -20,
           nodes: [
-            {
-              code: 'm1', role: 'minor', name: 'Bouture feuillue', niv: 2, rFactor: 1.0,
-              savoir: 'Prélever des tiges jeunes de Pereskiopsis riches en sève.',
-              desc: '+15% vitesse de reprise et +10% croissance.',
-              bonus: { growth: 10, water: 10 }
-            },
-            {
-              code: 'n1', role: 'notable', name: 'Greffe Pereskiopsis', niv: 12, rFactor: 1.48,
-              savoir: 'Greffer un jeune semis ou cactus lent sur Pereskiopsis pour booster sa pousse.',
-              desc: 'Débloque la greffe accélérée sur Pereskiopsis (+25% croissance, +1 emplacement).',
-              bonus: { growth: 25, slots: 1, pereskiopsisGraft: true, unlockGesture: 'greffe_express' }
-            },
-            {
-              code: 'k1', role: 'keystone', name: 'Sève nourricière', niv: 28, rFactor: 1.98,
-              savoir: 'Maintenir une forte activité photosynthétique des feuilles du porte-greffe.',
-              desc: 'Clé : les greffes sur Pereskiopsis poussent sans flétrir (+30% croissance).',
-              bonus: { growth: 30, noWiltGraft: true }
-            }
+            { code: 'm1', role: 'minor', name: 'Bouture feuillue', niv: 2, rFactor: 1.0, savoir: 'Prélever des apex vigoureux de Pereskiopsis riches en sève.', desc: '+14% croissance et +10% eau.', bonus: { growth: 14, water: 10 } },
+            { code: 'n1', role: 'notable', name: 'Greffe Pereskiopsis', niv: 10, rFactor: 1.42, savoir: 'Greffer un jeune semis sur Pereskiopsis pour accélérer sa pousse.', desc: '+22% croissance, +1 parcelle et débloque Greffe Express.', bonus: { growth: 22, slots: 1, unlockGesture: 'greffe_express' } },
+            { code: 'n2', role: 'notable', name: 'Sève nourricière', niv: 20, rFactor: 1.48, savoir: 'Conserver des feuilles actives sur le porte-greffe pour alimenter le scion.', desc: '+20% croissance et +12% rendement.', bonus: { growth: 20, yield: 12 } },
+            { code: 'k1', role: 'keystone', name: 'Ligne de pousse vive', niv: 32, rFactor: 1.92, savoir: 'Maîtriser le transfert des jeunes greffes vers leur substrat définitif.', desc: 'Clé : +30% croissance et +15% floraison.', bonus: { growth: 30, bloom: 15 } }
           ]
         },
         {
@@ -606,57 +664,31 @@ window.CACTULAND_DATA = (function() {
           title: 'Humidité & Brume',
           offset: 0,
           nodes: [
-            {
-              code: 'm1', role: 'minor', name: 'Brumisateur', niv: 3, rFactor: 1.0,
-              savoir: 'Créer une fine brume pour éviter le dessèchement du feuillage.',
-              desc: '+15% croissance et +10% économie d’eau.',
-              bonus: { growth: 15, water: 10 }
-            },
-            {
-              code: 'n1', role: 'notable', name: 'Rosée matinale', niv: 14, rFactor: 1.48,
-              savoir: 'Profiter de l’humidité fraîche du matin pour limiter les pertes.',
-              desc: '+15% eau, +15% croissance et +1 emplacement tropical.',
-              bonus: { water: 15, growth: 15, slots: 1 }
-            },
-            {
-              code: 'k1', role: 'keystone', name: 'Forêt de pluie', niv: 30, rFactor: 1.98,
-              savoir: 'Entretenir un microclimat humide stable autour des plantes.',
-              desc: 'Clé : les plantes tropicales ne fanent plus (+25% croissance, +20% esthétique).',
-              bonus: { growth: 25, beauty: 20, antiWilt: true }
-            }
+            { code: 'm1', role: 'minor', name: 'Brumisateur', niv: 3, rFactor: 1.0, savoir: 'Diffuser une brume fine sans détremper le substrat.', desc: '+14% croissance et +12% eau.', bonus: { growth: 14, water: 12 } },
+            { code: 'n1', role: 'notable', name: 'Rosée matinale', niv: 12, rFactor: 1.42, savoir: 'Synchroniser l’apport d’humidité avec les heures fraîches.', desc: '+16% eau, +14% croissance et +1 parcelle.', bonus: { water: 16, growth: 14, slots: 1 } },
+            { code: 'n2', role: 'notable', name: 'Vapeur constante', niv: 22, rFactor: 1.48, savoir: 'Éviter les écarts brusques d’hygrométrie autour des feuillages.', desc: '+18% eau et +16% esthétique.', bonus: { water: 18, beauty: 16 } },
+            { code: 'k1', role: 'keystone', name: 'Forêt de pluie', niv: 34, rFactor: 1.92, savoir: 'Maintenir un microclimat humide stable et aéré.', desc: 'Clé : +26% croissance et +22% esthétique.', bonus: { growth: 26, beauty: 22 } }
           ]
         },
         {
           id: 'canopee',
           title: 'Canopée & Éclat',
-          offset: 22,
+          offset: 20,
           nodes: [
-            {
-              code: 'm1', role: 'minor', name: 'Grande feuille', niv: 5, rFactor: 1.0,
-              savoir: 'Disposer de larges feuillages pour structurer les volumes du jardin.',
-              desc: '+20% esthétique et 3 décors tropicaux débloqués.',
-              bonus: { beauty: 20 }
-            },
-            {
-              code: 'n1', role: 'notable', name: 'Voûte feuillue', niv: 18, rFactor: 1.48,
-              savoir: 'Superposer les hauteurs de feuillage pour ombrager le sol.',
-              desc: '+35% esthétique et +10% défense contre la surchauffe.',
-              bonus: { beauty: 35, def: 10 }
-            },
-            {
-              code: 'k1', role: 'keystone', name: 'Monstera royale', niv: 35, rFactor: 1.98,
-              savoir: 'Sélectionner et entretenir les variétés à feuillage panaché rare.',
-              desc: 'Clé : débloque les feuillages légendaires (+45% esthétique, +20% floraison).',
-              bonus: { beauty: 45, bloom: 20, rareFoliage: true }
-            }
+            { code: 'm1', role: 'minor', name: 'Grande feuille', niv: 4, rFactor: 1.0, savoir: 'Orienter les larges limbes pour capter la lumière filtrée.', desc: '+18% esthétique.', bonus: { beauty: 18 } },
+            { code: 'n1', role: 'notable', name: 'Voûte feuillue', niv: 15, rFactor: 1.42, savoir: 'Étager les hauteurs de feuillage pour ombrager les plants bas.', desc: '+28% esthétique et +10% défense.', bonus: { beauty: 28, def: 10 } },
+            { code: 'n2', role: 'notable', name: 'Découpes & panachures', niv: 24, rFactor: 1.48, savoir: 'Préserver la lumière nécessaire aux variétés panachées.', desc: '+24% esthétique et +14% floraison.', bonus: { beauty: 24, bloom: 14 } },
+            { code: 'k1', role: 'keystone', name: 'Canopée royale', niv: 36, rFactor: 1.92, savoir: 'Composer un dais végétal dense et harmonieux.', desc: 'Clé : +38% esthétique et +20% floraison.', bonus: { beauty: 38, bloom: 20 } }
           ]
         }
       ],
       crossLinks: [
-        ['pereskiopsis_m1', 'humidite_m1', -14],
-        ['humidite_m1', 'canopee_m1', -14],
-        ['pereskiopsis_n1', 'humidite_n1', 16],
-        ['humidite_n1', 'canopee_n1', 16]
+        ['pereskiopsis_m1', 'humidite_m1', -12],
+        ['humidite_m1', 'canopee_m1', -12],
+        ['pereskiopsis_n1', 'humidite_n1', 14],
+        ['humidite_n1', 'canopee_n1', 14],
+        ['pereskiopsis_n2', 'humidite_n2', 16],
+        ['humidite_n2', 'canopee_n2', 16]
       ]
     },
     {
@@ -669,26 +701,12 @@ window.CACTULAND_DATA = (function() {
         {
           id: 'saisons',
           title: 'Cycles Saisonniers',
-          offset: -22,
+          offset: -20,
           nodes: [
-            {
-              code: 'm1', role: 'minor', name: 'Résistance au gel', niv: 2, rFactor: 1.0,
-              savoir: 'Protéger les collets et bourgeons sensibles aux nuits froides.',
-              desc: '-25% dégâts hivernaux et +10% défense.',
-              bonus: { def: 20 }
-            },
-            {
-              code: 'n1', role: 'notable', name: 'Cycle des saisons', niv: 12, rFactor: 1.48,
-              savoir: 'Adapter les soins et récoltes au rythme des quatre saisons.',
-              desc: '+15% rendement et +10% croissance saisonnière.',
-              bonus: { yield: 15, growth: 10 }
-            },
-            {
-              code: 'k1', role: 'keystone', name: 'Équinoxe', niv: 28, rFactor: 1.98,
-              savoir: 'Synchroniser les tailles et récoltes majeures avec les équinoxes.',
-              desc: 'Clé : gains doublés aux équinoxes (+30% rendement, +15% floraison).',
-              bonus: { yield: 30, bloom: 15, equinoxBoost: true }
-            }
+            { code: 'm1', role: 'minor', name: 'Résistance au gel', niv: 2, rFactor: 1.0, savoir: 'Protéger les collets et bourgeons des nuits fraîches.', desc: '+18% défense.', bonus: { def: 18 } },
+            { code: 'n1', role: 'notable', name: 'Cycle des saisons', niv: 10, rFactor: 1.42, savoir: 'Adapter taille, arrosage et repos aux quatre saisons.', desc: '+16% rendement et +12% croissance.', bonus: { yield: 16, growth: 12 } },
+            { code: 'n2', role: 'notable', name: 'Dormance maîtrisée', niv: 20, rFactor: 1.48, savoir: 'Respecter le repos hivernal pour un redémarrage vigoureux.', desc: '+16% croissance et +14% défense.', bonus: { growth: 16, def: 14 } },
+            { code: 'k1', role: 'keystone', name: 'Équinoxe', niv: 32, rFactor: 1.92, savoir: 'Aligner les travaux majeurs sur les transitions saisonnières.', desc: 'Clé : +28% rendement et +18% floraison.', bonus: { yield: 28, bloom: 18 } }
           ]
         },
         {
@@ -696,89 +714,49 @@ window.CACTULAND_DATA = (function() {
           title: 'Réseau Racinaire',
           offset: 0,
           nodes: [
-            {
-              code: 'm1', role: 'minor', name: 'Symbiose', niv: 3, rFactor: 1.0,
-              savoir: 'Favoriser les associations racinaires saines autour des arbres.',
-              desc: '+15% croissance et +10% rendement.',
-              bonus: { growth: 15, yield: 10 }
-            },
-            {
-              code: 'n1', role: 'notable', name: 'Réseau mycélien', niv: 14, rFactor: 1.48,
-              savoir: 'Préserver la vie du sol et le réseau mycélien entre plantes voisines.',
-              desc: '+20% rendement et +15% eau partagée entre parcelles voisines.',
-              bonus: { yield: 20, water: 15, myceliumLink: true }
-            },
-            {
-              code: 'k1', role: 'keystone', name: 'Vieille souche', niv: 30, rFactor: 1.98,
-              savoir: 'Entretenir les arbres anciens comme piliers stables du jardin.',
-              desc: 'Clé : débloque les arbres centenaires (+25% rendement, +25% esthétique).',
-              bonus: { yield: 25, beauty: 25, ancientTree: true }
-            }
+            { code: 'm1', role: 'minor', name: 'Symbiose', niv: 3, rFactor: 1.0, savoir: 'Favoriser les associations racinaires saines autour des arbres.', desc: '+14% croissance et +10% rendement.', bonus: { growth: 14, yield: 10 } },
+            { code: 'n1', role: 'notable', name: 'Réseau mycélien', niv: 12, rFactor: 1.42, savoir: 'Limiter le travail profond du sol pour préserver le mycélium.', desc: '+18% rendement et +14% eau.', bonus: { yield: 18, water: 14 } },
+            { code: 'n2', role: 'notable', name: 'Échanges souterrains', niv: 22, rFactor: 1.48, savoir: 'Relier les massifs par des apports organiques continus.', desc: '+16% eau et +16% croissance.', bonus: { water: 16, growth: 16 } },
+            { code: 'k1', role: 'keystone', name: 'Vieille souche', niv: 34, rFactor: 1.92, savoir: 'Entretenir les arbres anciens comme piliers stables du bosquet.', desc: 'Clé : +26% rendement et +24% esthétique.', bonus: { yield: 26, beauty: 24 } }
           ]
         },
         {
           id: 'sousbois',
           title: 'Sous-Bois & Humus',
-          offset: 22,
+          offset: 20,
           nodes: [
-            {
-              code: 'm1', role: 'minor', name: 'Paillis de mousse', niv: 5, rFactor: 1.0,
-              savoir: 'Couvrir la terre d’une couche de mousse et de feuilles mortes.',
-              desc: '+15% eau et +15% esthétique de sous-bois.',
-              bonus: { water: 15, beauty: 15 }
-            },
-            {
-              code: 'n1', role: 'notable', name: 'Fougères & faune', niv: 18, rFactor: 1.48,
-              savoir: 'Attirer les auxiliaires utiles en diversifiant les strates végétales.',
-              desc: '+30% esthétique, +15% floraison et +10% défense.',
-              bonus: { beauty: 30, bloom: 15, def: 10 }
-            },
-            {
-              code: 'k1', role: 'keystone', name: 'Clairière sacrée', niv: 35, rFactor: 1.98,
-              savoir: 'Aménager une clairière équilibrée au cœur des plantations.',
-              desc: 'Clé : aura de régénération sur les parcelles (+40% esthétique, +20% croissance).',
-              bonus: { beauty: 40, growth: 20, sacredGlade: true }
-            }
+            { code: 'm1', role: 'minor', name: 'Paillis de mousse', niv: 4, rFactor: 1.0, savoir: 'Couvrir le sol d’une couche de mousse et feuilles.', desc: '+14% eau et +14% esthétique.', bonus: { water: 14, beauty: 14 } },
+            { code: 'n1', role: 'notable', name: 'Fougères & faune', niv: 15, rFactor: 1.42, savoir: 'Diversifier les strates végétales pour attirer les auxiliaires.', desc: '+24% esthétique, +14% floraison et +10% défense.', bonus: { beauty: 24, bloom: 14, def: 10 } },
+            { code: 'n2', role: 'notable', name: 'Litière fertile', niv: 24, rFactor: 1.48, savoir: 'Laisser se décomposer naturellement feuilles et brindilles.', desc: '+18% rendement et +16% eau.', bonus: { yield: 18, water: 16 } },
+            { code: 'k1', role: 'keystone', name: 'Clairière sacrée', niv: 36, rFactor: 1.92, savoir: 'Aménager une clairière lumineuse au cœur des arbres.', desc: 'Clé : +34% esthétique et +20% croissance.', bonus: { beauty: 34, growth: 20 } }
           ]
         }
       ],
       crossLinks: [
-        ['saisons_m1', 'racines_m1', -14],
-        ['racines_m1', 'sousbois_m1', -14],
-        ['saisons_n1', 'racines_n1', 16],
-        ['racines_n1', 'sousbois_n1', 16]
+        ['saisons_m1', 'racines_m1', -12],
+        ['racines_m1', 'sousbois_m1', -12],
+        ['saisons_n1', 'racines_n1', 14],
+        ['racines_n1', 'sousbois_n1', 14],
+        ['saisons_n2', 'racines_n2', 16],
+        ['racines_n2', 'sousbois_n2', 16]
       ]
     },
     {
       id: 'legumes',
       name: 'Légumes',
       icon: 'legumes',
-      color: '#7FAE72',
+      color: '#6C9F62',
       angle: 126,
       paths: [
         {
           id: 'potager',
           title: 'Sol & Rotation',
-          offset: -22,
+          offset: -20,
           nodes: [
-            {
-              code: 'm1', role: 'minor', name: 'Terre ameublie', niv: 2, rFactor: 1.0,
-              savoir: 'Aérer et enrichir la terre du potager avant chaque semis.',
-              desc: '+15% rendement sur les cultures potagères.',
-              bonus: { yield: 15 }
-            },
-            {
-              code: 'n1', role: 'notable', name: 'Rotation des cultures', niv: 12, rFactor: 1.48,
-              savoir: 'Alterner les familles de légumes pour préserver la fertilité.',
-              desc: '+1 emplacement potager et +15% rendement.',
-              bonus: { slots: 1, yield: 15 }
-            },
-            {
-              code: 'k1', role: 'keystone', name: 'Sol vivant', niv: 28, rFactor: 1.98,
-              savoir: 'Maintenir un sol actif riche en micro-organismes sans le retourner à nu.',
-              desc: 'Clé : repousse continue sur certaines cultures (+25% rendement, +15% croissance).',
-              bonus: { yield: 25, growth: 15, livingSoil: true }
-            }
+            { code: 'm1', role: 'minor', name: 'Terre ameublie', niv: 2, rFactor: 1.0, savoir: 'Aérer et enrichir la planche avant chaque semis.', desc: '+16% rendement potager.', bonus: { yield: 16 } },
+            { code: 'n1', role: 'notable', name: 'Rotation des cultures', niv: 10, rFactor: 1.42, savoir: 'Alterner familles exigeantes, légumineuses et racines.', desc: '+16% rendement et +1 parcelle.', bonus: { yield: 16, slots: 1 } },
+            { code: 'n2', role: 'notable', name: 'Engrais verts', niv: 20, rFactor: 1.48, savoir: 'Semer des couverts végétaux pour structurer et nourrir la terre.', desc: '+16% eau et +14% rendement.', bonus: { water: 16, yield: 14 } },
+            { code: 'k1', role: 'keystone', name: 'Sol vivant', niv: 32, rFactor: 1.92, savoir: 'Maintenir un sol actif et couvert toute l’année.', desc: 'Clé : +28% rendement et +16% croissance.', bonus: { yield: 28, growth: 16 } }
           ]
         },
         {
@@ -786,89 +764,49 @@ window.CACTULAND_DATA = (function() {
           title: 'Cycles de Récolte',
           offset: 0,
           nodes: [
-            {
-              code: 'm1', role: 'minor', name: 'Récolte précoce', niv: 3, rFactor: 1.0,
-              savoir: 'Récolter au bon stade de maturité pour relancer la production.',
-              desc: '+20% vitesse de maturation des cultures.',
-              bonus: { growth: 20 }
-            },
-            {
-              code: 'n1', role: 'notable', name: 'Double récolte', niv: 14, rFactor: 1.48,
-              savoir: 'Tailler et entretenir les pieds productifs pour prolonger la récolte.',
-              desc: '+25% rendement et débloque Récolte Fertile.',
-              bonus: { yield: 25, unlockGesture: 'recolte_fertile' }
-            },
-            {
-              code: 'k1', role: 'keystone', name: 'Potager abondance', niv: 30, rFactor: 1.98,
-              savoir: 'Optimiser l’arrosage et l’apport nutritif aux moments clés.',
-              desc: 'Clé : récoltes ×3 sur les cycles optimaux (+40% rendement).',
-              bonus: { yield: 40, tripleHarvest: true }
-            }
+            { code: 'm1', role: 'minor', name: 'Récolte précoce', niv: 3, rFactor: 1.0, savoir: 'Récolter au stade optimal pour stimuler de nouvelles pousses.', desc: '+18% croissance.', bonus: { growth: 18 } },
+            { code: 'n1', role: 'notable', name: 'Double récolte', niv: 12, rFactor: 1.42, savoir: 'Échelonner les semis courts et prolonger la production.', desc: '+22% rendement et débloque Récolte Fertile.', bonus: { yield: 22, unlockGesture: 'recolte_fertile' } },
+            { code: 'n2', role: 'notable', name: 'Calibre & saveur', niv: 22, rFactor: 1.48, savoir: 'Ajuster l’arrosage juste avant la récolte.', desc: '+18% rendement et +14% floraison.', bonus: { yield: 18, bloom: 14 } },
+            { code: 'k1', role: 'keystone', name: 'Potager abondance', niv: 34, rFactor: 1.92, savoir: 'Coordonner fertilité, eau et calendrier de coupe.', desc: 'Clé : +36% rendement et +14% eau.', bonus: { yield: 36, water: 14 } }
           ]
         },
         {
           id: 'compagnonnage',
           title: 'Compagnonnage',
-          offset: 22,
+          offset: 20,
           nodes: [
-            {
-              code: 'm1', role: 'minor', name: 'Tomate & Basilic', niv: 5, rFactor: 1.0,
-              savoir: 'Associer plantes aromatiques et cultures voisines pour limiter les bioagresseurs.',
-              desc: '+15% rendement et +10% défense des parcelles.',
-              bonus: { yield: 15, def: 10 }
-            },
-            {
-              code: 'n1', role: 'notable', name: 'Trio fertile', niv: 18, rFactor: 1.48,
-              savoir: 'Composer des associations complémentaires à trois plantes.',
-              desc: '+20% rendement et +20% floraison/pollinisation.',
-              bonus: { yield: 20, bloom: 20 }
-            },
-            {
-              code: 'k1', role: 'keystone', name: 'Jardin synergique', niv: 35, rFactor: 1.98,
-              savoir: 'Coordonner l’ensemble du potager en réseau d’entraide végétale.',
-              desc: 'Clé : propage les bonus voisins à toute la parcelle (+30% rendement, +15% croissance).',
-              bonus: { yield: 30, growth: 15, fullSynergy: true }
-            }
+            { code: 'm1', role: 'minor', name: 'Tomate & Basilic', niv: 4, rFactor: 1.0, savoir: 'Associer aromatiques et cultures voisines.', desc: '+14% rendement et +10% défense.', bonus: { yield: 14, def: 10 } },
+            { code: 'n1', role: 'notable', name: 'Trio fertile', niv: 15, rFactor: 1.42, savoir: 'Composer des associations complémentaires à trois espèces.', desc: '+18% rendement et +18% floraison.', bonus: { yield: 18, bloom: 18 } },
+            { code: 'n2', role: 'notable', name: 'Fleurs compagnes', niv: 24, rFactor: 1.48, savoir: 'Intercaler œillets d’Inde et capucines dans les rangs.', desc: '+18% défense et +16% esthétique.', bonus: { def: 18, beauty: 16 } },
+            { code: 'k1', role: 'keystone', name: 'Jardin synergique', niv: 36, rFactor: 1.92, savoir: 'Unifier l’ensemble du potager en réseau d’entraide.', desc: 'Clé : +30% rendement et +16% croissance.', bonus: { yield: 30, growth: 16 } }
           ]
         }
       ],
       crossLinks: [
-        ['potager_m1', 'rendement_m1', -14],
-        ['rendement_m1', 'compagnonnage_m1', -14],
-        ['potager_n1', 'rendement_n1', 16],
-        ['rendement_n1', 'compagnonnage_n1', 16]
+        ['potager_m1', 'rendement_m1', -12],
+        ['rendement_m1', 'compagnonnage_m1', -12],
+        ['potager_n1', 'rendement_n1', 14],
+        ['rendement_n1', 'compagnonnage_n1', 14],
+        ['potager_n2', 'rendement_n2', 16],
+        ['rendement_n2', 'compagnonnage_n2', 16]
       ]
     },
     {
       id: 'fruitiers',
       name: 'Fruitiers',
       icon: 'fruitiers',
-      color: '#E0A020',
+      color: '#D99B26',
       angle: 198,
       paths: [
         {
           id: 'greffe',
           title: 'Greffe Fruitière',
-          offset: -22,
+          offset: -20,
           nodes: [
-            {
-              code: 'm1', role: 'minor', name: 'Greffe en fente', niv: 2, rFactor: 1.0,
-              savoir: 'Aligner précisément le cambium du greffon et du porte-greffe.',
-              desc: 'Débloque la greffe de base (+15% rendement, +10% floraison).',
-              bonus: { yield: 15, bloom: 10, fruitGraft: true }
-            },
-            {
-              code: 'n1', role: 'notable', name: 'Greffe multi-variétés', niv: 12, rFactor: 1.48,
-              savoir: 'Installer plusieurs variétés compatibles sur un même arbre fruitier.',
-              desc: '+20% rendement et +1 emplacement de verger.',
-              bonus: { yield: 20, slots: 1 }
-            },
-            {
-              code: 'k1', role: 'keystone', name: 'Arbre unique', niv: 28, rFactor: 1.98,
-              savoir: 'Maîtriser l’équilibre de sève d’un arbre portant plusieurs variétés.',
-              desc: 'Clé : hybrides fruitiers légendaires (+30% rendement, +20% esthétique).',
-              bonus: { yield: 30, beauty: 20, hybridTree: true }
-            }
+            { code: 'm1', role: 'minor', name: 'Greffe en fente', niv: 2, rFactor: 1.0, savoir: 'Aligner le cambium du greffon avec celui du porte-greffe.', desc: '+16% rendement et +10% floraison.', bonus: { yield: 16, bloom: 10 } },
+            { code: 'n1', role: 'notable', name: 'Greffe multi-variétés', niv: 10, rFactor: 1.42, savoir: 'Installer plusieurs variétés compatibles sur un même arbre.', desc: '+18% rendement et +1 parcelle.', bonus: { yield: 18, slots: 1 } },
+            { code: 'n2', role: 'notable', name: 'Cire & ligature', niv: '20', rFactor: 1.48, savoir: 'Protéger la zone de greffe contre le dessèchement.', desc: '+16% croissance et +14% défense.', bonus: { growth: 16, def: 14 } },
+            { code: 'k1', role: 'keystone', name: 'Arbre unique', niv: 32, rFactor: 1.92, savoir: 'Équilibrer la vigueur entre plusieurs variétés greffées.', desc: 'Clé : +28% rendement et +20% esthétique.', bonus: { yield: 28, beauty: 20 } }
           ]
         },
         {
@@ -876,184 +814,88 @@ window.CACTULAND_DATA = (function() {
           title: 'Cueillette & Fruits',
           offset: 0,
           nodes: [
-            {
-              code: 'm1', role: 'minor', name: 'Cueillette soignée', niv: 3, rFactor: 1.0,
-              savoir: 'Cueillir sans arracher les bourgeons à fruits de l’année suivante.',
-              desc: '+20% récolte de fruits.',
-              bonus: { yield: 20 }
-            },
-            {
-              code: 'n1', role: 'notable', name: 'Saison des fruits', niv: 14, rFactor: 1.48,
-              savoir: 'Échelonner les variétés précoces, de saison et tardives.',
-              desc: '+20% rendement et +1 emplacement fruitier.',
-              bonus: { yield: 20, slots: 1 }
-            },
-            {
-              code: 'k1', role: 'keystone', name: "Arbre de l'année", niv: 30, rFactor: 1.98,
-              savoir: 'Concentrer les soins et la taille sur un sujet vedette.',
-              desc: 'Clé : récolte ×3 sur l’arbre vedette (+35% rendement, +15% floraison).',
-              bonus: { yield: 35, bloom: 15, starTree: true }
-            }
+            { code: 'm1', role: 'minor', name: 'Cueillette soignée', niv: 3, rFactor: 1.0, savoir: 'Cueillir sans arracher les lambourdes et bourgeons.', desc: '+18% rendement fruitier.', bonus: { yield: 18 } },
+            { code: 'n1', role: 'notable', name: 'Saison des fruits', niv: 12, rFactor: 1.42, savoir: 'Associer variétés précoces, de saison et tardives.', desc: '+18% rendement et +1 parcelle.', bonus: { yield: 18, slots: 1 } },
+            { code: 'n2', role: 'notable', name: 'Éclaircissage', niv: 22, rFactor: 1.48, savoir: 'Réguler la charge de fruits pour gagner en calibre et sucre.', desc: '+20% rendement et +14% esthétique.', bonus: { yield: 20, beauty: 14 } },
+            { code: 'k1', role: 'keystone', name: 'Arbre de l’année', niv: 34, rFactor: 1.92, savoir: 'Concentrer soins et taille sur un sujet vedette.', desc: 'Clé : +34% rendement et +18% floraison.', bonus: { yield: 34, bloom: 18 } }
           ]
         },
         {
           id: 'verger',
-          title: 'Taille & Verger',
-          offset: 22,
+          title: 'Taille & Pollinisation',
+          offset: 20,
           nodes: [
-            {
-              code: 'm1', role: 'minor', name: 'Taille douce', niv: 5, rFactor: 1.0,
-              savoir: 'Aérer le centre de la ramure pour laisser passer lumière et air.',
-              desc: '+15% croissance et +10% esthétique.',
-              bonus: { growth: 15, beauty: 10 }
-            },
-            {
-              code: 'n1', role: 'notable', name: 'Pollinisation active', niv: 18, rFactor: 1.48,
-              savoir: 'Planter des fleurs mellifères à proximité des arbres fruitiers.',
-              desc: '+25% floraison, +15% rendement et +1 emplacement.',
-              bonus: { bloom: 25, yield: 15, slots: 1 }
-            },
-            {
-              code: 'k1', role: 'keystone', name: 'Grand verger', niv: 35, rFactor: 1.98,
-              savoir: 'Structurer un verger durable et productif sur plusieurs parcelles.',
-              desc: 'Clé : +2 emplacements, +25% rendement et +20% esthétique.',
-              bonus: { slots: 2, yield: 25, beauty: 20, grandOrchard: true }
-            }
+            { code: 'm1', role: 'minor', name: 'Taille douce', niv: 4, rFactor: 1.0, savoir: 'Aérer le centre de la ramure pour lumière et circulation d’air.', desc: '+14% croissance et +12% esthétique.', bonus: { growth: 14, beauty: 12 } },
+            { code: 'n1', role: 'notable', name: 'Pollinisation active', niv: 15, rFactor: 1.42, savoir: 'Installer des plantes mellifères près des arbres fruitiers.', desc: '+24% floraison, +14% rendement et Vague Pollinisatrice.', bonus: { bloom: 24, yield: 14, unlockGesture: 'pollinisation_doree' } },
+            { code: 'n2', role: 'notable', name: 'Haie fruitière', niv: 24, rFactor: 1.48, savoir: 'Conduire les arbres en espalier ou haie basse.', desc: '+18% esthétique et +1 parcelle.', bonus: { beauty: 18, slots: 1 } },
+            { code: 'k1', role: 'keystone', name: 'Grand verger', niv: 36, rFactor: 1.92, savoir: 'Structurer un verger durable et généreux.', desc: 'Clé : +2 parcelles, +24% rendement et +20% floraison.', bonus: { slots: 2, yield: 24, bloom: 20 } }
           ]
         }
       ],
       crossLinks: [
-        ['greffe_m1', 'recolte_m1', -14],
-        ['recolte_m1', 'verger_m1', -14],
-        ['greffe_n1', 'recolte_n1', 16],
-        ['recolte_n1', 'verger_n1', 16]
+        ['greffe_m1', 'recolte_m1', -12],
+        ['recolte_m1', 'verger_m1', -12],
+        ['greffe_n1', 'recolte_n1', 14],
+        ['recolte_n1', 'verger_n1', 14],
+        ['greffe_n2', 'recolte_n2', 16],
+        ['recolte_n2', 'verger_n2', 16]
       ]
     }
   ];
 
+  // 6 bridges connecting adjacent biomes at two radii for richer cross-family pathways
   const BRIDGES = [
-    {
-      id: 'br_pereskiopsis_trichocereus',
-      angle: -54,
-      r: 410,
-      name: 'Relais Pereskiopsis ↔ Trichocereus',
-      color: '#8D8F4B',
-      from: 'desert_trichocereus_n1',
-      to: 'tropical_pereskiopsis_n1',
-      savoir: 'Lancer une greffe rapide sur Pereskiopsis puis la transférer ou l’associer à un Trichocereus robuste.',
-      desc: 'Passerelle Désert ↔ Tropicales : combine la vigueur de pousse sur Pereskiopsis et la robustesse Trichocereus (+20% croissance, +15% eau, +1 emplacement).',
-      bonus: { growth: 20, water: 15, slots: 1, relayGraft: true, unlockGesture: 'greffe_express' }
-    },
-    {
-      id: 'br_tropical_foret',
-      angle: 18,
-      r: 410,
-      name: 'Canopée & Sous-Bois',
-      color: '#3B6340',
-      from: 'tropical_humidite_n1',
-      to: 'foret_saisons_n1',
-      savoir: 'Relier l’humidité de la serre/canopée aux protections saisonnières du sol forestier.',
-      desc: 'Passerelle Tropicales ↔ Forêt : +15% croissance, +15% défense et +15% esthétique.',
-      bonus: { growth: 15, def: 15, beauty: 15 }
-    },
-    {
-      id: 'br_foret_legumes',
-      angle: 90,
-      r: 410,
-      name: 'Humus & Potager Vivant',
-      color: '#567D52',
-      from: 'foret_racines_n1',
-      to: 'legumes_potager_n1',
-      savoir: 'Apporter l’humus forestier et le réseau racinaire aux planches de légumes.',
-      desc: 'Passerelle Forêt ↔ Légumes : +20% rendement, +10% eau et +10% défense.',
-      bonus: { yield: 20, water: 10, def: 10 }
-    },
-    {
-      id: 'br_legumes_fruitiers',
-      angle: 162,
-      r: 410,
-      name: 'Compagnonnage & Verger',
-      color: '#B09549',
-      from: 'legumes_compagnonnage_n1',
-      to: 'fruitiers_greffe_n1',
-      savoir: 'Associer plantes compagnes et pollinisatrices au pied des arbres greffés.',
-      desc: 'Passerelle Légumes ↔ Fruitiers : +15% rendement, +20% floraison et +1 emplacement.',
-      bonus: { yield: 15, bloom: 20, slots: 1 }
-    },
-    {
-      id: 'br_fruitiers_desert',
-      angle: -126,
-      r: 410,
-      name: 'Soleil d’Oasis & Verger',
-      color: '#D48E30',
-      from: 'fruitiers_recolte_n1',
-      to: 'desert_aridite_n1',
-      savoir: 'Exploiter l’ensoleillement et la gestion sobre de l’eau pour concentrer la qualité des récoltes.',
-      desc: 'Passerelle Fruitiers ↔ Désert : +15% rendement, +20% floraison et +15% esthétique.',
-      bonus: { yield: 15, bloom: 20, beauty: 15 }
-    }
+    { id: 'br_graft_relay', angle: -54, r: 375, name: 'Relais de Greffe', color: '#7D8B46', from: 'desert_trichocereus_n1', to: 'tropical_pereskiopsis_n1', savoir: 'Associer pousse rapide sur Pereskiopsis et solidité Trichocereus.', desc: 'Passerelle Désert ↔ Tropicales : +18% croissance, +12% eau et Greffe Express.', bonus: { growth: 18, water: 12, unlockGesture: 'greffe_express' } },
+    { id: 'br_arid_canopy', angle: -42, r: 505, name: 'Ombre & Soleil', color: '#A37B44', from: 'desert_aridite_n2', to: 'tropical_canopee_n2', savoir: 'Équilibrer exposition intense et ombrage modulé.', desc: 'Passerelle haute Désert ↔ Tropicales : +16% esthétique, +14% eau et +1 parcelle.', bonus: { beauty: 16, water: 14, slots: 1 } },
+    { id: 'br_tropical_foret', angle: 18, r: 415, name: 'Canopée & Sous-Bois', color: '#3B6340', from: 'tropical_humidite_n1', to: 'foret_saisons_n1', savoir: 'Relier brume tropicale et régulation saisonnière.', desc: 'Passerelle Tropicales ↔ Forêt : +15% croissance, +15% défense et +15% esthétique.', bonus: { growth: 15, def: 15, beauty: 15 } },
+    { id: 'br_foret_legumes', angle: 90, r: 415, name: 'Humus & Potager', color: '#567D52', from: 'foret_racines_n1', to: 'legumes_potager_n1', savoir: 'Apporter humus forestier et vie du sol au potager.', desc: 'Passerelle Forêt ↔ Légumes : +20% rendement, +12% eau et +10% défense.', bonus: { yield: 20, water: 12, def: 10 } },
+    { id: 'br_legumes_fruitiers', angle: 162, r: 415, name: 'Compagnes & Verger', color: '#B09549', from: 'legumes_compagnonnage_n1', to: 'fruitiers_greffe_n1', savoir: 'Unir plantes compagnes et arbres greffés.', desc: 'Passerelle Légumes ↔ Fruitiers : +16% rendement, +18% floraison et +1 parcelle.', bonus: { yield: 16, bloom: 18, slots: 1 } },
+    { id: 'br_fruitiers_desert', angle: -126, r: 415, name: 'Oasis & Verger', color: '#C98332', from: 'fruitiers_recolte_n1', to: 'desert_aridite_n1', savoir: 'Allier sobriété hydrique et qualité des récoltes.', desc: 'Passerelle Fruitiers ↔ Désert : +16% rendement, +18% floraison et +14% esthétique.', bonus: { yield: 16, bloom: 18, beauty: 14 } }
   ];
 
-  function evaluateTree(allocatedIds, nodes) {
-    const stats = {
-      yield: 0,
-      growth: 0,
-      water: 0,
-      bloom: 0,
-      beauty: 0,
-      def: 0,
-      slots: 0
-    };
-    const knowHow = [];
-    const unlockedGestures = new Set();
+  function createSvgEl(tag, attrs) {
+    const el = document.createElementNS(SVG_NS, tag);
+    if (attrs) {
+      Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, String(v)));
+    }
+    return el;
+  }
 
-    allocatedIds.forEach(id => {
-      const n = nodes[id];
-      if (!n) return;
-      if (n.savoir) {
-        knowHow.push({ name: n.name, savoir: n.savoir, role: n.role });
-      }
-      if (!n.bonus) return;
-      Object.entries(n.bonus).forEach(([k, v]) => {
-        if (k === 'unlockGesture' && v) {
-          unlockedGestures.add(v);
-        } else if (typeof v === 'number') {
-          stats[k] = (stats[k] || 0) + v;
-        }
-      });
+  function buildIconGroup(kind, x, y, size) {
+    const g = createSvgEl('g', {
+      transform: `translate(${x - size / 2}, ${y - size / 2}) scale(${size / 24})`,
+      'pointer-events': 'none'
     });
-
-    return {
-      stats,
-      knowHow,
-      unlockedGestures: Array.from(unlockedGestures).map(gid => ACTIVE_GESTURES[gid]).filter(Boolean)
+    const strokeAttrs = {
+      fill: 'none',
+      stroke: '#FFFDF7',
+      'stroke-width': '2.2',
+      'stroke-linecap': 'round',
+      'stroke-linejoin': 'round'
     };
+
+    if (kind === 'seed') {
+      g.appendChild(createSvgEl('path', { ...strokeAttrs, d: 'M12 21V11M12 11C12 6.8 8.8 4 4.5 4c0 4.2 3.2 7 7.5 7zm0 2c0-4.2 3.2-7 7.5-7 0 4.2-3.2 7-7.5 7z' }));
+    } else if (kind === 'desert') {
+      g.appendChild(createSvgEl('path', { ...strokeAttrs, d: 'M12 21V6a2 2 0 1 0-4 0M12 11h3a2 2 0 0 0 2-2V7M12 15H9a2 2 0 0 1-2-2v-2M7 21h10' }));
+    } else if (kind === 'tropical') {
+      g.appendChild(createSvgEl('path', { ...strokeAttrs, d: 'M12 21v-9m0 0C10 7 6 5 3 7c3 1 5 3 6 5m3 0c2-5 6-7 9-5-3 1-5 3-6 5m-3 0c-1-4 1-8 4-9-1 3-2 6-1 9' }));
+    } else if (kind === 'foret') {
+      g.appendChild(createSvgEl('path', { ...strokeAttrs, d: 'M12 3l-5 7h3l-4 6h12l-4-6h3l-5-7zM12 16v5' }));
+    } else if (kind === 'legumes') {
+      g.appendChild(createSvgEl('path', { ...strokeAttrs, d: 'M15 9l-8 8c-1.5 1.5-3 0-2-2l8-8m2 2l3-3m-3 3l-3-3m5-1l2-2' }));
+    } else if (kind === 'fruitiers') {
+      g.appendChild(createSvgEl('path', { ...strokeAttrs, d: 'M12 8c-3 0-6 2.5-6 6.5 0 3.8 2.5 6.5 6 6.5s6-2.7 6-6.5C18 10.5 15 8 12 8zM12 8V5' }));
+    } else if (kind === 'bridge') {
+      g.appendChild(createSvgEl('path', { ...strokeAttrs, d: 'M4 16c3-7 13-7 16 0M7 12v4m5-5v5m5-4v4' }));
+    } else if (kind === 'keystone') {
+      g.appendChild(createSvgEl('polygon', { ...strokeAttrs, points: '12,3 21,12 12,21 3,12' }));
+      g.appendChild(createSvgEl('circle', { cx: 12, cy: 12, r: 2.3, fill: '#FFFDF7' }));
+    } else {
+      g.appendChild(createSvgEl('circle', { cx: 12, cy: 12, r: 3.5, fill: '#FFFDF7' }));
+    }
+    return g;
   }
-
-  return {
-    MAX_POINTS,
-    ICONS,
-    ROLE_LABELS,
-    ACTIVE_GESTURES,
-    BIOMES,
-    BRIDGES,
-    evaluateTree
-  };
-})();
-
-</script>
-<script>
-(function() {
-  if (!window.CACTULAND_DATA) {
-    console.error("talents-data.js n'est pas chargé !");
-    return;
-  }
-
-  const { MAX_POINTS, ICONS, ROLE_LABELS, BIOMES, BRIDGES, evaluateTree } = window.CACTULAND_DATA;
-  const SVG_NS = 'http://www.w3.org/2000/svg';
-  const CX = 800, CY = 800;
-  const RADII = [295, 435, 575];
-  const BASE_R = 13;
 
   const nodes = {};
   const edges = [];
@@ -1064,61 +906,35 @@ window.CACTULAND_DATA = (function() {
   }
 
   nodes.center = {
-    id: 'center',
-    x: CX,
-    y: CY,
-    r: 42,
-    role: 'center',
-    name: 'Graine Fondatrice',
-    icon: 'seed',
-    color: '#2E4A32',
+    id: 'center', x: CX, y: CY, r: 40, role: 'center', name: 'Graine Fondatrice',
+    icon: 'seed', color: '#26462E',
     savoir: 'Observer le sol, la lumière et les besoins de chaque plante avant d’agir.',
-    desc: 'Racine commune du jardin : choisis ta première famille botanique.'
+    desc: 'Racine commune du jardin : choisissez votre première famille botanique.'
   };
 
   BIOMES.forEach(biome => {
-    const gwPos = polar(biome.angle, 165);
+    const gwPos = polar(biome.angle, 160);
     const gwId = 'gw_' + biome.id;
-
     nodes[gwId] = {
-      id: gwId,
-      x: gwPos.x,
-      y: gwPos.y,
-      r: 28,
-      role: 'gateway',
-      name: biome.name,
-      icon: biome.icon,
-      color: biome.color,
-      biomeId: biome.id,
-      desc: 'Famille ' + biome.name + ' : ouvre 3 sous-spécialités et clés de maîtrise.'
+      id: gwId, x: gwPos.x, y: gwPos.y, r: 26, role: 'gateway',
+      name: biome.name, icon: biome.icon, color: biome.color, biomeId: biome.id,
+      desc: 'Famille ' + biome.name + ' : 3 branches spécialisées sur 4 cercles.'
     };
-    edges.push({ from: 'center', to: gwId, curve: 10 });
+    edges.push({ from: 'center', to: gwId, curve: 8, biomeId: biome.id });
 
     biome.paths.forEach((pathObj, pi) => {
       let prevId = gwId;
       pathObj.nodes.forEach((t, ti) => {
-        const spread = pathObj.offset * (ti === 0 ? 0.85 : (ti === 1 ? 1.15 : 1.0));
+        const spread = pathObj.offset * (ti === 0 ? 0.85 : (ti === 1 ? 1.05 : (ti === 2 ? 1.15 : 1.0)));
         const pos = polar(biome.angle + spread, RADII[ti]);
         const id = `${biome.id}_${pathObj.id}_${t.code}`;
-
         nodes[id] = {
-          id,
-          x: pos.x,
-          y: pos.y,
-          r: Math.round(BASE_R * t.rFactor),
-          role: t.role,
-          name: t.name,
-          niv: t.niv,
-          savoir: t.savoir,
-          desc: t.desc,
-          bonus: t.bonus,
+          id, x: pos.x, y: pos.y, r: Math.round(BASE_R * t.rFactor),
+          role: t.role, name: t.name, niv: t.niv, savoir: t.savoir, desc: t.desc, bonus: t.bonus,
           icon: t.role === 'keystone' ? 'keystone' : biome.icon,
-          color: biome.color,
-          pathTitle: pathObj.title,
-          biomeId: biome.id
+          color: biome.color, pathTitle: pathObj.title, biomeId: biome.id
         };
-
-        edges.push({ from: prevId, to: id, curve: (pi - 1) * 9 });
+        edges.push({ from: prevId, to: id, curve: (pi - 1) * 8, biomeId: biome.id });
         prevId = id;
       });
     });
@@ -1126,45 +942,28 @@ window.CACTULAND_DATA = (function() {
     (biome.crossLinks || []).forEach(([aCode, bCode, curve]) => {
       const aId = `${biome.id}_${aCode}`;
       const bId = `${biome.id}_${bCode}`;
-      if (nodes[aId] && nodes[bId]) {
-        edges.push({ from: aId, to: bId, curve, cross: true });
-      }
+      if (nodes[aId] && nodes[bId]) edges.push({ from: aId, to: bId, curve, cross: true, biomeId: biome.id });
     });
   });
 
   BRIDGES.forEach(br => {
     const pos = polar(br.angle, br.r);
     nodes[br.id] = {
-      id: br.id,
-      x: pos.x,
-      y: pos.y,
-      r: 22,
-      role: 'bridge',
-      name: br.name,
-      icon: br.id === 'br_pereskiopsis_trichocereus' ? 'graft' : 'bridge',
-      color: br.color,
-      savoir: br.savoir,
-      desc: br.desc,
-      bonus: br.bonus
+      id: br.id, x: pos.x, y: pos.y, r: 20, role: 'bridge',
+      name: br.name, icon: 'bridge',
+      color: br.color, savoir: br.savoir, desc: br.desc, bonus: br.bonus, isBridge: true
     };
-    edges.push({ from: br.from, to: br.id, curve: 24, bridge: true });
-    edges.push({ from: br.id, to: br.to, curve: 24, bridge: true });
+    edges.push({ from: br.from, to: br.id, curve: 22, bridge: true });
+    edges.push({ from: br.id, to: br.to, curve: 22, bridge: true });
   });
 
   const allocated = new Set(['center']);
   let pointsSpent = 0;
-
-  const gardenState = {
-    hydration: 75,
-    growthProgress: 20,
-    harvests: 0,
-    gestureCooldowns: {}
-  };
+  let activeFilter = 'all';
+  const gardenState = { hydration: 75, growthProgress: 20, harvests: 0, gestureCooldowns: {} };
 
   function neighborsOf(id) {
-    return edges
-      .filter(e => e.from === id || e.to === id)
-      .map(e => (e.from === id ? e.to : e.from));
+    return edges.filter(e => e.from === id || e.to === id).map(e => (e.from === id ? e.to : e.from));
   }
 
   function canAllocate(id) {
@@ -1216,16 +1015,44 @@ window.CACTULAND_DATA = (function() {
     return `M ${a.x} ${a.y} Q ${cx} ${cy} ${b.x} ${b.y}`;
   }
 
-  function createSvgEl(tag, attrs) {
-    const el = document.createElementNS(SVG_NS, tag);
-    if (attrs) {
-      Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
-    }
-    return el;
+  function evaluateTree(allocatedIds) {
+    const stats = { yield: 0, growth: 0, water: 0, bloom: 0, beauty: 0, def: 0, slots: 0 };
+    const knowHow = [];
+    const unlockedGestures = new Set();
+    const activeSynergies = [];
+
+    allocatedIds.forEach(id => {
+      const n = nodes[id];
+      if (!n) return;
+      if (n.savoir) knowHow.push({ name: n.name, savoir: n.savoir, role: n.role });
+      if (!n.bonus) return;
+      Object.entries(n.bonus).forEach(([k, v]) => {
+        if (k === 'unlockGesture' && v) unlockedGestures.add(v);
+        else if (typeof v === 'number') stats[k] = (stats[k] || 0) + v;
+      });
+    });
+
+    SYNERGY_RULES.forEach(syn => {
+      if (syn.reqNodes.every(reqId => allocatedIds.has(reqId))) {
+        activeSynergies.push(syn);
+        Object.entries(syn.bonus).forEach(([k, v]) => {
+          if (typeof v === 'number') stats[k] = (stats[k] || 0) + v;
+        });
+      }
+    });
+
+    return {
+      stats,
+      knowHow,
+      activeSynergies,
+      unlockedGestures: Array.from(unlockedGestures).map(gid => ACTIVE_GESTURES[gid]).filter(Boolean)
+    };
   }
 
   const edgesGroup = document.getElementById('edges');
   const nodesGroup = document.getElementById('nodes');
+  edgesGroup.innerHTML = '';
+  nodesGroup.innerHTML = '';
 
   edges.forEach((e, idx) => {
     const a = nodes[e.from], b = nodes[e.to];
@@ -1233,8 +1060,8 @@ window.CACTULAND_DATA = (function() {
     const attrs = {
       d: bezierPath(a, b, e.curve),
       fill: 'none',
-      stroke: e.bridge ? '#4A7C4E' : (e.cross ? '#C97B4A' : '#A85D3A'),
-      'stroke-width': e.bridge ? '2.8' : (e.cross ? '2.2' : '3.5'),
+      stroke: e.bridge ? '#3B6340' : (e.cross ? '#C97B4A' : '#9E5836'),
+      'stroke-width': e.bridge ? '2.6' : (e.cross ? '2' : '3.2'),
       'stroke-linecap': 'round',
       class: 'edge',
       id: 'edge_' + idx
@@ -1244,191 +1071,167 @@ window.CACTULAND_DATA = (function() {
   });
 
   Object.values(nodes).forEach(n => {
-    const g = createSvgEl('g', {
-      class: 'node',
-      'data-id': n.id
-    });
+    const g = createSvgEl('g', { class: 'node', 'data-id': n.id });
 
-    // Halo
     const haloAttrs = {
-      cx: n.x,
-      cy: n.y,
-      r: n.r + 6,
-      fill: 'none',
-      stroke: '#F5B841',
-      'stroke-width': (n.role === 'keystone' || n.role === 'notable') ? '2.8' : '1.8',
+      cx: n.x, cy: n.y, r: n.r + 7, fill: 'none', stroke: '#D99B26',
+      'stroke-width': (n.role === 'keystone' || n.role === 'notable') ? '2.5' : '1.6',
       class: 'halo'
     };
     if (n.role === 'bridge') haloAttrs['stroke-dasharray'] = '4 3';
     g.appendChild(createSvgEl('circle', haloAttrs));
 
-    // Forme principale
     let shape;
     if (n.role === 'keystone') {
-      const s = n.r * 1.42;
+      const d = n.r * 1.32;
+      shape = createSvgEl('polygon', {
+        points: `${n.x},${n.y - d} ${n.x + d},${n.y} ${n.x},${n.y + d} ${n.x - d},${n.y}`
+      });
+    } else if (n.role === 'notable') {
+      const pts = [];
+      for (let i = 0; i < 6; i++) {
+        const a = (i * 60 - 30) * Math.PI / 180;
+        pts.push(`${(n.x + Math.cos(a) * n.r).toFixed(1)},${(n.y + Math.sin(a) * n.r).toFixed(1)}`);
+      }
+      shape = createSvgEl('polygon', { points: pts.join(' ') });
+    } else if (n.role === 'bridge') {
+      const pts = [];
+      for (let i = 0; i < 8; i++) {
+        const a = (i * 45 + 22.5) * Math.PI / 180;
+        pts.push(`${(n.x + Math.cos(a) * n.r).toFixed(1)},${(n.y + Math.sin(a) * n.r).toFixed(1)}`);
+      }
+      shape = createSvgEl('polygon', { points: pts.join(' ') });
+    } else if (n.role === 'gateway') {
+      const s = n.r * 1.58;
       shape = createSvgEl('rect', {
-        x: n.x - s / 2,
-        y: n.y - s / 2,
-        width: s,
-        height: s,
-        rx: '5',
-        transform: `rotate(45 ${n.x} ${n.y})`
+        x: n.x - s / 2, y: n.y - s / 2, width: s, height: s, rx: 9
       });
     } else {
-      shape = createSvgEl('circle', {
-        cx: n.x,
-        cy: n.y,
-        r: n.r
-      });
+      shape = createSvgEl('circle', { cx: n.x, cy: n.y, r: n.r });
     }
-    shape.setAttribute('fill', n.color || '#F4E4C1');
-    shape.setAttribute('stroke', '#2C1810');
-    shape.setAttribute('stroke-width', n.role === 'notable' ? '3.6' : '3');
+
+    shape.setAttribute('fill', n.color || '#F7EFE0');
+    shape.setAttribute('stroke', '#241711');
+    shape.setAttribute('stroke-width', n.role === 'notable' ? '3' : '2.5');
     shape.setAttribute('class', 'shape');
     g.appendChild(shape);
 
-    // Icône vectorielle (compatibilité 100% SVG, sans dépendre de currentColor)
-    const iconPx = n.role === 'center' ? 32 : (n.role === 'gateway' ? 24 : (n.role === 'minor' ? 14 : 19));
-    const iconMarkup = (ICONS[n.icon] || ICONS.seed).replace(/currentColor/g, '#FFF8E7');
-    const ic = createSvgEl('g', {
-      transform: `translate(${n.x - iconPx / 2}, ${n.y - iconPx / 2}) scale(${iconPx / 24})`,
-      'pointer-events': 'none'
-    });
-    ic.innerHTML = iconMarkup;
-    g.appendChild(ic);
+    const iconPx = n.role === 'center' ? 28 : (n.role === 'gateway' ? 20 : (n.role === 'minor' ? 12 : 15));
+    g.appendChild(buildIconGroup(n.icon, n.x, n.y, iconPx));
 
-    // Étiquette de famille ou badge de niveau
     if (n.role === 'gateway') {
       const lbl = createSvgEl('text', {
-        x: n.x,
-        y: n.y - n.r - 12,
-        'text-anchor': 'middle',
-        'font-family': 'Press Start 2P, monospace',
-        'font-size': '10',
-        fill: '#2C1810',
-        stroke: '#F4E4C1',
-        'stroke-width': '3.5',
-        'paint-order': 'stroke'
+        x: n.x, y: n.y - n.r - 12, 'text-anchor': 'middle',
+        'font-size': '13',
+        fill: '#241711', stroke: '#F7EFE0', 'stroke-width': '4', 'paint-order': 'stroke'
       });
-      lbl.textContent = n.name.toUpperCase();
+      lbl.textContent = n.name;
       g.appendChild(lbl);
     } else if (n.role === 'bridge') {
       const lbl = createSvgEl('text', {
-        x: n.x,
-        y: n.y + n.r + 14,
-        'text-anchor': 'middle',
-        'font-family': 'Trebuchet MS, sans-serif',
+        x: n.x, y: n.y + n.r + 14, 'text-anchor': 'middle',
         'font-size': '10',
-        'font-weight': '700',
-        fill: '#2E4A32',
-        stroke: '#F4E4C1',
-        'stroke-width': '3',
-        'paint-order': 'stroke'
+        fill: '#26462E', stroke: '#F7EFE0', 'stroke-width': '3.5', 'paint-order': 'stroke'
       });
-      lbl.textContent = n.id === 'br_pereskiopsis_trichocereus' ? 'Pereskiopsis ↔ Trichocereus' : n.name;
+      lbl.textContent = n.name;
       g.appendChild(lbl);
-    } else if (n.niv) {
-      const badge = createSvgEl('text', {
-        x: n.x,
-        y: n.y + n.r + 14,
-        'text-anchor': 'middle',
-        'font-family': 'Trebuchet MS, sans-serif',
-        'font-size': '10',
-        'font-weight': '700',
-        fill: '#2C1810',
-        stroke: '#F4E4C1',
-        'stroke-width': '2.5',
-        'paint-order': 'stroke'
+    } else if (n.role === 'keystone') {
+      const lbl = createSvgEl('text', {
+        x: n.x, y: n.y + n.r * 1.32 + 15, 'text-anchor': 'middle',
+        'font-size': '10.5',
+        fill: '#241711', stroke: '#F7EFE0', 'stroke-width': '3.5', 'paint-order': 'stroke'
       });
-      badge.textContent = 'Niv.' + n.niv;
-      g.appendChild(badge);
+      lbl.textContent = n.name;
+      g.appendChild(lbl);
     }
 
     nodesGroup.appendChild(g);
   });
 
+  function nodeMatchesFilter(n) {
+    if (activeFilter === 'all') return true;
+    if (n.id === 'center') return true;
+    if (n.biomeId === activeFilter) return true;
+    if (n.isBridge) {
+      const br = BRIDGES.find(b => b.id === n.id);
+      if (!br) return false;
+      const fromBiome = nodes[br.from]?.biomeId;
+      const toBiome = nodes[br.to]?.biomeId;
+      return fromBiome === activeFilter || toBiome === activeFilter;
+    }
+    return false;
+  }
+
   function triggerGesture(gesture) {
     if ((gardenState.gestureCooldowns[gesture.id] || 0) > 0) return;
     gardenState.gestureCooldowns[gesture.id] = gesture.cooldown;
     gardenState.hydration = Math.min(100, gardenState.hydration + (gesture.hydrationBoost || 0));
-
-    const evaluation = evaluateTree(allocated, nodes);
+    const evaluation = evaluateTree(allocated);
     const totalGrowth = evaluation.stats.growth + (gesture.growthBoost || 0);
     const totalYield = evaluation.stats.yield + (gesture.yieldBoost || 0);
-
-    gardenState.growthProgress += 25 + Math.floor(totalGrowth / 6);
+    gardenState.growthProgress += 26 + Math.floor(totalGrowth / 6);
     if (gardenState.growthProgress >= 100) {
       const cycles = Math.floor(gardenState.growthProgress / 100);
       gardenState.growthProgress %= 100;
-      const gain = Math.max(1, Math.round(cycles * (1 + totalYield / 100)));
-      gardenState.harvests += gain;
+      gardenState.harvests += Math.max(1, Math.round(cycles * (1 + totalYield / 100)));
     }
     update();
   }
 
   function advanceGardenCycle() {
-    const evaluation = evaluateTree(allocated, nodes);
+    const evaluation = evaluateTree(allocated);
     const s = evaluation.stats;
-
     Object.keys(gardenState.gestureCooldowns).forEach(k => {
       if (gardenState.gestureCooldowns[k] > 0) gardenState.gestureCooldowns[k]--;
     });
-
-    const waterLoss = Math.max(4, 16 - Math.floor(s.water / 5));
+    const waterLoss = Math.max(4, 15 - Math.floor(s.water / 6));
     gardenState.hydration = Math.max(0, Math.min(100, gardenState.hydration - waterLoss + (s.water >= 40 ? 4 : 0)));
-
-    const growthStep = 15 + Math.floor(s.growth / 4) + (gardenState.hydration >= 40 ? 6 : 0);
-    gardenState.growthProgress += growthStep;
-
+    gardenState.growthProgress += 15 + Math.floor(s.growth / 4) + (gardenState.hydration >= 40 ? 6 : 0);
     if (gardenState.growthProgress >= 100) {
       const cycles = Math.floor(gardenState.growthProgress / 100);
       gardenState.growthProgress %= 100;
-      const bonusYield = Math.max(1, Math.round(cycles * (1 + s.yield / 100)));
-      gardenState.harvests += bonusYield;
+      gardenState.harvests += Math.max(1, Math.round(cycles * (1 + s.yield / 100)));
     }
     update();
   }
 
   function renderGardenPanel() {
-    const evaluation = evaluateTree(allocated, nodes);
+    const evaluation = evaluateTree(allocated);
     const s = evaluation.stats;
-
-    const statsRows = [
-      ['Rendement', `+${s.yield}%`],
-      ['Croissance', `+${s.growth}%`],
-      ['Économie eau', `+${s.water}%`],
-      ['Floraison', `+${s.bloom}%`],
-      ['Esthétique', `+${s.beauty}%`],
-      ['Défense', `+${s.def}%`],
-      ['Emplacements', `+${s.slots}`],
-      ['Récoltes', `${gardenState.harvests}`]
-    ];
+    const statsRows = Object.entries(STAT_LABELS).map(([key, label]) => {
+      const val = s[key] || 0;
+      return `<div class="bonus-line"><span>${label}</span><strong>${key === 'slots' ? '+' + val : '+' + val + '%'}</strong></div>`;
+    });
+    statsRows.push(`<div class="bonus-line"><span>Récoltes</span><strong>${gardenState.harvests}</strong></div>`);
 
     const bonusEl = document.getElementById('bonus-summary');
     if (bonusEl) {
-      bonusEl.innerHTML = statsRows
-        .map(([k, v]) => `<div class="bonus-line"><span>${k}</span><strong>${v}</strong></div>`)
-        .join('');
+      bonusEl.innerHTML = `<div class="stats-grid">${statsRows.join('')}</div>`;
     }
 
     const barsEl = document.getElementById('garden-bars');
     if (barsEl) {
       barsEl.innerHTML = `
-        <div class="bar-block">
-          <div class="bar-label"><span>Eau / Humidité</span><strong>${gardenState.hydration}%</strong></div>
-          <div class="bar-track"><div class="bar-fill water" style="width:${gardenState.hydration}%"></div></div>
-        </div>
-        <div class="bar-block">
-          <div class="bar-label"><span>Pousse / Maturation</span><strong>${gardenState.growthProgress}%</strong></div>
-          <div class="bar-track"><div class="bar-fill growth" style="width:${gardenState.growthProgress}%"></div></div>
-        </div>
+        <div class="bar-block"><div class="bar-label"><span>Eau / Humidité</span><strong>${gardenState.hydration}%</strong></div><div class="bar-track"><div class="bar-fill water" style="width:${gardenState.hydration}%"></div></div></div>
+        <div class="bar-block"><div class="bar-label"><span>Pousse / Maturation</span><strong>${gardenState.growthProgress}%</strong></div><div class="bar-track"><div class="bar-fill growth" style="width:${gardenState.growthProgress}%"></div></div></div>
       `;
+    }
+
+    const synEl = document.getElementById('synergies-list');
+    if (synEl) {
+      if (!evaluation.activeSynergies.length) {
+        synEl.innerHTML = '<div class="empty-note">Combinez deux nœuds notables complémentaires pour activer une synergie.</div>';
+      } else {
+        synEl.innerHTML = evaluation.activeSynergies.map(syn =>
+          `<div class="synergy-badge"><strong>${syn.name}</strong><span>${syn.desc}</span></div>`
+        ).join('');
+      }
     }
 
     const gesturesEl = document.getElementById('gestures-list');
     if (gesturesEl) {
       if (!evaluation.unlockedGestures.length) {
-        gesturesEl.innerHTML = '<div class="empty-note">Débloque un savoir notable, une clé ou la passerelle Pereskiopsis ↔ Trichocereus.</div>';
+        gesturesEl.innerHTML = '<div class="empty-note">Débloquez un savoir notable ou une passerelle pour activer un geste.</div>';
       } else {
         gesturesEl.innerHTML = '';
         evaluation.unlockedGestures.forEach(g => {
@@ -1451,9 +1254,9 @@ window.CACTULAND_DATA = (function() {
       if (!recent.length) {
         knowHowEl.innerHTML = '<div class="empty-note">Aucun savoir débloqué pour l’instant.</div>';
       } else {
-        knowHowEl.innerHTML = recent
-          .map(item => `<div class="knowhow-item"><strong>${item.name}</strong><span>${item.savoir}</span></div>`)
-          .join('');
+        knowHowEl.innerHTML = recent.map(item =>
+          `<div class="knowhow-item"><strong>${item.name}</strong><span>${item.savoir}</span></div>`
+        ).join('');
       }
     }
   }
@@ -1466,29 +1269,31 @@ window.CACTULAND_DATA = (function() {
       const halo = g.querySelector('.halo');
       const isAlloc = allocated.has(n.id);
       const isAvail = canAllocate(n.id);
+      const matches = nodeMatchesFilter(n);
 
       g.classList.toggle('allocated', isAlloc);
       g.classList.toggle('available', isAvail);
       g.classList.toggle('locked', !isAlloc && !isAvail && n.id !== 'center');
+      g.classList.toggle('dimmed', !matches);
 
       if (isAlloc) {
-        shape.setAttribute('stroke', '#F5B841');
-        shape.setAttribute('stroke-width', '4');
+        shape.setAttribute('stroke', '#F7CA63');
+        shape.setAttribute('stroke-width', '3.5');
         shape.setAttribute('opacity', '1');
         shape.setAttribute('filter', 'url(#glow)');
-        halo.setAttribute('opacity', '0.92');
+        halo.setAttribute('opacity', '0.9');
       } else if (isAvail) {
-        shape.setAttribute('stroke', '#F5B841');
-        shape.setAttribute('stroke-width', '3.5');
+        shape.setAttribute('stroke', '#D99B26');
+        shape.setAttribute('stroke-width', '3');
         shape.setAttribute('opacity', '0.96');
         shape.removeAttribute('filter');
-        halo.setAttribute('opacity', '0.78');
+        halo.setAttribute('opacity', '0.75');
       } else {
-        shape.setAttribute('stroke', '#2C1810');
-        shape.setAttribute('stroke-width', '2.5');
-        shape.setAttribute('opacity', '0.58');
+        shape.setAttribute('stroke', '#241711');
+        shape.setAttribute('stroke-width', '2.2');
+        shape.setAttribute('opacity', '0.65');
         shape.removeAttribute('filter');
-        halo.setAttribute('opacity', '0.14');
+        halo.setAttribute('opacity', '0.12');
       }
     });
 
@@ -1497,20 +1302,23 @@ window.CACTULAND_DATA = (function() {
       if (!p) return;
       const both = allocated.has(e.from) && allocated.has(e.to);
       const one = allocated.has(e.from) || allocated.has(e.to);
+      const matches = nodeMatchesFilter(nodes[e.from]) && nodeMatchesFilter(nodes[e.to]);
+      p.classList.toggle('dimmed', !matches);
+
       if (both) {
-        p.setAttribute('stroke', '#F5B841');
-        p.setAttribute('stroke-width', '5');
+        p.setAttribute('stroke', '#D99B26');
+        p.setAttribute('stroke-width', '4.5');
         p.setAttribute('opacity', '1');
         p.setAttribute('filter', 'url(#glow)');
       } else if (one) {
         p.setAttribute('stroke', '#C97B4A');
-        p.setAttribute('stroke-width', '3.5');
-        p.setAttribute('opacity', '0.92');
+        p.setAttribute('stroke-width', '3.2');
+        p.setAttribute('opacity', '0.9');
         p.removeAttribute('filter');
       } else {
-        p.setAttribute('stroke', e.bridge ? '#4A7C4E' : (e.cross ? '#C97B4A' : '#A85D3A'));
-        p.setAttribute('stroke-width', e.bridge ? '2.8' : (e.cross ? '2.2' : '3.2'));
-        p.setAttribute('opacity', '0.48');
+        p.setAttribute('stroke', e.bridge ? '#3B6340' : (e.cross ? '#C97B4A' : '#9E5836'));
+        p.setAttribute('stroke-width', e.bridge ? '2.5' : (e.cross ? '2' : '3'));
+        p.setAttribute('opacity', '0.45');
         p.removeAttribute('filter');
       }
     });
@@ -1519,6 +1327,14 @@ window.CACTULAND_DATA = (function() {
     if (ptsEl) ptsEl.textContent = 'Points : ' + pointsSpent + ' / ' + MAX_POINTS;
     renderGardenPanel();
   }
+
+  document.getElementById('biome-filters').addEventListener('click', e => {
+    const btn = e.target.closest('.pill');
+    if (!btn) return;
+    activeFilter = btn.getAttribute('data-biome');
+    document.querySelectorAll('#biome-filters .pill').forEach(p => p.classList.toggle('active', p === btn));
+    update();
+  });
 
   nodesGroup.addEventListener('click', e => {
     const g = e.target.closest('.node');
@@ -1532,6 +1348,14 @@ window.CACTULAND_DATA = (function() {
     deallocate(g.getAttribute('data-id'));
   });
 
+  function formatBonusSummary(bonus) {
+    if (!bonus) return '';
+    return Object.entries(bonus)
+      .filter(([k, v]) => typeof v === 'number' && STAT_LABELS[k])
+      .map(([k, v]) => `${STAT_LABELS[k]} ${k === 'slots' ? '+' + v : '+' + v + '%'}`)
+      .join(' · ');
+  }
+
   const tooltip = document.getElementById('tooltip');
   nodesGroup.addEventListener('pointermove', e => {
     const g = e.target.closest('.node');
@@ -1541,36 +1365,34 @@ window.CACTULAND_DATA = (function() {
     tooltip.style.display = 'block';
     const meta = [];
     if (n.pathTitle) meta.push(n.pathTitle);
-    if (n.niv) meta.push('Niv. ' + n.niv);
+    if (n.niv) meta.push('Palier ' + n.niv);
     const savoirHtml = n.savoir ? `<div class="tt-savoir">Savoir : ${n.savoir}</div>` : '';
+    const bonusLine = formatBonusSummary(n.bonus);
+    const bonusHtml = bonusLine ? `<div class="tt-bonus">${bonusLine}</div>` : '';
     tooltip.innerHTML =
       '<div class="kind">' + (ROLE_LABELS[n.role] || '') + '</div>' +
       '<strong>' + n.name + '</strong>' +
       savoirHtml +
       '<div>' + n.desc + '</div>' +
+      bonusHtml +
       (meta.length ? '<em>' + meta.join(' · ') + '</em>' : '');
-
-    tooltip.style.left = Math.min(e.clientX + 18, window.innerWidth - 300) + 'px';
-    tooltip.style.top = Math.min(e.clientY + 18, window.innerHeight - 170) + 'px';
+    tooltip.style.left = Math.min(e.clientX + 18, window.innerWidth - 330) + 'px';
+    tooltip.style.top = Math.min(e.clientY + 18, window.innerHeight - 190) + 'px';
   });
   nodesGroup.addEventListener('pointerleave', () => { tooltip.style.display = 'none'; });
 
-  const resetBtn = document.getElementById('reset');
-  if (resetBtn) {
-    resetBtn.addEventListener('click', () => {
-      allocated.clear();
-      allocated.add('center');
-      pointsSpent = 0;
-      gardenState.hydration = 75;
-      gardenState.growthProgress = 20;
-      gardenState.harvests = 0;
-      gardenState.gestureCooldowns = {};
-      update();
-    });
-  }
+  document.getElementById('reset').addEventListener('click', () => {
+    allocated.clear();
+    allocated.add('center');
+    pointsSpent = 0;
+    gardenState.hydration = 75;
+    gardenState.growthProgress = 20;
+    gardenState.harvests = 0;
+    gardenState.gestureCooldowns = {};
+    update();
+  });
 
-  const stepBtn = document.getElementById('step-cycle');
-  if (stepBtn) stepBtn.addEventListener('click', advanceGardenCycle);
+  document.getElementById('step-cycle').addEventListener('click', advanceGardenCycle);
 
   const viewport = document.getElementById('viewport');
   const wrap = document.getElementById('wrap');
@@ -1582,7 +1404,7 @@ window.CACTULAND_DATA = (function() {
 
   wrap.addEventListener('wheel', e => {
     e.preventDefault();
-    scale = Math.min(2.6, Math.max(0.55, scale * (e.deltaY < 0 ? 1.12 : 0.89)));
+    scale = Math.min(2.8, Math.max(0.65, scale * (e.deltaY < 0 ? 1.12 : 0.89)));
     applyView();
   }, { passive: false });
 
@@ -1602,13 +1424,13 @@ window.CACTULAND_DATA = (function() {
 
   window.addEventListener('pointerup', () => { dragging = false; });
 
-  document.getElementById('zoom-in').addEventListener('click', () => { scale = Math.min(2.6, scale * 1.2); applyView(); });
-  document.getElementById('zoom-out').addEventListener('click', () => { scale = Math.max(0.55, scale / 1.2); applyView(); });
+  document.getElementById('zoom-in').addEventListener('click', () => { scale = Math.min(2.8, scale * 1.2); applyView(); });
+  document.getElementById('zoom-out').addEventListener('click', () => { scale = Math.max(0.65, scale / 1.2); applyView(); });
   document.getElementById('zoom-reset').addEventListener('click', () => { scale = 1; panX = 0; panY = 0; applyView(); });
 
   update();
+  applyView();
 })();
-
 </script>
 </body>
 </html>

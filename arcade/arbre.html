@@ -57,7 +57,6 @@
     font-size: 13px;
     font-weight: 700;
     cursor: pointer;
-    transition: background 0.15s, border-color 0.15s;
   }
   .btn-back:hover {
     background: rgba(22, 163, 74, 0.32);
@@ -103,13 +102,9 @@
     font-size: 13px;
     font-weight: 600;
     cursor: pointer;
-    transition: background 0.15s, transform 0.1s;
   }
   .btn:hover {
     background: rgba(42, 70, 54, 0.96);
-  }
-  .btn:active {
-    transform: translateY(1px);
   }
   #workspace {
     position: relative;
@@ -138,7 +133,7 @@
     filter: drop-shadow(0 0 8px rgba(74, 222, 128, 0.45));
   }
   .branch-header {
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 800;
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -164,6 +159,9 @@
     fill: #156534;
     stroke: #4ade80;
     filter: drop-shadow(0 0 14px rgba(74, 222, 128, 0.5));
+  }
+  .node-circle.dominant {
+    stroke-width: 4.5;
   }
   .node-title {
     font-weight: 700;
@@ -207,7 +205,7 @@
     position: absolute;
     right: 20px;
     bottom: 20px;
-    width: 325px;
+    width: 330px;
     background: rgba(11, 19, 15, 0.96);
     backdrop-filter: blur(10px);
     border: 1px solid rgba(255, 255, 255, 0.14);
@@ -266,7 +264,6 @@
     cursor: pointer;
     background: #16a34a;
     color: #ffffff;
-    transition: background 0.15s, opacity 0.15s;
   }
   #insp-btn:hover:not(:disabled) {
     background: #15803d;
@@ -296,7 +293,7 @@
     <div class="top-left">
       <a class="btn-back" id="btn-back-game" href="jeu.html">← Retour au jeu</a>
       <div class="app-title">Arbre des Talents</div>
-      <div class="points-badge" id="points-display">Points : 10</div>
+      <div class="points-badge" id="points-display">Points : 15</div>
       <div class="zoom-badge" id="zoom-display">Zoom : 100%</div>
     </div>
     <div class="top-actions">
@@ -310,7 +307,7 @@
   </div>
 
   <div id="workspace">
-    <svg id="tree-svg" viewBox="0 0 1440 860" preserveAspectRatio="xMidYMid meet">
+    <svg id="tree-svg" viewBox="0 0 1680 880" preserveAspectRatio="xMidYMid meet">
       <g id="viewport">
         <g id="labels-layer"></g>
         <g id="links-layer"></g>
@@ -319,7 +316,7 @@
       </g>
     </svg>
 
-    <div class="hint-bar">Molette : zoom détail · Glisser : déplacer · Double-clic ou bouton : investir</div>
+    <div class="hint-bar">5 branches · Molette : zoom détail · Glisser : déplacer · Double-clic ou bouton : investir</div>
 
     <div id="inspector">
       <div class="branch-tag" id="insp-branch">Branche</div>
@@ -335,183 +332,311 @@
 <script>
 (() => {
   const BRANCH_HEADERS = [
-    { label: 'Puissance', x: 370, y: 85, color: '#f87171' },
-    { label: 'Agilité', x: 720, y: 85, color: '#38bdf8' },
-    { label: 'Nature', x: 1070, y: 85, color: '#4ade80' }
+    { label: '1. Désert', x: 220, y: 80, color: '#fbbf24' },
+    { label: '2. Tropical', x: 530, y: 80, color: '#4ade80' },
+    { label: '3. Forêt', x: 840, y: 80, color: '#22c55e' },
+    { label: '4. Montagne', x: 1150, y: 80, color: '#38bdf8' },
+    { label: '5. Champignon', x: 1460, y: 80, color: '#c084fc' }
   ];
 
-  // Architecture arborescente hiérarchique claire (racine en bas -> paliers montants vers chaque spécialisation)
+  // Chaînes directes :
+  // Branche 1 : Désert -> Bouturage -> Cactus -> Trichocereus
+  // Branche 2 : Tropical -> Marcottage -> Liane -> Monstera
+  // Branche 3 : Forêt -> Drageonnage -> Arbuste -> Chêne
+  // Branche 4 : Montagne -> Division -> Touffe -> Édelweiss
+  // Branche 5 : Champignon -> Sporulation -> Mycélium -> Amanite
   const TALENTS = [
     {
       id: 'root',
       branch: 'Fondation',
-      name: 'Éveil',
-      x: 720,
-      y: 710,
+      name: 'Départ',
+      x: 840,
+      y: 745,
       maxRank: 1,
       parent: null,
-      perRankText: 'Débloque les 3 voies',
-      desc: 'Racine de l’arbre donnant accès aux branches Puissance, Agilité et Nature.',
-      detail: 'Rang 1/1 actif : toutes les branches sont accessibles.'
+      dominant: false,
+      perRankText: 'Ouvre les 5 branches',
+      desc: 'Point de départ reliant les 5 branches.',
+      detail: 'Rang 1/1 : accès aux 5 branches activé.'
     },
 
-    // Branche Puissance (Gauche)
+    // Branche 1 : Désert -> Bouturage -> Cactus -> Trichocereus
     {
-      id: 'str_1',
-      branch: 'Puissance',
-      name: 'Frappe Lourde',
-      x: 370,
-      y: 545,
+      id: 'b1_1',
+      branch: '1. Désert',
+      name: 'Désert',
+      x: 220,
+      y: 565,
       maxRank: 3,
       parent: 'root',
-      perRankText: '+12% dégâts / rang',
-      desc: 'Augmente la puissance des attaques et de la chasse aux nuisibles.',
-      detail: 'Rang 1: +12% · Rang 2: +24% · Rang 3: +36% de puissance.'
+      dominant: false,
+      perRankText: '+15% rendement désert / rang',
+      desc: 'Base de la branche désert.',
+      detail: 'Rang 1: +15% · Rang 2: +30% · Rang 3: +45% en zone désert.'
     },
     {
-      id: 'str_2',
-      branch: 'Puissance',
-      name: 'Garde Ferme',
-      x: 245,
-      y: 355,
+      id: 'b1_2',
+      branch: '1. Désert',
+      name: 'Bouturage',
+      x: 220,
+      y: 385,
       maxRank: 2,
-      parent: 'str_1',
-      perRankText: '+15% résistance / rang',
-      desc: 'Réduit l’impact des nuisibles sur les plantes proches.',
-      detail: 'Rang 1: -15% dégâts subis · Rang 2: -30% dégâts subis.'
+      parent: 'b1_1',
+      dominant: true,
+      perRankText: '+25% boutures / rang',
+      desc: 'Talent dominant entre Désert et Cactus.',
+      detail: 'Rang 1: +25% bouturage · Rang 2: +50% bouturage.'
     },
     {
-      id: 'str_3',
-      branch: 'Puissance',
-      name: 'Onde Martiale',
-      x: 495,
-      y: 355,
+      id: 'b1_3',
+      branch: '1. Désert',
+      name: 'Cactus',
+      x: 220,
+      y: 235,
       maxRank: 2,
-      parent: 'str_1',
-      perRankText: '+20% rayon d’action / rang',
-      desc: 'Élargit la zone d’action autour du personnage.',
-      detail: 'Rang 1: +20% portée · Rang 2: +40% portée.'
+      parent: 'b1_2',
+      dominant: false,
+      perRankText: '+20% cactus / rang',
+      desc: 'Débloque et améliore les cactus.',
+      detail: 'Rang 1: +20% cactus · Rang 2: +40% cactus.'
     },
     {
-      id: 'str_ult',
-      branch: 'Puissance',
-      name: 'Colosse',
-      x: 370,
-      y: 165,
+      id: 'b1_4',
+      branch: '1. Désert',
+      name: 'Trichocereus',
+      x: 220,
+      y: 115,
       maxRank: 1,
-      parent: 'str_2',
-      perRankText: 'Repoussement de zone',
-      desc: 'Les frappes repoussent durablement les nuisibles alentour.',
-      detail: 'Effet maître : repousse tous les nuisibles à proximité.'
+      parent: 'b1_3',
+      dominant: false,
+      perRankText: 'Trichocereus actif',
+      desc: 'Spécimen final de la branche désert.',
+      detail: 'Rang 1/1 : Trichocereus débloqué.'
     },
 
-    // Branche Agilité (Centre)
+    // Branche 2 : Tropical -> Marcottage -> Liane -> Monstera
     {
-      id: 'agi_1',
-      branch: 'Agilité',
-      name: 'Pas Rapide',
-      x: 720,
-      y: 530,
+      id: 'b2_1',
+      branch: '2. Tropical',
+      name: 'Tropical',
+      x: 530,
+      y: 565,
       maxRank: 3,
       parent: 'root',
-      perRankText: '+10% vitesse / rang',
-      desc: 'Augmente la vitesse de déplacement sur la parcelle.',
-      detail: 'Rang 1: +10% · Rang 2: +20% · Rang 3: +30% de vitesse.'
+      dominant: false,
+      perRankText: '+15% rendement tropical / rang',
+      desc: 'Base de la branche tropicale.',
+      detail: 'Rang 1: +15% · Rang 2: +30% · Rang 3: +45% en zone tropicale.'
     },
     {
-      id: 'agi_2',
-      branch: 'Agilité',
-      name: 'Esquive Vive',
-      x: 605,
-      y: 345,
+      id: 'b2_2',
+      branch: '2. Tropical',
+      name: 'Marcottage',
+      x: 530,
+      y: 385,
       maxRank: 2,
-      parent: 'agi_1',
-      perRankText: '+12% réactivité / rang',
-      desc: 'Améliore la reprise de vitesse après chaque changement de direction.',
-      detail: 'Rang 1: +12% réactivité · Rang 2: +24% réactivité.'
+      parent: 'b2_1',
+      dominant: true,
+      perRankText: '+25% marcottes / rang',
+      desc: 'Talent dominant entre Tropical et Liane.',
+      detail: 'Rang 1: +25% marcottage · Rang 2: +50% marcottage.'
     },
     {
-      id: 'agi_3',
-      branch: 'Agilité',
-      name: 'Œil Perçant',
-      x: 835,
-      y: 345,
+      id: 'b2_3',
+      branch: '2. Tropical',
+      name: 'Liane',
+      x: 530,
+      y: 235,
       maxRank: 2,
-      parent: 'agi_1',
-      perRankText: '+15% score bonus / rang',
-      desc: 'Accorde un bonus de points sur les récoltes rapides.',
-      detail: 'Rang 1: +15% score · Rang 2: +30% score.'
+      parent: 'b2_2',
+      dominant: false,
+      perRankText: '+20% lianes / rang',
+      desc: 'Débloque et améliore les lianes.',
+      detail: 'Rang 1: +20% lianes · Rang 2: +40% lianes.'
     },
     {
-      id: 'agi_ult',
-      branch: 'Agilité',
-      name: 'Fulgurance',
-      x: 720,
-      y: 165,
+      id: 'b2_4',
+      branch: '2. Tropical',
+      name: 'Monstera',
+      x: 530,
+      y: 115,
       maxRank: 1,
-      parent: 'agi_3',
-      perRankText: '-25% délai d’action',
-      desc: 'Réduit le temps de récupération entre chaque action.',
-      detail: 'Effet maître : -25% sur les temps de récupération.'
+      parent: 'b2_3',
+      dominant: false,
+      perRankText: 'Monstera actif',
+      desc: 'Spécimen final de la branche tropicale.',
+      detail: 'Rang 1/1 : Monstera débloqué.'
     },
 
-    // Branche Nature (Droite)
+    // Branche 3 : Forêt -> Drageonnage -> Arbuste -> Chêne
     {
-      id: 'nat_1',
-      branch: 'Nature',
-      name: 'Sève Vive',
-      x: 1070,
-      y: 545,
+      id: 'b3_1',
+      branch: '3. Forêt',
+      name: 'Forêt',
+      x: 840,
+      y: 565,
       maxRank: 3,
       parent: 'root',
-      perRankText: '+15% croissance / rang',
-      desc: 'Accélère la pousse des plantes semées.',
-      detail: 'Rang 1: +15% · Rang 2: +30% · Rang 3: +45% de croissance.'
+      dominant: false,
+      perRankText: '+15% rendement forêt / rang',
+      desc: 'Base de la branche forêt.',
+      detail: 'Rang 1: +15% · Rang 2: +30% · Rang 3: +45% en zone forêt.'
     },
     {
-      id: 'nat_2',
-      branch: 'Nature',
-      name: 'Récolte Riche',
-      x: 945,
-      y: 355,
+      id: 'b3_2',
+      branch: '3. Forêt',
+      name: 'Drageonnage',
+      x: 840,
+      y: 385,
       maxRank: 2,
-      parent: 'nat_1',
-      perRankText: '+25% valeur récolte / rang',
-      desc: 'Augmente la valeur de chaque récolte.',
-      detail: 'Rang 1: +25% valeur · Rang 2: +50% valeur.'
+      parent: 'b3_1',
+      dominant: true,
+      perRankText: '+25% drageons / rang',
+      desc: 'Talent dominant entre Forêt et Arbuste.',
+      detail: 'Rang 1: +25% drageonnage · Rang 2: +50% drageonnage.'
     },
     {
-      id: 'nat_3',
-      branch: 'Nature',
-      name: 'Source Pure',
-      x: 1195,
-      y: 355,
+      id: 'b3_3',
+      branch: '3. Forêt',
+      name: 'Arbuste',
+      x: 840,
+      y: 235,
       maxRank: 2,
-      parent: 'nat_1',
-      perRankText: '+20% eau / rang',
-      desc: 'Augmente l’efficacité de la réserve d’eau et la recharge à la source.',
-      detail: 'Rang 1: +20% efficacité eau · Rang 2: +40% efficacité eau.'
+      parent: 'b3_2',
+      dominant: false,
+      perRankText: '+20% arbustes / rang',
+      desc: 'Débloque et améliore les arbustes.',
+      detail: 'Rang 1: +20% arbustes · Rang 2: +40% arbustes.'
     },
     {
-      id: 'nat_ult',
-      branch: 'Nature',
-      name: 'Harmonie',
-      x: 1070,
-      y: 165,
+      id: 'b3_4',
+      branch: '3. Forêt',
+      name: 'Chêne',
+      x: 840,
+      y: 115,
       maxRank: 1,
-      parent: 'nat_3',
-      perRankText: 'Régénération d’eau',
-      desc: 'Restaure une petite quantité d’eau à chaque récolte.',
-      detail: 'Effet maître : +8% d’eau à chaque récolte réussie.'
+      parent: 'b3_3',
+      dominant: false,
+      perRankText: 'Chêne actif',
+      desc: 'Spécimen final de la branche forêt.',
+      detail: 'Rang 1/1 : Chêne débloqué.'
+    },
+
+    // Branche 4 : Montagne -> Division -> Touffe -> Édelweiss
+    {
+      id: 'b4_1',
+      branch: '4. Montagne',
+      name: 'Montagne',
+      x: 1150,
+      y: 565,
+      maxRank: 3,
+      parent: 'root',
+      dominant: false,
+      perRankText: '+15% rendement montagne / rang',
+      desc: 'Base de la branche montagne.',
+      detail: 'Rang 1: +15% · Rang 2: +30% · Rang 3: +45% en zone montagne.'
+    },
+    {
+      id: 'b4_2',
+      branch: '4. Montagne',
+      name: 'Division',
+      x: 1150,
+      y: 385,
+      maxRank: 2,
+      parent: 'b4_1',
+      dominant: true,
+      perRankText: '+25% divisions / rang',
+      desc: 'Talent dominant entre Montagne et Touffe.',
+      detail: 'Rang 1: +25% division · Rang 2: +50% division.'
+    },
+    {
+      id: 'b4_3',
+      branch: '4. Montagne',
+      name: 'Touffe',
+      x: 1150,
+      y: 235,
+      maxRank: 2,
+      parent: 'b4_2',
+      dominant: false,
+      perRankText: '+20% touffes / rang',
+      desc: 'Débloque et améliore les touffes.',
+      detail: 'Rang 1: +20% touffes · Rang 2: +40% touffes.'
+    },
+    {
+      id: 'b4_4',
+      branch: '4. Montagne',
+      name: 'Édelweiss',
+      x: 1150,
+      y: 115,
+      maxRank: 1,
+      parent: 'b4_3',
+      dominant: false,
+      perRankText: 'Édelweiss actif',
+      desc: 'Spécimen final de la branche montagne.',
+      detail: 'Rang 1/1 : Édelweiss débloqué.'
+    },
+
+    // Branche 5 : Champignon -> Sporulation -> Mycélium -> Amanite
+    {
+      id: 'b5_1',
+      branch: '5. Champignon',
+      name: 'Champignon',
+      x: 1460,
+      y: 565,
+      maxRank: 3,
+      parent: 'root',
+      dominant: false,
+      perRankText: '+15% rendement champignon / rang',
+      desc: 'Base de la branche champignon.',
+      detail: 'Rang 1: +15% · Rang 2: +30% · Rang 3: +45% en zone champignon.'
+    },
+    {
+      id: 'b5_2',
+      branch: '5. Champignon',
+      name: 'Sporulation',
+      x: 1460,
+      y: 385,
+      maxRank: 2,
+      parent: 'b5_1',
+      dominant: true,
+      perRankText: '+25% spores / rang',
+      desc: 'Talent dominant entre Champignon et Mycélium.',
+      detail: 'Rang 1: +25% sporulation · Rang 2: +50% sporulation.'
+    },
+    {
+      id: 'b5_3',
+      branch: '5. Champignon',
+      name: 'Mycélium',
+      x: 1460,
+      y: 235,
+      maxRank: 2,
+      parent: 'b5_2',
+      dominant: false,
+      perRankText: '+20% mycélium / rang',
+      desc: 'Débloque et améliore le mycélium.',
+      detail: 'Rang 1: +20% mycélium · Rang 2: +40% mycélium.'
+    },
+    {
+      id: 'b5_4',
+      branch: '5. Champignon',
+      name: 'Amanite',
+      x: 1460,
+      y: 115,
+      maxRank: 1,
+      parent: 'b5_3',
+      dominant: false,
+      perRankText: 'Amanite actif',
+      desc: 'Spécimen final de la branche champignon.',
+      detail: 'Rang 1/1 : Amanite débloqué.'
     }
   ];
 
-  const STORAGE_KEY = 'talent_tree_v2_state';
+  const STORAGE_KEY = 'talent_tree_5_branches_state';
 
   let state = {
-    points: 10,
+    points: 15,
     ranks: { root: 1 },
-    selectedId: 'str_1'
+    selectedId: 'b1_1'
   };
 
   function loadState() {
@@ -566,10 +691,10 @@
   const detailLayer = document.getElementById('detail-layer');
   const zoomDisplay = document.getElementById('zoom-display');
 
-  const VB_W = 1440;
-  const VB_H = 860;
+  const VB_W = 1680;
+  const VB_H = 880;
 
-  let scale = 1.05;
+  let scale = 1.0;
   let panX = 0;
   let panY = 0;
 
@@ -611,7 +736,7 @@
 
   function zoomToDetailOnSelected() {
     const t = TALENTS.find(item => item.id === state.selectedId) || TALENTS[0];
-    const targetScale = scale < 1.8 ? 2.1 : 1.05;
+    const targetScale = scale < 1.8 ? 2.1 : 1.0;
     scale = targetScale;
     panX = (VB_W * 0.45) - t.x * scale;
     panY = (VB_H * 0.48) - t.y * scale;
@@ -668,11 +793,10 @@
       const p = map[t.parent];
       if (!p) continue;
       const active = getRank(p.id) > 0 && getRank(t.id) > 0;
-      const midY = (p.y + t.y) * 0.5;
-      const d = `M ${p.x} ${p.y} C ${p.x} ${midY}, ${t.x} ${midY}, ${t.x} ${t.y}`;
+      const d = `M ${p.x} ${p.y} L ${t.x} ${t.y}`;
       const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
       path.setAttribute('d', d);
-      path.setAttribute('stroke-width', active ? '4.5' : '3.2');
+      path.setAttribute('stroke-width', active ? '4.2' : '3');
       path.setAttribute('class', `trunk-line ${active ? 'active' : ''}`);
       linksLayer.appendChild(path);
     }
@@ -681,12 +805,12 @@
   function renderNodes() {
     nodesLayer.innerHTML = '';
     const detailedMode = scale >= 1.55;
-    const radius = detailedMode ? 36 : 31;
 
     for (const t of TALENTS) {
       const rank = getRank(t.id);
       const avail = isAvailable(t);
       const statusClass = rank > 0 ? 'unlocked' : (avail ? 'available' : 'locked');
+      const radius = detailedMode ? (t.dominant ? 38 : 32) : (t.dominant ? 32 : 27);
 
       const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
       g.setAttribute('class', 'node-group');
@@ -694,7 +818,7 @@
 
       if (state.selectedId === t.id) {
         const ring = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-        ring.setAttribute('r', String(radius + 9));
+        ring.setAttribute('r', String(radius + 7));
         ring.setAttribute('fill', 'none');
         ring.setAttribute('stroke', '#ffffff');
         ring.setAttribute('stroke-width', '2.2');
@@ -704,28 +828,28 @@
 
       const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
       circle.setAttribute('r', String(radius));
-      circle.setAttribute('stroke-width', detailedMode ? '3.5' : '3');
-      circle.setAttribute('class', `node-circle ${statusClass}`);
+      circle.setAttribute('stroke-width', t.dominant ? '4.5' : '3');
+      circle.setAttribute('class', `node-circle ${statusClass} ${t.dominant ? 'dominant' : ''}`);
       g.appendChild(circle);
 
       const rankText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
       rankText.setAttribute('y', '4');
-      rankText.setAttribute('font-size', detailedMode ? '13' : '11.5');
+      rankText.setAttribute('font-size', detailedMode ? '12' : '10.5');
       rankText.setAttribute('class', 'node-rank');
       rankText.textContent = `${rank}/${t.maxRank}`;
       g.appendChild(rankText);
 
       const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-      label.setAttribute('y', String(radius + 18));
-      label.setAttribute('font-size', detailedMode ? '14' : '13');
+      label.setAttribute('y', String(radius + 15));
+      label.setAttribute('font-size', detailedMode ? '13' : '12');
       label.setAttribute('class', 'node-title');
       label.textContent = t.name;
       g.appendChild(label);
 
       if (detailedMode) {
         const sub = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-        sub.setAttribute('y', String(radius + 34));
-        sub.setAttribute('font-size', '11');
+        sub.setAttribute('y', String(radius + 29));
+        sub.setAttribute('font-size', '10');
         sub.setAttribute('class', 'node-detail-sub');
         sub.textContent = t.perRankText;
         g.appendChild(sub);
@@ -734,8 +858,8 @@
           ? 'MAX'
           : (canInvest(t) ? 'DISPONIBLE' : (getRank(t.parent) > 0 || !t.parent ? 'SANS POINT' : 'VERROUILLÉ'));
         const meta = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-        meta.setAttribute('y', String(radius + 48));
-        meta.setAttribute('font-size', '10.5');
+        meta.setAttribute('y', String(radius + 42));
+        meta.setAttribute('font-size', '9.5');
         meta.setAttribute('class', 'node-detail-meta');
         meta.textContent = stateLabel;
         g.appendChild(meta);
@@ -813,7 +937,7 @@
     const rank = getRank(t.id);
     const btn = document.getElementById('insp-btn');
 
-    document.getElementById('insp-branch').textContent = t.branch;
+    document.getElementById('insp-branch').textContent = t.dominant ? `${t.branch} · Talent dominant` : t.branch;
     document.getElementById('insp-name').textContent = t.name;
     document.getElementById('insp-rank').textContent = `Rang ${rank} / ${t.maxRank}`;
     document.getElementById('insp-desc').textContent = t.desc;
@@ -851,7 +975,7 @@
   }
 
   function resetView() {
-    scale = 1.05;
+    scale = 1.0;
     panX = 0;
     panY = 0;
     renderAll();
@@ -876,9 +1000,9 @@
   document.getElementById('btn-center').addEventListener('click', resetView);
 
   document.getElementById('btn-reset').addEventListener('click', () => {
-    state.points = 10;
+    state.points = 15;
     state.ranks = { root: 1 };
-    state.selectedId = 'str_1';
+    state.selectedId = 'b1_1';
     saveState();
     resetView();
   });

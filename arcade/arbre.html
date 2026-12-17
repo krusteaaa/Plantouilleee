@@ -121,12 +121,14 @@
     bottom: 16px;
     left: 20px;
     z-index: 20;
-    background: rgba(244, 228, 193, 0.94);
+    background: rgba(244, 228, 193, 0.96);
     border: 3px solid var(--nuit);
     border-radius: 5px;
     padding: 10px 12px;
     box-shadow: 4px 4px 0 rgba(44, 24, 16, 0.25);
-    max-width: 245px;
+    width: 270px;
+    max-height: calc(100vh - 105px);
+    overflow-y: auto;
     font-size: 11px;
     line-height: 1.4;
   }
@@ -136,7 +138,10 @@
     font-size: 8px;
     color: var(--cactus-fonce);
     margin-bottom: 6px;
+    margin-top: 8px;
   }
+
+  .hud-left .title:first-child { margin-top: 0; }
 
   .hud-left .bonus-line {
     display: flex;
@@ -148,6 +153,77 @@
 
   .hud-left .bonus-line:last-child { border-bottom: none; }
   .hud-left .bonus-line strong { color: var(--terre-fonce); }
+
+  .bar-block { margin-bottom: 6px; }
+  .bar-label { display: flex; justify-content: space-between; font-size: 10px; margin-bottom: 2px; }
+  .bar-track {
+    height: 8px;
+    background: var(--sable-fonce);
+    border: 2px solid var(--nuit);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .bar-fill { height: 100%; transition: width 0.25s ease; }
+  .bar-fill.water { background: #5B9BD5; }
+  .bar-fill.growth { background: var(--cactus-clair); }
+
+  .cycle-btn {
+    width: 100%;
+    margin-top: 4px;
+    margin-bottom: 6px;
+    padding: 6px 8px;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+    background: var(--soleil);
+    color: var(--nuit);
+    border: 2px solid var(--nuit);
+    border-radius: 4px;
+    cursor: pointer;
+    box-shadow: 0 2px 0 var(--nuit);
+  }
+
+  .cycle-btn:active { transform: translateY(1px); box-shadow: 0 1px 0 var(--nuit); }
+
+  .gesture-btn {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 8px;
+    margin-bottom: 5px;
+    background: var(--cactus);
+    color: var(--sable);
+    border: 2px solid var(--nuit);
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .gesture-btn strong {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 7px;
+    color: var(--soleil);
+  }
+
+  .gesture-btn.cooling {
+    background: var(--sable-fonce);
+    color: var(--terre-fonce);
+    opacity: 0.7;
+    cursor: not-allowed;
+  }
+
+  .knowhow-item {
+    background: rgba(255, 248, 231, 0.75);
+    border-left: 3px solid var(--cactus);
+    padding: 4px 6px;
+    margin-bottom: 5px;
+    font-size: 10px;
+  }
+
+  .knowhow-item strong { display: block; color: var(--cactus-fonce); }
+
+  .empty-note { font-size: 10px; color: var(--terre-fonce); font-style: italic; }
 
   .zoom-bar {
     position: absolute;
@@ -217,7 +293,7 @@
     border: 3px solid var(--nuit);
     border-radius: 5px;
     font-size: 12px;
-    max-width: 270px;
+    max-width: 285px;
     pointer-events: none;
     z-index: 100;
     line-height: 1.45;
@@ -239,6 +315,14 @@
     margin-bottom: 6px;
     color: var(--soleil);
     line-height: 1.35;
+  }
+
+  #tooltip .tt-savoir {
+    color: #DDF2D8;
+    font-size: 11px;
+    margin-bottom: 6px;
+    padding-bottom: 5px;
+    border-bottom: 1px dashed rgba(244, 228, 193, 0.25);
   }
 
   #tooltip em {
@@ -271,7 +355,15 @@
 
 <aside class="hud-left" id="hud-left">
   <div class="title">SYNTHÈSE DU JARDIN</div>
+  <div id="garden-bars"></div>
+  <button class="cycle-btn" id="step-cycle" type="button">Avancer d'un cycle</button>
   <div id="bonus-summary"></div>
+
+  <div class="title">GESTES ACTIFS</div>
+  <div id="gestures-list"></div>
+
+  <div class="title">SAVOIRS RÉCENTS</div>
+  <div id="knowhow-list"></div>
 </aside>
 
 <div class="controls">
@@ -296,7 +388,7 @@
 </div>
 
 <div class="canvas-wrap" id="wrap">
-  <svg id="tree" viewBox="0 0 1500 1500" xmlns="http://www.w3.org/2000/svg">
+  <svg id="tree" viewBox="0 0 1600 1600" xmlns="http://www.w3.org/2000/svg">
     <defs>
       <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
         <feGaussianBlur stdDeviation="4" result="blur"/>
@@ -309,15 +401,15 @@
 
     <g id="viewport">
       <g id="backdrop" pointer-events="none" opacity="0.32">
-        <circle cx="750" cy="750" r="165" fill="none" stroke="#A85D3A" stroke-width="1.5" stroke-dasharray="5 7"/>
-        <circle cx="750" cy="750" r="305" fill="none" stroke="#A85D3A" stroke-width="1.5" stroke-dasharray="8 8"/>
-        <circle cx="750" cy="750" r="445" fill="none" stroke="#A85D3A" stroke-width="1.5" stroke-dasharray="3 9"/>
-        <circle cx="750" cy="750" r="575" fill="none" stroke="#4A7C4E" stroke-width="2" stroke-dasharray="12 10"/>
-        <line x1="750" y1="750" x2="750" y2="110" stroke="#C97B4A" stroke-width="1" stroke-dasharray="4 8"/>
-        <line x1="750" y1="750" x2="1359" y2="552" stroke="#C97B4A" stroke-width="1" stroke-dasharray="4 8"/>
-        <line x1="750" y1="750" x2="1126" y2="1267" stroke="#C97B4A" stroke-width="1" stroke-dasharray="4 8"/>
-        <line x1="750" y1="750" x2="374" y2="1267" stroke="#C97B4A" stroke-width="1" stroke-dasharray="4 8"/>
-        <line x1="750" y1="750" x2="141" y2="552" stroke="#C97B4A" stroke-width="1" stroke-dasharray="4 8"/>
+        <circle cx="800" cy="800" r="165" fill="none" stroke="#A85D3A" stroke-width="1.5" stroke-dasharray="5 7"/>
+        <circle cx="800" cy="800" r="295" fill="none" stroke="#A85D3A" stroke-width="1.5" stroke-dasharray="8 8"/>
+        <circle cx="800" cy="800" r="435" fill="none" stroke="#A85D3A" stroke-width="1.5" stroke-dasharray="3 9"/>
+        <circle cx="800" cy="800" r="575" fill="none" stroke="#4A7C4E" stroke-width="2" stroke-dasharray="12 10"/>
+        <line x1="800" y1="800" x2="800" y2="120" stroke="#C97B4A" stroke-width="1" stroke-dasharray="4 8"/>
+        <line x1="800" y1="800" x2="1447" y2="590" stroke="#C97B4A" stroke-width="1" stroke-dasharray="4 8"/>
+        <line x1="800" y1="800" x2="1200" y2="1350" stroke="#C97B4A" stroke-width="1" stroke-dasharray="4 8"/>
+        <line x1="800" y1="800" x2="400" y2="1350" stroke="#C97B4A" stroke-width="1" stroke-dasharray="4 8"/>
+        <line x1="800" y1="800" x2="153" y2="590" stroke="#C97B4A" stroke-width="1" stroke-dasharray="4 8"/>
       </g>
 
       <g id="edges"></g>

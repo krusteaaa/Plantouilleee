@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Jeu — Carte & Déplacement</title>
+<title>Jeu — Carte Isométrique & Déplacement</title>
 <style>
   * {
     box-sizing: border-box;
@@ -74,13 +74,15 @@
 
       const MAP_COLS = 28;
       const MAP_ROWS = 18;
-      const TILE_SIZE = 48;
+      const TILE_W = 68;
+      const TILE_H = 34;
 
+      // Coordonnées du personnage en unités de tuile (0..MAP_COLS, 0..MAP_ROWS)
       const player = {
-        x: (MAP_COLS * TILE_SIZE) / 2,
-        y: (MAP_ROWS * TILE_SIZE) / 2,
-        radius: 16,
-        speed: 240
+        gx: MAP_COLS / 2,
+        gy: MAP_ROWS / 2,
+        radius: 0.34,
+        speed: 5.2
       };
 
       const keys = Object.create(null);
@@ -110,6 +112,25 @@
         keys[e.code] = false;
       });
 
+      // Conversion grille (gx, gy) -> écran (sx, sy) en vue isométrique (type Diablo)
+      function gridToScreen(gx, gy, originX, originY) {
+        return {
+          x: originX + (gx - gy) * (TILE_W / 2),
+          y: originY + (gx + gy) * (TILE_H / 2)
+        };
+      }
+
+      function getOrigin() {
+        const minX = -MAP_ROWS * (TILE_W / 2);
+        const maxX = MAP_COLS * (TILE_W / 2);
+        const totalW = maxX - minX;
+        const totalH = (MAP_COLS + MAP_ROWS) * (TILE_H / 2);
+
+        const originX = Math.floor((canvas.width - totalW) / 2 - minX);
+        const originY = Math.floor((canvas.height - totalH) / 2);
+        return { originX, originY };
+      }
+
       function update(dt) {
         let dx = 0;
         let dy = 0;
@@ -125,45 +146,82 @@
           dy *= inv;
         }
 
-        player.x += dx * player.speed * dt;
-        player.y += dy * player.speed * dt;
+        // Déplacement aligné sur l'axe isométrique (haut-gauche / bas-droite et haut-droite / bas-gauche)
+        const isoX = (dx + dy) * player.speed * dt;
+        const isoY = (dy - dx) * player.speed * dt;
 
-        const mapW = MAP_COLS * TILE_SIZE;
-        const mapH = MAP_ROWS * TILE_SIZE;
-        player.x = Math.max(player.radius, Math.min(mapW - player.radius, player.x));
-        player.y = Math.max(player.radius, Math.min(mapH - player.radius, player.y));
+        player.gx += isoX;
+        player.gy += isoY;
+
+        player.gx = Math.max(player.radius, Math.min(MAP_COLS - player.radius, player.gx));
+        player.gy = Math.max(player.radius, Math.min(MAP_ROWS - player.radius, player.gy));
       }
 
-      function drawMap(offsetX, offsetY) {
-        const mapW = MAP_COLS * TILE_SIZE;
-        const mapH = MAP_ROWS * TILE_SIZE;
+      function drawTile(c, r, originX, originY) {
+        const top = gridToScreen(c, r, originX, originY);
+        const right = gridToScreen(c + 1, r, originX, originY);
+        const bottom = gridToScreen(c + 1, r + 1, originX, originY);
+        const left = gridToScreen(c, r + 1, originX, originY);
 
+        ctx.beginPath();
+        ctx.moveTo(top.x, top.y);
+        ctx.lineTo(right.x, right.y);
+        ctx.lineTo(bottom.x, bottom.y);
+        ctx.lineTo(left.x, left.y);
+        ctx.closePath();
+
+        ctx.fillStyle = (r + c) % 2 === 0 ? '#101d15' : '#0d1812';
+        ctx.fill();
+
+        ctx.strokeStyle = 'rgba(74, 222, 128, 0.09)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+
+      function drawMapBorder(originX, originY) {
+        const p00 = gridToScreen(0, 0, originX, originY);
+        const p10 = gridToScreen(MAP_COLS, 0, originX, originY);
+        const p11 = gridToScreen(MAP_COLS, MAP_ROWS, originX, originY);
+        const p01 = gridToScreen(0, MAP_ROWS, originX, originY);
+
+        ctx.beginPath();
+        ctx.moveTo(p00.x, p00.y);
+        ctx.lineTo(p10.x, p10.y);
+        ctx.lineTo(p11.x, p11.y);
+        ctx.lineTo(p01.x, p01.y);
+        ctx.closePath();
+
+        ctx.strokeStyle = 'rgba(74, 222, 128, 0.45)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+
+      function drawMap(originX, originY) {
         ctx.fillStyle = '#070d0a';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
 
         for (let r = 0; r < MAP_ROWS; r++) {
           for (let c = 0; c < MAP_COLS; c++) {
-            const x = offsetX + c * TILE_SIZE;
-            const y = offsetY + r * TILE_SIZE;
-            ctx.fillStyle = (r + c) % 2 === 0 ? '#101d15' : '#0d1812';
-            ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
-            ctx.strokeStyle = 'rgba(74, 222, 128, 0.08)';
-            ctx.lineWidth = 1;
-            ctx.strokeRect(x, y, TILE_SIZE, TILE_SIZE);
+            drawTile(c, r, originX, originY);
           }
         }
 
-        ctx.strokeStyle = 'rgba(74, 222, 128, 0.45)';
-        ctx.lineWidth = 2;
-        ctx.strokeRect(offsetX, offsetY, mapW, mapH);
+        drawMapBorder(originX, originY);
       }
 
-      function drawPlayer(offsetX, offsetY) {
-        const sx = offsetX + player.x;
-        const sy = offsetY + player.y;
+      function drawPlayer(originX, originY) {
+        const pos = gridToScreen(player.gx, player.gy, originX, originY);
 
+        // Ombre / base au sol en ellipse isométrique
         ctx.beginPath();
-        ctx.arc(sx, sy, player.radius, 0, Math.PI * 2);
+        ctx.ellipse(pos.x, pos.y, 16, 8.5, 0, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+        ctx.fill();
+
+        // Corps surélevé en vue isométrique
+        const bodyY = pos.y - 12;
+        ctx.beginPath();
+        ctx.arc(pos.x, bodyY, 14, 0, Math.PI * 2);
         ctx.fillStyle = '#4ade80';
         ctx.fill();
         ctx.lineWidth = 3;
@@ -172,13 +230,9 @@
       }
 
       function render() {
-        const mapW = MAP_COLS * TILE_SIZE;
-        const mapH = MAP_ROWS * TILE_SIZE;
-        const offsetX = Math.floor((canvas.width - mapW) / 2);
-        const offsetY = Math.floor((canvas.height - mapH) / 2);
-
-        drawMap(offsetX, offsetY);
-        drawPlayer(offsetX, offsetY);
+        const { originX, originY } = getOrigin();
+        drawMap(originX, originY);
+        drawPlayer(originX, originY);
       }
 
       let lastTime = performance.now();

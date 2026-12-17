@@ -124,6 +124,34 @@
   .controls button:hover { background: #FFFDF8; transform: translateY(-1px); }
   .controls button:active { transform: translateY(1px); }
 
+  .controls a.continue-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    text-decoration: none;
+    font-family: 'Fraunces', Georgia, serif;
+    font-weight: 700;
+    font-size: 13px;
+    padding: 9px 14px;
+    background: linear-gradient(135deg, #2E5A36 0%, #4A7C4E 100%);
+    color: #FFFDF7;
+    border: 1.5px solid var(--encre);
+    border-radius: 10px;
+    cursor: pointer;
+    box-shadow: 0 5px 14px rgba(36, 23, 17, 0.16);
+    transition: transform 0.1s ease, filter 0.15s ease;
+  }
+
+  .controls a.continue-btn:hover {
+    filter: brightness(1.06);
+    transform: translateY(-1px);
+  }
+
+  .controls a.continue-btn:active {
+    transform: translateY(1px);
+  }
+
   .hud-left {
     position: absolute;
     bottom: 18px;
@@ -269,7 +297,6 @@
   .knowhow-item strong { display: block; color: var(--encre); font-weight: 700; }
   .empty-note { font-size: 11px; color: var(--encre-douce); font-style: italic; }
 
-  /* Mini Specialization Talent Sub-Tree Drawer */
   #spec-drawer {
     position: absolute;
     bottom: 18px;
@@ -551,35 +578,6 @@
   @media (max-width: 860px) {
     .hud-left, .top-bar .help, #spec-drawer { display: none; }
   }
-
-  .controls a.continue-btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 7px;
-    text-decoration: none;
-    font-family: 'Fraunces', Georgia, serif;
-    font-weight: 700;
-    font-size: 13px;
-    padding: 9px 14px;
-    background: linear-gradient(135deg, #2E5A36 0%, #4A7C4E 100%);
-    color: #FFFDF7;
-    border: 1.5px solid var(--encre);
-    border-radius: 10px;
-    cursor: pointer;
-    box-shadow: 0 5px 14px rgba(36, 23, 17, 0.16);
-    transition: transform 0.1s ease, filter 0.15s ease;
-  }
-
-  .controls a.continue-btn:hover {
-    filter: brightness(1.06);
-    transform: translateY(-1px);
-  }
-
-  .controls a.continue-btn:active {
-    transform: translateY(1px);
-  }
-
 </style>
 </head>
 <body>
@@ -787,7 +785,6 @@
     }
   ];
 
-  // Every major node (notable/keystone/bridge) has a specialization & power + a 3-node mini specialization tree
   function makeMiniSpec(prefix, specName, p1, p2, pApex) {
     return {
       specName,
@@ -822,7 +819,7 @@
               subTree: makeMiniSpec('des_tri_n1', 'Spécialisation Porte-Greffe Colonnaire',
                 { aName: 'Coupe Franche', aPower: 'Reprise +12%', aDesc: 'Soudure nette des tissus cambiaux.', aBonus: { growth: 12 },
                   bName: 'Racines Ancrées', bPower: 'Eau +12%', bDesc: 'Stabilité racinaire accrue.', bBonus: { water: 12 } },
-                { name: 'Maître Greffeur Colonnaire', power: 'Pouvoir : Double Pousse', desc: 'Accelère les sujets greffés (+16% croissance, +10% rendement).', bonus: { growth: 16, yield: 10 } }
+                { name: 'Maître Greffeur Colonnaire', power: 'Pouvoir : Double Pousse', desc: 'Accélère les sujets greffés (+16% croissance, +10% rendement).', bonus: { growth: 16, yield: 10 } }
               )
             },
             {
@@ -1806,7 +1803,6 @@
   function handleMainRightClick(id) {
     const n = nodes[id];
     if (!n || !canDeallocate(id)) return;
-    // Also refund any sub-nodes belonging to this node
     if (n.subTree) {
       n.subTree.nodes.forEach(sn => {
         if (allocatedSub.has(sn.id)) {
@@ -2177,7 +2173,6 @@
     }
   }
 
-  
   function saveTreeStateToStorage() {
     try {
       const evaluation = evaluateTree(allocated, allocatedSub);
@@ -2267,6 +2262,7 @@
     if (ptsEl) ptsEl.textContent = 'Points : ' + pointsSpent + ' / ' + MAX_POINTS;
     renderGardenPanel();
     renderSpecDrawer();
+    saveTreeStateToStorage();
   }
 
   document.getElementById('biome-filters').addEventListener('click', e => {
@@ -2374,7 +2370,6 @@
   document.getElementById('zoom-out').addEventListener('click', () => { scale = Math.max(0.65, scale / 1.2); applyView(); });
   document.getElementById('zoom-reset').addEventListener('click', () => { scale = 1; panX = 0; panY = 0; applyView(); });
 
-  
   const continueLink = document.getElementById('continue-to-game');
   if (continueLink) {
     continueLink.addEventListener('click', () => {
